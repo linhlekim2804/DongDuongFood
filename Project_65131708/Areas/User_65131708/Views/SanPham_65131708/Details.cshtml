@@ -1,0 +1,729 @@
+﻿@model Project_65131708.Models.NguyenLieu
+
+@{
+    ViewBag.Title = Model.TenNguyenLieu;
+    if (ViewBag.IsAdmin == true) { Layout = "~/Views/Shared/_LayoutQL.cshtml"; }
+    else { Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml"; }
+
+    // --- LẤY THÔNG TIN USER ---
+    bool isLoggedIn = Session["UserID"] != null;
+    long? currentUserID = null;
+    string currentUserRole = Session["UserRole"] as string;
+    if (isLoggedIn)
+    {
+        try { currentUserID = Convert.ToInt64(Session["UserID"]); } catch { }
+    }
+
+    // --- LOGIC KIỂM TRA ĐÃ MUA HÀNG (Lấy từ Controller truyền sang) ---
+    // Mặc định là false nếu Controller chưa truyền
+    bool hasPurchased = ViewBag.HasPurchased ?? false;
+    
+    // --- LOGIC KIỂM TRA QUYỀN ĐÁNH GIÁ (Mua rồi + Chưa đánh giá) ---
+    bool duocPhepDanhGia = ViewBag.DuocPhepDanhGia ?? false;
+    string thongBaoLyDo = ViewBag.ThongBaoLyDo as string ?? "Đăng nhập để đánh giá.";
+
+    // --- LOGIC SẢN PHẨM ---
+    var phanLoaiList = ViewBag.PhanLoais as List<Project_65131708.Models.PhanLoai>;
+    bool coPhanLoai = phanLoaiList != null && phanLoaiList.Any();
+    bool isSale = ViewBag.IsSale ?? false;
+    decimal salePrice = ViewBag.SalePrice ?? 0;
+    int discount = ViewBag.Discount ?? 0;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* Màu chủ đạo */
+        --tt-primary: #34A853;
+        --tt-primary-gradient: linear-gradient(135deg, #34A853 0%, #0F9D58 100%);
+        --tt-primary-hover: #2E8B46;
+        --tt-black: #161823;
+        --tt-text-sec: #757575;
+        --tt-gray-bg: #f8f8f8;
+        --tt-bg: #ffffff;
+    }
+
+    body {
+        background-color: var(--tt-bg);
+        font-family: 'Inter', sans-serif;
+        color: var(--tt-black);
+    }
+
+    .tt-container {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .tt-breadcrumb { font-size: 14px; color: rgba(22,24,35,0.75); margin-bottom: 24px; }
+    .tt-breadcrumb a { color: inherit; text-decoration: none; }
+    .tt-breadcrumb a:hover { text-decoration: underline; }
+    .tt-breadcrumb-current { color: var(--tt-black); font-weight: 500; }
+    .tt-product-wrapper { display: flex; gap: 40px; flex-wrap: wrap; }
+    .tt-gallery { flex: 0 0 400px; max-width: 400px; }
+    .tt-main-image { width: 100%; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; border: 1px solid rgba(22,24,35,0.06); margin-bottom: 12px; position: relative; }
+    .tt-main-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; cursor: zoom-in; }
+    .tt-main-image:hover img { transform: scale(1.1); }
+    .tt-thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+    .tt-thumb-item { width: 64px; height: 64px; border-radius: 4px; overflow: hidden; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
+    .tt-thumb-item.active { border-color: var(--tt-primary); }
+    .tt-thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+    .tt-info { flex: 1; min-width: 300px; }
+    .tt-title { font-size: 24px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; color: var(--tt-black); }
+    .tt-meta-row { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; font-size: 14px; color: var(--tt-text-sec); }
+    .tt-rating { display: flex; align-items: center; gap: 4px; color: var(--tt-black); font-weight: 600; }
+    .tt-rating i { color: #fe2c55; font-size: 12px; }
+    .tt-separator { width: 1px; height: 12px; background: rgba(22,24,35,0.12); }
+    .tt-price-box { background-color: var(--tt-gray-bg); padding: 16px; border-radius: 8px; margin-bottom: 24px; display: flex; align-items: baseline; gap: 12px; }
+    .tt-price-current { font-size: 28px; font-weight: 700; color: var(--tt-primary); }
+    .tt-price-old { font-size: 16px; text-decoration: line-through; color: rgba(22,24,35,0.5); }
+    .tt-label-sale { background: rgba(52, 168, 83, 0.1); color: var(--tt-primary); font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 2px; }
+    .tt-row-attr { display: flex; margin-bottom: 20px; align-items: flex-start; }
+    .tt-attr-label { width: 110px; font-size: 14px; color: rgba(22,24,35,0.75); flex-shrink: 0; padding-top: 6px; }
+    .tt-attr-content { flex: 1; }
+    .tt-variant-group { display: flex; flex-wrap: wrap; gap: 12px; }
+    .tt-variant-btn { padding: 0 16px; height: 36px; display: flex; align-items: center; border: 1px solid rgba(22,24,35,0.12); border-radius: 4px; background: white; cursor: pointer; font-size: 14px; color: var(--tt-black); transition: all 0.2s; position: relative; overflow: hidden; }
+    .tt-variant-btn img { width: 24px; height: 24px; object-fit: cover; margin-right: 8px; border-radius: 2px; }
+    .tt-variant-btn:hover { border-color: rgba(22,24,35,0.3); }
+    .tt-variant-btn.active { border-color: var(--tt-primary); color: var(--tt-primary); background: rgba(52, 168, 83, 0.05); }
+    .tt-variant-btn.active::after { content: ''; position: absolute; bottom: 0; right: 0; border-bottom: 12px solid var(--tt-primary); border-left: 12px solid transparent; }
+    .tt-variant-check { display: none; position: absolute; bottom: -1px; right: 0; font-size: 8px; color: white; z-index: 2; }
+    .tt-variant-btn.active .tt-variant-check { display: block; }
+    .tt-qty-box { display: inline-flex; border: 1px solid rgba(22,24,35,0.12); border-radius: 4px; height: 32px; }
+    .tt-qty-btn { width: 32px; height: 100%; border: none; background: white; cursor: pointer; color: var(--tt-black); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .tt-qty-btn:hover { background: #f8f8f8; }
+    .tt-qty-input { width: 50px; border: none; text-align: center; font-size: 14px; border-left: 1px solid rgba(22,24,35,0.12); border-right: 1px solid rgba(22,24,35,0.12); -moz-appearance: textfield; }
+    .tt-actions { display: flex; gap: 12px; margin-top: 30px; }
+    .btn-tt { height: 48px; border-radius: 4px; font-weight: 600; font-size: 16px; flex: 1; max-width: 240px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; position: relative; overflow: hidden; z-index: 1; }
+    .btn-tt-cart { background: rgba(52, 168, 83, 0.1); color: var(--tt-primary); border: 1px solid var(--tt-primary); }
+    .btn-tt-cart:hover { background: rgba(52, 168, 83, 0.2); }
+    .btn-tt-buy { background: var(--tt-primary-gradient); color: white; border: none; }
+    .btn-tt-buy:hover { filter: brightness(1.1); box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3); transform: translateY(-2px); }
+
+    /* Vệt sáng cho nút */
+    .btn-tt::before { content: ''; position: absolute; top: 0; left: -150%; width: 80%; height: 100%; background: linear-gradient( 90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); transform: skewX(-25deg); transition: left 0.7s cubic-bezier(0.23, 1, 0.32, 1); z-index: -1; }
+    .btn-tt:hover::before { left: 150%; }
+
+    .tt-section { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(22,24,35,0.06); }
+    .tt-section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--tt-black); }
+
+    /* --- CSS REVIEW MỚI (Từ file MonAn) --- */
+    .tt-review-item { padding: 20px; border: 1px solid #e3e3e4; border-radius: 8px; margin-bottom: 16px; background: white; }
+    .tt-user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .tt-avatar { width: 32px; height: 32px; background: #e3e3e4; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #555; }
+    .tt-username { font-size: 14px; font-weight: 600; }
+    .tt-review-stars { font-size: 12px; color: #fe2c55; margin-bottom: 8px; }
+    .tt-review-text { font-size: 14px; line-height: 1.5; color: var(--tt-black); }
+    .tt-review-img { width: 100px; height: 100px; border-radius: 4px; object-fit: cover; margin-top: 10px; border: 1px solid rgba(22,24,35,0.06); cursor: pointer; }
+    .tt-error-msg { color: #d93025; font-size: 13px; margin-top: 8px; display: none; animation: fadeIn 0.3s; }
+    .tt-sub-text { color: rgba(22,24,35,0.5); }
+    .tt-out-of-stock { background: #e3e3e4; color: #666; }
+    .tt-desc-content { color: rgba(22, 24, 35, 0.9); }
+
+    /* DARK MODE SUPPORT */
+    [data-theme="dark"] body { background-color: #161823; color: #e0e0e0; }
+    [data-theme="dark"] .tt-title, [data-theme="dark"] .tt-section-title { color: #fff; }
+    [data-theme="dark"] .tt-breadcrumb { color: rgba(255, 255, 255, 0.75); }
+    [data-theme="dark"] .tt-breadcrumb span { color: rgba(255, 255, 255, 0.75); }
+    [data-theme="dark"] .tt-breadcrumb-current { color: #fff !important; }
+    [data-theme="dark"] .tt-meta-row { color: rgba(255, 255, 255, 0.75); }
+    [data-theme="dark"] .tt-rating { color: #fff; }
+    [data-theme="dark"] .tt-sold { color: rgba(255, 255, 255, 0.75); }
+    [data-theme="dark"] .tt-attr-label { color: rgba(255, 255, 255, 0.75); }
+    [data-theme="dark"] .tt-attr-content { color: #e0e0e0 !important; }
+    [data-theme="dark"] .tt-price-box { background-color: #1e1e1e; }
+    [data-theme="dark"] .tt-variant-btn { background-color: #1e1e1e; border-color: #333; color: #fff; }
+    [data-theme="dark"] .tt-qty-btn { background-color: #1e1e1e; color: #fff; }
+    [data-theme="dark"] .tt-qty-input { background-color: #1e1e1e; color: #fff; }
+    [data-theme="dark"] .tt-desc-box { background-color: #1e1e1e; border-color: #333; color: #e0e0e0; }
+    [data-theme="dark"] .tt-review-item { background-color: #1e1e1e; border-color: #333; }
+    [data-theme="dark"] .tt-review-text { color: #e0e0e0; }
+    [data-theme="dark"] .tt-username { color: #fff; }
+    [data-theme="dark"] .form-control { background-color: #1e1e1e; border-color: #333; color: #fff; }
+    [data-theme="dark"] .alert { background-color: #1e1e1e; border-color: #333; color: #e0e0e0; }
+    [data-theme="dark"] .card { background-color: #1e1e1e; border-color: #333; }
+    [data-theme="dark"] .text-muted { color: rgba(255, 255, 255, 0.6) !important; }
+    [data-theme="dark"] textarea.form-control::placeholder { color: rgba(255, 255, 255, 0.5); }
+    [data-theme="dark"] .tt-sub-text { color: rgba(255, 255, 255, 0.5); }
+    [data-theme="dark"] .tt-desc-header { color: #e0e0e0; }
+    [data-theme="dark"] .tt-desc-header:hover { color: var(--tt-primary); }
+    [data-theme="dark"] .tt-desc-arrow { color: #e0e0e0; }
+    [data-theme="dark"] .tt-desc-content { color: #e0e0e0; }
+    [data-theme="dark"] .tt-out-of-stock { background: #333; color: #aaa; }
+
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* TOAST & ANIMATION */
+    body > .toast, body > div[class*="toast"], div[style*="top"][style*="fixed"]:not(#ttToast) { display: none !important; visibility: hidden !important; }
+    .tt-toast { position: fixed !important; bottom: 30px !important; right: 30px !important; top: auto !important; left: auto !important; transform: translateX(120%) !important; background: rgba(30, 30, 30, 0.95); color: white; padding: 14px 24px; border-radius: 8px; font-size: 15px; font-weight: 500; z-index: 999999 !important; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex !important; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); min-width: 250px; visibility: visible !important; pointer-events: none; }
+    .tt-toast.show { transform: translateX(0) !important; pointer-events: auto; }
+
+    .fly-item { position: fixed; z-index: 10000; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; pointer-events: none; transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    .fly-ripple { animation: ripple-green 1s infinite; border: 2px solid #34A853; }
+    @@keyframes ripple-green { 0% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.7); transform: scale(1); } 70% { box-shadow: 0 0 0 30px rgba(52, 168, 83, 0); transform: scale(1.1); } 100% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0); transform: scale(1); } }
+
+    @@media (max-width: 768px) {
+        .tt-product-wrapper { flex-direction: column; gap: 20px; }
+        .tt-gallery { max-width: 100%; flex: auto; }
+        .tt-actions { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); margin: 0; z-index: 100; }
+        .tt-container { padding-bottom: 80px; }
+        .tt-toast { bottom: 80px !important; right: 10px !important; left: 10px !important; transform: translateY(150%) !important; min-width: auto; justify-content: center; }
+        .tt-toast.show { transform: translateY(0) !important; }
+    }
+ /* --- CSS ACCORDION MÔ TẢ (ĐÃ SỬA MŨI TÊN NẰM GẦN) --- */
+.tt-desc-header {
+    display: flex;
+    align-items: center; /* Căn giữa theo chiều dọc */
+    justify-content: flex-start; /* Căn tất cả về bên trái */
+    gap: 10px; /* Khoảng cách giữa chữ và mũi tên */
+    cursor: pointer;
+    padding: 10px 0;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+    width: fit-content; /* Chỉ cho vùng bấm bao quanh chữ và mũi tên (tùy chọn) */
+}
+
+.tt-desc-header:hover {
+    color: var(--tt-primary);
+}
+
+.tt-desc-arrow {
+    font-size: 16px; /* Chỉnh lại size mũi tên cho vừa mắt */
+    font-weight: bold;
+    transition: transform 0.3s ease;
+    margin-top: 2px; 
+}
+
+.tt-desc-header.active .tt-desc-arrow {
+    transform: rotate(180deg);
+}
+
+.tt-desc-box {
+    display: none;
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(22,24,35,0.06);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-top: 5px; 
+    animation: slideDown 0.3s ease;
+}
+
+@@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="tt-container">
+    @Html.AntiForgeryToken()
+    <div class="tt-breadcrumb">
+        <a href="@Url.Action("Index", "Home_65131708")">Trang chủ</a> <span class="mx-1">/</span>
+        @if (Model.DanhMucNguyenLieu != null)
+        {
+            <a href="@Url.Action("Index", "SanPham_65131708", new { danhMucId = Model.DanhMucID })">@Model.DanhMucNguyenLieu.TenDanhMuc</a>
+        }
+        else
+        {
+            <a href="@Url.Action("Index", "SanPham_65131708")">Sản phẩm</a>
+        }
+        <span class="mx-1">/</span>
+        <span class="tt-breadcrumb-current">@Model.TenNguyenLieu</span>
+    </div>
+
+    <div class="tt-product-wrapper">
+        <div class="tt-gallery">
+            <div class="tt-main-image">
+                <img src="~/Images/NguyenLieu/@Model.HinhAnh" id="mainImage" alt="Main Product">
+                @if (isSale)
+                {
+                    <div style="position:absolute; top:0; left:0; background:var(--tt-primary); color:white; font-size:12px; font-weight:700; padding:4px 8px; border-bottom-right-radius:4px;">
+                        GIẢM @discount%
+                    </div>
+                }
+            </div>
+
+            <div class="tt-thumbs">
+                <div class="tt-thumb-item active" onclick="changeImage(this, '@Url.Content("~/Images/NguyenLieu/" + Model.HinhAnh)')">
+                    <img src="~/Images/NguyenLieu/@Model.HinhAnh">
+                </div>
+                @if (coPhanLoai)
+                {
+                    foreach (var pl in phanLoaiList.Take(4))
+                    {
+                        if (!string.IsNullOrEmpty(pl.HinhAnh))
+                        {
+                            <div class="tt-thumb-item" onclick="changeImage(this, '@Url.Content(pl.HinhAnh)')">
+                                <img src="@Url.Content(pl.HinhAnh)">
+                            </div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="tt-info">
+            <h1 class="tt-title">@Model.TenNguyenLieu</h1>
+
+            <div class="tt-meta-row">
+                <div class="tt-rating">
+                    <i class="bi bi-star-fill"></i>
+                    <span>@(Model.DanhGias.Any() ? Math.Round(Model.DanhGias.Average(d => d.SoSao) ?? 0, 1).ToString() : "5.0")</span>
+                </div>
+                <div class="tt-separator"></div>
+                <div class="tt-sold">Đã bán @Model.LuotMua</div>
+                <div class="tt-separator"></div>
+                <div class="tt-sold">Lượt xem @Model.LuotXem</div>
+                <div class="tt-separator"></div>
+                <div class="tt-sold">Đánh giá @Model.DanhGias.Count</div>
+            </div>
+
+            <div class="tt-price-box">
+                <span class="tt-price-current" id="displayPrice">@string.Format("{0:N0}₫", isSale ? salePrice : Model.Gia)</span>
+                @if (isSale)
+                {
+                    <span class="tt-price-old">@string.Format("{0:N0}₫", Model.Gia)</span>
+                    <span class="tt-label-sale">Giảm @discount%</span>
+                }
+            </div>
+
+            <div class="tt-row-attr">
+                <div class="tt-attr-label">Vận chuyển</div>
+                <div class="tt-attr-content" style="font-size: 14px;">
+                    <i class="bi bi-truck me-1"></i> Miễn phí vận chuyển
+                    <div class="tt-sub-text" style="font-size: 12px; margin-top: 4px;">Cho đơn hàng từ ₫300.000</div>
+                </div>
+            </div>
+
+            <div class="tt-row-attr">
+                <div class="tt-attr-label">Phân loại</div>
+                <div class="tt-attr-content">
+                    <div class="tt-variant-group" id="variantContainer">
+                        @if (coPhanLoai)
+                        {
+                            foreach (var pl in phanLoaiList)
+                            {
+                                string img = string.IsNullOrEmpty(pl.HinhAnh) ? Url.Content("~/Images/NguyenLieu/" + Model.HinhAnh) : Url.Content(pl.HinhAnh);
+                                decimal giaHienThi = isSale ? pl.Gia - (pl.Gia * discount / 100) : pl.Gia;
+
+                                <div class="tt-variant-btn"
+                                     onclick="selectVariant(this)"
+                                     data-id="@pl.PhanLoaiID"
+                                     data-price="@giaHienThi"
+                                     data-stock="@pl.SoLuongTon"
+                                     data-img="@img">
+                                    <img src="@img"> @pl.TenPhanLoai
+                                    <i class="bi bi-check tt-variant-check"></i>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <span class="tt-sub-text" style="font-size: 14px;">Mặc định</span>
+                        }
+                    </div>
+                    <div id="variantError" class="tt-error-msg">Vui lòng chọn Phân loại hàng</div>
+                </div>
+            </div>
+
+            <div class="tt-row-attr">
+                <div class="tt-attr-label">Số lượng</div>
+                <div class="tt-attr-content">
+                    <div class="tt-qty-box">
+                        <button class="tt-qty-btn" onclick="updateQty(-1)">-</button>
+                        <input type="number" id="qtyInput" class="tt-qty-input" value="1" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                        <button class="tt-qty-btn" onclick="updateQty(1)">+</button>
+                    </div>
+                    <span class="tt-sub-text" style="font-size: 12px; margin-left: 12px;">
+                        <span id="stockDisplay">@Model.SoLuong</span> sản phẩm có sẵn
+                    </span>
+                </div>
+            </div>
+
+            <div class="tt-actions">
+                @if (Model.SoLuong > 0)
+                {
+                    <button class="btn-tt btn-tt-cart" onclick="submitAction('giohang', this)">
+                        <i class="bi bi-cart-plus me-2"></i> Thêm vào giỏ hàng
+                    </button>
+                    <button class="btn-tt btn-tt-buy" onclick="submitAction('muangay', this)">
+                        Mua ngay
+                    </button>
+                }
+                else
+                {
+                    <div class="tt-out-of-stock" style="padding: 12px 24px; border-radius: 4px; font-weight: 600;">
+                        Sản phẩm tạm hết hàng
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="tt-section">
+        <div class="tt-desc-header" onclick="toggleDescription(this)">
+            <h3 class="tt-section-title mb-0">Mô tả sản phẩm</h3>
+            <i class="bi bi-chevron-down tt-desc-arrow"></i>
+        </div>
+
+        <div class="tt-desc-box" id="descContentBox">
+            <div class="tt-desc-content" style="font-size: 14px; line-height: 1.7; white-space: pre-line;">
+                @Html.Raw(Model.MoTa)
+            </div>
+        </div>
+    </div>
+
+    @* =============================================== *@
+    @* ✅✅✅ BẮT ĐẦU: PHẦN ĐÁNH GIÁ (REVIEW) ✅✅✅ *@
+    @* =============================================== *@
+    <div class="tt-section" id="reviews-section">
+        @{
+            int totalReviews = Model.DanhGias != null ? Model.DanhGias.Count() : 0;
+            double averageRating = 0;
+            if (totalReviews > 0)
+            {
+                averageRating = Model.DanhGias.Average(d => d.SoSao) ?? 0;
+            }
+        }
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h3 class="tt-section-title mb-1">Đánh giá sản phẩm</h3>
+                @if (totalReviews > 0)
+                {
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fs-4 fw-bold text-warning">@averageRating.ToString("0.0")</span>
+                        <div class="text-warning">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= Math.Floor(averageRating))
+                                {<i class="bi bi-star-fill"></i> }
+                                else if (i == Math.Ceiling(averageRating) && averageRating % 1 >= 0.5)
+                                { <i class="bi bi-star-half"></i> }
+                                else
+                                { <i class="bi bi-star"></i>}
+                            }
+                        </div>
+                        <span class="text-muted" style="font-size: 14px;">(@totalReviews đánh giá)</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* --- 1. DANH SÁCH ĐÁNH GIÁ --- *@
+        <div class="tt-review-list">
+            @if (Model.DanhGias != null && Model.DanhGias.Any())
+            {
+                foreach (var dg in Model.DanhGias.OrderByDescending(d => d.NgayDanhGia))
+                {
+                    <div class="tt-review-item">
+                        <div class="d-flex justify-content-between">
+                            <div class="tt-user-info">
+                                <div class="tt-avatar">@(dg.User?.Username.Substring(0, 1).ToUpper() ?? "U")</div>
+                                <div class="tt-username">@(dg.User?.Username ?? "Người dùng ẩn danh")</div>
+                            </div>
+                            @if (currentUserID == dg.UserID || currentUserRole == "Admin")
+                            {
+                                <div>
+                                    @Html.ActionLink("Xóa", "Delete", "DanhGia_65131708", new { id = dg.DanhGiaID, area = "" }, new { @class = "text-danger text-decoration-none", @style = "font-size:12px;" })
+                                </div>
+                            }
+                        </div>
+
+                        <div class="tt-review-stars">
+                            @for (int i = 0; i < dg.SoSao; i++)
+                            {<i class="bi bi-star-fill"></i>}
+                        </div>
+                        <div class="tt-review-text">@dg.NoiDung</div>
+                        @if (!string.IsNullOrEmpty(dg.HinhAnhURL))
+                        {
+                            <img src="~/Images/Reviews/@dg.HinhAnhURL" class="tt-review-img" onclick="window.open(this.src)">
+                        }
+
+                        @if (!string.IsNullOrEmpty(dg.PhanHoiTuAdmin))
+                        {
+                            <div class="mt-2 p-2 bg-light border-start border-3 border-success rounded">
+                                <small class="text-success fw-bold"><i class="bi bi-reply-fill"></i> Phản hồi từ Shop:</small>
+                                <p class="mb-0 text-dark" style="font-size: 13px;">@dg.PhanHoiTuAdmin</p>
+                            </div>
+                        }
+
+                        <div style="font-size: 12px; color: rgba(22,24,35,0.5); margin-top: 8px;">
+                            @(dg.NgayDanhGia.HasValue ? dg.NgayDanhGia.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted">Chưa có đánh giá nào.</div>
+            }
+        </div>
+
+        @* --- 2. FORM VIẾT ĐÁNH GIÁ (Chuyển sang trang riêng) --- *@
+        <div class="text-center mt-5">
+            @if (isLoggedIn)
+            {
+                if (duocPhepDanhGia)
+                {
+                    <div class="card p-4 border-0 shadow-sm bg-light rounded-4 d-inline-block" style="max-width: 500px;">
+                        <i class="bi bi-pencil-square text-success fs-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark">Bạn đã sử dụng sản phẩm này?</h5>
+                        <p class="text-muted small mb-4">Hãy chia sẻ cảm nhận của bạn để giúp những người khác có lựa chọn tốt hơn nhé!</p>
+                        
+                        <a href="@Url.Action("Create", "DanhGia_65131708", new { area = "", nguyenLieuId = Model.NguyenLieuID })" 
+                           class="btn btn-success fw-bold px-5 py-2 rounded-pill shadow-sm text-white" 
+                           style="background: linear-gradient(135deg, #34A853 0%, #0F9D58 100%); border: none; transition: transform 0.2s;">
+                            <i class="bi bi-star-fill me-2"></i> Viết đánh giá ngay
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary d-inline-block px-4 py-3 rounded-3 border-0">
+                         <i class="bi bi-info-circle-fill me-2 text-warning"></i> @thongBaoLyDo
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-light border d-inline-block px-5 py-3 rounded-4 shadow-sm">
+                    <span class="text-muted">Bạn muốn viết đánh giá?</span> 
+                    <a href="javascript:void(0);" onclick="showLoginModal()" class="fw-bold text-success text-decoration-none ms-2">
+                        Đăng nhập ngay
+                    </a>
+                </div>
+            }
+        </div>
+
+
+</div>
+
+<div class="tt-toast" id="ttToast">
+    <i class="bi bi-check-circle-fill" style="font-size: 20px; color: #4ade80;"></i>
+    <span id="toastMsg">Đã thêm vào giỏ hàng</span>
+</div>
+
+@section Scripts {
+    <script>
+        // --- 1. CONFIG & VARIABLES ---
+        const isLoggedIn = @isLoggedIn.ToString().ToLower();
+        const hasVariant = @coPhanLoai.ToString().ToLower();
+        const defaultStock = @Model.SoLuong;
+        let selectedVariant = null;
+        let currentStock = defaultStock;
+
+        // --- 2. PRODUCT LOGIC (IMAGES, VARIANTS, QTY) ---
+        function changeImage(el, src) {
+            const imgEl = document.getElementById('mainImage');
+            if (imgEl && src) imgEl.src = src;
+            document.querySelectorAll('.tt-thumb-item').forEach(i => i.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        function selectVariant(el) {
+            document.querySelectorAll('.tt-variant-btn').forEach(btn => btn.classList.remove('active'));
+            if (el) el.classList.add('active');
+            const err = document.getElementById('variantError');
+            if (err) err.style.display = 'none';
+
+            selectedVariant = {
+                id: el.getAttribute('data-id'),
+                stock: parseInt(el.getAttribute('data-stock')),
+                img: el.getAttribute('data-img')
+            };
+
+            const price = parseFloat(el.getAttribute('data-price'));
+            currentStock = isNaN(selectedVariant.stock) ? defaultStock : selectedVariant.stock;
+
+            const priceEl = document.getElementById('displayPrice');
+            if (priceEl && !isNaN(price)) priceEl.innerText = price.toLocaleString('vi-VN') + '₫';
+            const stockEl = document.getElementById('stockDisplay');
+            if (stockEl) stockEl.innerText = currentStock;
+            const mainImg = document.getElementById('mainImage');
+            if (mainImg && selectedVariant.img) mainImg.src = selectedVariant.img;
+            const qtyInput = document.getElementById('qtyInput');
+            if (qtyInput) qtyInput.value = 1;
+        }
+
+        function updateQty(delta) {
+            const input = document.getElementById('qtyInput');
+            if (!input) return;
+            let val = parseInt(input.value) || 1;
+            let newVal = val + delta;
+            if (newVal < 1) newVal = 1;
+            if (newVal > currentStock) newVal = currentStock;
+            input.value = newVal;
+        }
+
+        // --- 3. ANIMATION (SLOW MOTION) ---
+        function runComplexFlyAnimation(imgSrc, startEl) {
+            try {
+                const flyer = document.createElement('img');
+                flyer.src = imgSrc;
+                flyer.classList.add('fly-item');
+                const startRect = startEl.getBoundingClientRect();
+                flyer.style.top = startRect.top + 'px';
+                flyer.style.left = startRect.left + 'px';
+                flyer.style.width = '50px'; flyer.style.height = '50px';
+                document.body.appendChild(flyer);
+
+                setTimeout(() => { // Move to center
+                    flyer.style.top = '50%'; flyer.style.left = '50%';
+                    flyer.style.transform = 'translate(-50%, -50%)';
+                    flyer.style.width = '150px'; flyer.style.height = '150px';
+                    flyer.classList.add('fly-ripple');
+                }, 50);
+
+                setTimeout(() => { // Move to cart (Slowly)
+                    const cartIcon = document.querySelector('.bi-cart') || document.querySelector('.fa-shopping-cart') || document.querySelector('a[href*="GioHang"]');
+                    let endTop = 50, endLeft = window.innerWidth - 50;
+                    if (cartIcon) {
+                        const r = cartIcon.getBoundingClientRect();
+                        endTop = r.top + r.height/2; endLeft = r.left + r.width/2;
+                    }
+                    flyer.classList.remove('fly-ripple');
+                    flyer.style.transition = 'all 1.5s ease-in-out'; // Slow motion here
+                    flyer.style.transform = 'translate(-50%, -50%) scale(0.1)';
+                    flyer.style.top = endTop + 'px'; flyer.style.left = endLeft + 'px';
+                    flyer.style.opacity = '0.5';
+
+                    setTimeout(() => { flyer.remove(); if (window.showToast) window.showToast('Đã thêm vào giỏ hàng'); }, 1500);
+                }, 1200);
+            } catch (e) { if (window.showToast) window.showToast('Đã thêm vào giỏ hàng'); }
+        }
+
+        // --- 4. TOAST & CART ACTIONS ---
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('ttToast');
+            const m = document.getElementById('toastMsg');
+            const i = t ? t.querySelector('i') : null;
+            if (!t || !m) return;
+            m.innerText = msg || '';
+            t.style.background = isError ? 'rgba(220, 53, 69, 0.95)' : 'rgba(30, 30, 30, 0.95)';
+            if (i) { i.className = isError ? 'bi bi-exclamation-circle-fill' : 'bi bi-check-circle-fill'; i.style.color = isError ? 'white' : '#4ade80'; }
+            t.classList.add('show');
+            if (window.tt) clearTimeout(window.tt);
+            window.tt = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        window.showToast = showToast;
+        if (window.jQuery) $(document).off('cart:updated');
+
+        function submitAction(actionType, triggerEl) {
+            if (!isLoggedIn) {
+                // Show login modal instead of redirecting
+                showLoginModal();
+                return;
+            }
+            if (hasVariant && !selectedVariant) {
+                const err = document.getElementById('variantError');
+                if (err) { err.style.display = 'block'; err.scrollIntoView({behavior:'smooth',block:'center'}); }
+                return;
+            }
+            const qty = document.getElementById('qtyInput').value;
+            const token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (!token) { showToast('Lỗi bảo mật: F5 lại trang.', true); return; }
+
+            const fd = new FormData();
+            fd.append('__RequestVerificationToken', token.value);
+            fd.append('id', @Model.NguyenLieuID);
+            fd.append('soLuongMua', qty);
+            fd.append('hanhDong', actionType);
+            if (selectedVariant) fd.append('phanLoaiID', selectedVariant.id);
+
+            fetch('@Url.Action("CapNhatSoLuong", "SanPham_65131708")', { method: 'POST', body: fd })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+                if (!d || !d.success) { showToast(d?.message || 'Lỗi', true); return; }
+                if (actionType === 'muangay') { window.location.href = '@Url.Action("CheckoutBuyNow", "GioHang_65131708", new { area = "" })'; return; }
+
+                const imgEl = document.getElementById('mainImage');
+                const imgSrc = (selectedVariant && selectedVariant.img) ? selectedVariant.img : (imgEl ? imgEl.src : null);
+                if (imgSrc) runComplexFlyAnimation(imgSrc, triggerEl); else showToast('Đã thêm vào giỏ hàng');
+
+                if (d.cartCount !== undefined && window.setCartCount) window.setCartCount(d.cartCount);
+            }).catch(() => showToast('Lỗi kết nối', true));
+        }
+
+        // --- 5. REVIEW SYSTEM LOGIC (NEW) ---
+        document.addEventListener("DOMContentLoaded", function () {
+            // Count View
+            const token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                const fd = new FormData(); fd.append('__RequestVerificationToken', token.value); fd.append('id', @Model.NguyenLieuID);
+                fetch('@Url.Action("TangLuotXem", "SanPham_65131708")', { method: 'POST', body: fd }).catch(()=>{});
+            }
+
+            // Star Rating
+            const starContainer = document.getElementById("star-rating-container");
+            const starInput = document.getElementById("SoSaoValue");
+            const starText = document.getElementById("star-rating-text");
+            if (starContainer && starInput) {
+                const stars = starContainer.querySelectorAll("i");
+                const desc = {0:"(Chọn sao)", 1:"Tệ", 2:"Kém", 3:"Bình thường", 4:"Tốt", 5:"Tuyệt vời"};
+                let current = 0;
+
+                function setStars(val) {
+                    stars.forEach((s, i) => s.className = i < val ? "bi bi-star-fill text-warning" : "bi bi-star-fill text-muted");
+                    if(starText) starText.innerText = desc[val] || "";
+                }
+
+                starContainer.addEventListener("mouseover", e => { if(e.target.tagName==="I") setStars(Array.from(stars).indexOf(e.target)+1); });
+                starContainer.addEventListener("mouseout", () => setStars(current));
+                starContainer.addEventListener("click", e => {
+                    if(e.target.tagName==="I") {
+                        current = Array.from(stars).indexOf(e.target)+1;
+                        starInput.value = current;
+                        starInput.setCustomValidity("");
+                    }
+                });
+            }
+
+            // Image Upload
+            const btnCam = document.getElementById("triggerFileUpload");
+            const fileIn = document.getElementById("HinhAnhUpload");
+            const prevBox = document.getElementById("imagePreviewContainer");
+            const prevImg = document.getElementById("imagePreview");
+            const btnDel = document.getElementById("removeImagePreview");
+
+            if(btnCam && fileIn) btnCam.onclick = () => fileIn.click();
+            if(fileIn) fileIn.onchange = function() {
+                if(this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => { prevImg.src = e.target.result; prevBox.style.display = "block"; };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            };
+            if(btnDel) btnDel.onclick = () => { prevBox.style.display = "none"; prevImg.src="#"; fileIn.value=""; };
+        });
+        // --- LOGIC BẬT/TẮT MÔ TẢ ---
+        function toggleDescription(headerEl) {
+            const box = document.getElementById('descContentBox');
+
+            // Toggle class active cho header để xoay mũi tên
+            headerEl.classList.toggle('active');
+
+            // Kiểm tra trạng thái hiện tại để ẩn hoặc hiện
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+            } else {
+                box.style.display = 'block';
+            }
+        }
+
+        // --- MODAL LOGIN WRAPPER ---
+        // Trigger the existing login button from layout to show modal
+        function showLoginModal() {
+            // Find and click the existing "Đăng nhập" button from the navigation
+            const loginBtn = document.querySelector('.js-auth-modal[data-modal-target="#loginModal"]');
+            if (loginBtn) {
+                loginBtn.click();
+            } else {
+                // Fallback to redirect if button not found
+                window.location.href = '@Url.Action("Login", "TaiKhoan_65131708")';
+            }
+        }
+    </script>
+}

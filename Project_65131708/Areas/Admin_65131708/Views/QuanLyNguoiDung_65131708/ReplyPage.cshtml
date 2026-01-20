@@ -1,0 +1,272 @@
+﻿@{
+    ViewBag.Title = "Trả lời khách hàng";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+}
+
+<style>
+    /* ========================================================= */
+    /* 💜✨ CSS THEME: MÀU TÍM MỘNG MƠ & DARK MODE ✨💜 */
+    /* ========================================================= */
+
+    :root {
+        --purple-dream-light: #f3e5f5; /* Tím nhạt */
+        --purple-dream-primary: #9c27b0; /* Tím chính */
+        --purple-dream-dark: #6a1b9a; /* Tím đậm */
+        --purple-dream-accent: #e040fb; /* Tím neon/Accent */
+    }
+
+    /* 1. Card chứa nội dung */
+    .card-purple {
+        border: none !important;
+        box-shadow: 0 10px 30px rgba(156, 39, 176, 0.2) !important;
+        transition: all 0.3s ease;
+    }
+
+    /* 2. Header Card */
+    .card-header-purple {
+        background-color: var(--purple-dream-primary) !important;
+        background: linear-gradient(135deg, var(--purple-dream-primary), var(--purple-dream-dark)) !important;
+        border-bottom: 2px solid var(--purple-dream-accent) !important;
+        color: #ffffff !important;
+    }
+
+    .header-title {
+        color: #ffffff !important;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* 3. Khung nội dung gốc (Quote Block) */
+    .quote-block-purple {
+        background-color: var(--purple-dream-light);
+        border-left: 5px solid var(--purple-dream-primary) !important;
+        border-radius: 0.25rem;
+        padding: 1rem;
+        max-height: 150px; /* Chiều cao cố định */
+        overflow-y: auto; /* Thanh cuộn dọc */
+        white-space: pre-wrap;
+    }
+
+        .quote-block-purple p {
+            color: #333 !important; /* Chữ đen trong Light mode */
+        }
+
+    /* 4. DARK MODE Overrides */
+    [data-theme="dark"] .card-purple {
+        background-color: #2a103c !important; /* Nền tím rất đậm */
+        border: 1px solid #4a148c !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    [data-theme="dark"] .card-header-purple {
+        background: linear-gradient(135deg, #4a148c, #6a1b9a) !important;
+        border-bottom-color: var(--purple-dream-accent) !important;
+    }
+
+    [data-theme="dark"] .quote-block-purple {
+        background-color: #3b1756 !important; /* Khối quote tím nổi bật */
+        border-left-color: var(--purple-dream-accent) !important;
+    }
+
+        [data-theme="dark"] .quote-block-purple p {
+            color: #e1bee7 !important; /* Chữ tím nhạt trong Dark mode */
+        }
+
+    /* 5. Nhãn (Label) & Text phụ trong Dark Mode */
+    [data-theme="dark"] .form-label,
+    [data-theme="dark"] .fw-bold {
+        color: #f3e5f5 !important;
+    }
+
+    [data-theme="dark"] .text-muted-dark {
+        color: #ce93d8 !important; /* Tím nhạt cho text-muted */
+    }
+
+    [data-theme="dark"] .form-text {
+        color: var(--purple-dream-accent) !important;
+    }
+
+    /* 6. Ô nhập liệu (Input/Textarea) trong Dark Mode */
+    [data-theme="dark"] .form-control-dark {
+        background-color: #3b1756 !important;
+        border-color: #6a1b9a !important;
+        color: #ffffff !important;
+    }
+
+        [data-theme="dark"] .form-control-dark:focus {
+            border-color: var(--purple-dream-accent) !important;
+            box-shadow: 0 0 0 0.25rem rgba(224, 64, 251, 0.4);
+        }
+
+    [data-theme="dark"] .input-group-text-dark {
+        background-color: #4a148c !important;
+        border-color: #6a1b9a !important;
+        color: var(--purple-dream-accent) !important;
+    }
+
+    /* 7. Nút Quay lại (Secondary) */
+    [data-theme="dark"] .btn-secondary {
+        background-color: #6a1b9a !important;
+        border-color: #4a148c !important;
+        color: #ffffff !important;
+    }
+
+    /* 8. Nút Gửi (Primary Purple) */
+    .btn-primary-purple {
+        background-color: var(--purple-dream-accent) !important;
+        border-color: var(--purple-dream-accent) !important;
+        color: #ffffff !important;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(224, 64, 251, 0.4) !important;
+        transition: all 0.3s ease;
+    }
+
+        .btn-primary-purple:hover {
+            background-color: #d500f9 !important;
+            border-color: #d500f9 !important;
+            box-shadow: 0 6px 20px rgba(213, 0, 249, 0.6) !important;
+        }
+</style>
+
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-7">
+            <div class="card card-purple border-0 shadow-lg">
+                <div class="card-header card-header-purple text-white d-flex align-items-center justify-content-between p-3">
+                    <h5 class="mb-0 header-title">
+                        <i class="bi bi-reply-all-fill me-2"></i> PHẢN HỒI LIÊN HỆ KHÁCH HÀNG
+                    </h5>
+                    <a href="@Url.Action("Index", "ThongBaos_65131708")" class="btn btn-sm btn-outline-light rounded-pill">
+                        <i class="bi bi-x-lg"></i> Đóng
+                    </a>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    @* 1. KHUNG HIỂN THỊ NỘI DUNG KHÁCH HỎI (CÓ THANH CUỘN) *@
+                    <div class="mb-5">
+                        <label class="form-label text-muted-dark small fw-bold text-uppercase mb-2">
+                            <i class="bi bi-chat-left-text me-1"></i> Nội dung gốc của khách hàng:
+                        </label>
+                        <div class="quote-block-purple">
+                            <p class="fst-italic mb-0" style="font-size: 0.95rem;">@ViewBag.OriginalContent</p>
+                        </div>
+                        <div class="form-text mt-2">Nội dung này được cuộn nếu quá dài.</div>
+                    </div>
+
+                    <hr class="my-4 text-muted-dark" />
+
+                    @* 2. FORM SOẠN THẢO TRẢ LỜI *@
+                    <form id="formReplyPage">
+                        @* Giữ lại nội dung gốc để gửi kèm trong email nếu cần *@
+                        <input type="hidden" id="originalMessage" name="originalMessage" value="@ViewBag.OriginalContent" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-send me-1"></i> Gửi đến Email:
+                            </label>
+                            <div class="input-group mb-1">
+                                <span class="input-group-text input-group-text-dark"><i class="bi bi-envelope-at-fill"></i></span>
+                                <input type="email"
+                                       class="form-control form-control-dark fw-bold"
+                                       id="toEmail"
+                                       name="toEmail"
+                                       value="@ViewBag.ToEmail"
+                                       readonly />
+                            </div>
+                            <div class="form-text">Địa chỉ email của khách hàng.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-pencil-square me-1"></i> Nội dung phản hồi của bạn:
+                            </label>
+                            <textarea class="form-control form-control-dark"
+                                      id="replyContent"
+                                      name="replyContent"
+                                      rows="10"
+                                      placeholder="Soạn nội dung trả lời chi tiết, chuyên nghiệp tại đây..."
+                                      style="resize: vertical;"
+                                      required></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-4">
+                            <a href="@Url.Action("Index", "ThongBaos_65131708")" class="btn btn-secondary px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="button" class="btn btn-primary-purple px-4 fw-bold" onclick="sendReplyAjax()">
+                                <i class="bi bi-send-fill me-2"></i> Gửi Phản Hồi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function sendReplyAjax() {
+            // 1. Lấy dữ liệu
+            var toEmail = $('#toEmail').val();
+            var content = $('#replyContent').val().trim();
+            var original = $('#originalMessage').val();
+
+            // 2. Validate
+            if (!content) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Chưa nhập nội dung!',
+                    text: 'Vui lòng nhập nội dung phản hồi trước khi gửi.',
+                    confirmButtonColor: '#9c27b0' // Tím theo theme
+                });
+                return;
+            }
+
+            // 3. Hiển thị Loading
+            Swal.fire({
+                title: 'Đang gửi email...',
+                text: 'Vui lòng chờ trong giây lát, không tắt trình duyệt.',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // 4. Gửi Ajax
+            $.ajax({
+                url: '@Url.Action("ReplyContact", "QuanLyNguoiDung_65131708")',
+                type: 'POST',
+                data: {
+                    toEmail: toEmail,
+                    replyContent: content,
+                    originalMessage: original
+                },
+                success: function (response) {
+                    if (response.success) {
+                        // Thành công
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Gửi thành công!',
+                            text: 'Đã gửi email phản hồi cho khách hàng.',
+                            confirmButtonText: 'Về danh sách thông báo',
+                            confirmButtonColor: '#9c27b0' // Tím theo theme
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // Chuyển hướng về trang quản lý thông báo
+                                window.location.href = '@Url.Action("Index", "ThongBaos_65131708")';
+                            }
+                        });
+                    } else {
+                        // Lỗi từ Server trả về (vd: sai mật khẩu mail, không có quyền)
+                        Swal.fire('Lỗi', response.message, 'error');
+                    }
+                },
+                error: function () {
+                    // Lỗi kết nối
+                    Swal.fire('Lỗi', 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng.', 'error');
+                }
+            });
+        }
+    </script>
+}

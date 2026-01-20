@@ -1,0 +1,255 @@
+﻿@model Project_65131708.Models.MonAn
+
+@{
+    // 1. LẤY USER ID VÀ ROLE
+    string currentUserRole = Session["UserRole"] as string;
+    long? currentUserID = null;
+    if (Session["UserID"] != null)
+    {
+        try { currentUserID = Convert.ToInt64(Session["UserID"]); } catch { }
+    }
+
+    // 2. XÁC ĐỊNH QUYỀN
+    bool isAdmin = (currentUserRole == "Admin");
+
+    Layout = null;
+
+    // 4. Xử lý ảnh
+    string fileName = string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh;
+    string imagePath = Url.Content("~/Images/" + fileName) + "?v=" + DateTime.Now.Ticks;
+}
+
+<style>
+    /* ========================================= */
+    /* === 1. CSS HIỆU ỨNG NÚT BẤM CAO CẤP === */
+    /* ========================================= */
+    .btn-modern {
+        position: relative;
+        border: none;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        z-index: 1;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        /* Hiệu ứng ánh sáng lướt qua (Shine Effect) */
+        .btn-modern::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%; /* Bắt đầu từ ngoài bên trái */
+            width: 100%;
+            height: 100%;
+            background: linear-gradient( 120deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100% );
+            transition: all 0.6s ease;
+            z-index: -1;
+            transform: skewX(-20deg);
+        }
+
+        /* Khi di chuột vào: Ánh sáng chạy từ trái qua phải */
+        .btn-modern:hover::after {
+            left: 120%;
+        }
+
+        /* Khi di chuột vào: Nút nổi lên */
+        .btn-modern:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+    /* Nút ĐỎ Gradient (Dùng cho Xóa/Xác nhận) */
+    .btn-gradient-danger {
+        background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); /* Màu cam đỏ hiện đại */
+        color: white !important;
+        box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3); /* Bóng đổ màu đỏ */
+    }
+
+        .btn-gradient-danger:hover {
+            box-shadow: 0 8px 20px rgba(255, 75, 43, 0.5);
+        }
+
+    /* Nút XÁM (Dùng cho Hủy/Đóng) */
+    .btn-gradient-secondary {
+        background: #f3f4f6;
+        color: #4b5563 !important;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+        .btn-gradient-secondary:hover {
+            background: #e5e7eb;
+            color: #1f2937 !important;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.1);
+        }
+    .card-poster-warning {
+        border: none;
+        border-top: 5px solid #dc3545;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        overflow: hidden;
+        background: white;
+    }
+
+    .header-poster-warning {
+        background-color: #dc3545;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.3rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .admin-clean-container {
+        padding: 20px;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .admin-img-wrapper {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        overflow: hidden;
+        border: 3px solid #e9ecef;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - TRANG XÓA MÓN ĂN ⭐🌙 */
+    /* ========================================================= */
+
+    /* 1. Nền Card Poster (Trường hợp 1) */
+    [data-theme="dark"] .card-poster-warning {
+        background-color: #1e1e1e !important;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.5); /* Bóng đổ đậm hơn */
+    }
+
+    /* 2. Nền Container Admin (Trường hợp 2 - Modal) */
+    [data-theme="dark"] .admin-clean-container {
+        background-color: #2d2d2d !important;
+        color: #ffffff !important;
+    }
+
+    /* 3. Text Tiêu đề món ăn */
+    [data-theme="dark"] h3.text-danger,
+    [data-theme="dark"] h5.font-weight-bold {
+        color: #ff5252 !important; /* Đỏ sáng hơn */
+    }
+
+    /* 4. Text mô tả phụ */
+    [data-theme="dark"] .text-muted {
+        color: #b0b0b0 !important;
+    }
+
+    [data-theme="dark"] .text-secondary {
+        color: #d1d1d1 !important;
+    }
+
+    /* 5. Nút Hủy/Đóng (Xám) trong Dark Mode */
+    [data-theme="dark"] .btn-gradient-secondary {
+        background-color: #4b5563 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+        [data-theme="dark"] .btn-gradient-secondary:hover {
+            background-color: #6b7280 !important;
+            color: #ffffff !important;
+        }
+
+    /* 6. Viền ảnh đại diện (Admin) */
+    [data-theme="dark"] .admin-img-wrapper {
+        border-color: #444 !important;
+        background-color: #333;
+    }
+</style>
+
+@if (!isAdmin)
+{
+    /* ================================================= */
+    /* TRƯỜNG HỢP 1: POSTER (LAYOUT FULL - CĂN GIỮA) */
+    /* ================================================= */
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+
+                <div class="card card-poster-warning">
+                    <div class="header-poster-warning">
+                        <i class="fa fa-exclamation-triangle mr-2"></i> Xác Nhận Xóa
+                    </div>
+
+                    <div class="card-body p-5 text-center">
+
+                        <img src="@imagePath"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=Mon+An';"
+                             alt="@Model.TenMon"
+                             class="rounded-circle shadow-sm mb-4"
+                             style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 0 0 2px #dc3545;" />
+
+                        <h3 class="text-danger fw-bold mb-2">@Model.TenMon</h3>
+                        <p class="text-muted mb-4">
+                            Bạn có chắc chắn muốn xóa món ăn này không?<br>
+                            <span class="text-danger fw-bold">Hành động này không thể hoàn tác.</span>
+                        </p>
+
+                        @using (Html.BeginForm("Delete", "QuanLyCongThuc_65131708", new { id = Model.MonAnID }, FormMethod.Post, new { @class = "d-flex justify-content-center gap-3" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            @Html.ActionLink("Hủy bỏ", "Index", "QuanLyCongThuc_65131708", null, new { @class = "btn btn-modern btn-gradient-secondary px-4 rounded-pill py-2 mr-2" })
+
+                            <button type="submit" class="btn btn-modern btn-gradient-danger px-5 rounded-pill py-2">
+                                <i class="fa fa-trash mr-2"></i> Xóa Vĩnh Viễn
+                            </button>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    /* ================================================= */
+    /* TRƯỜNG HỢP 2: ADMIN (MODAL - KHÔNG LAYOUT) */
+    /* ================================================= */
+    <div class="admin-clean-container text-center">
+
+        <div class="admin-img-wrapper">
+            <img src="@imagePath"
+                 onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=Mon+An';"
+                 alt="@Model.TenMon"
+                 style="width: 100%; height: 100%; object-fit: cover;" />
+        </div>
+
+        <h5 class="font-weight-bold text-dark mb-1">Xóa @Model.TenMon?</h5>
+        <div class="text-muted small mb-2">ID: #@Model.MonAnID | Tác giả: @(Model.User != null ? Model.User.Username : "Ẩn danh")</div>
+        <div class="mb-3">
+            <span class="badge bg-light text-dark border me-1">@(Model.LoaiMon != null ? Model.LoaiMon.TenLoai : "Chưa phân loại")</span>
+            <span class="badge bg-light text-dark border">@(Model.MucDo != null ? Model.MucDo.TenMucDo : "Chưa cập nhật")</span>
+        </div>
+
+        <p class="text-secondary mb-4 px-2 small">
+            Bạn đang xóa với quyền <b>Quản trị viên</b>.<br>
+            Hành động này sẽ xóa dữ liệu vĩnh viễn.
+        </p>
+
+        @using (Html.BeginForm("Delete", "QuanLyCongThuc_65131708", new { id = Model.MonAnID }, FormMethod.Post, new { @class = "d-flex justify-content-center" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <button type="button" class="btn btn-modern btn-gradient-secondary border mr-2 px-4 rounded-pill btn-sm" data-dismiss="modal" onclick="closeModal()">
+                Đóng
+            </button>
+
+            <button type="submit" class="btn btn-modern btn-gradient-danger px-4 rounded-pill btn-sm">
+                <i class="fa fa-trash mr-1"></i> Xác nhận
+            </button>
+        }
+    </div>
+}

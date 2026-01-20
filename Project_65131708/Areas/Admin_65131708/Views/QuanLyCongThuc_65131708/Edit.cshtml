@@ -1,0 +1,590 @@
+﻿@model Project_65131708.Models.MonAn
+
+@{
+    ViewBag.Title = "Cập nhật món ăn";
+    Layout = null;
+}
+
+<style>
+    /* --- PHẦN THÊM MỚI: THANH CUỘN --- */
+    #scrollable-content {
+        max-height: 75vh; /* Giảm một chút để chừa chỗ cho Tabs và Button */
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 10px; /* Padding để nội dung không sát lề */
+    }
+
+        /* Tùy chỉnh thanh cuộn */
+        #scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #scrollable-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #scrollable-content::-webkit-scrollbar-thumb {
+            background: #198754;
+            border-radius: 10px;
+        }
+
+            #scrollable-content::-webkit-scrollbar-thumb:hover {
+                background: #13653f;
+            }
+
+    /* Dark Mode Scrollbar */
+    [data-theme="dark"] #scrollable-content::-webkit-scrollbar-track {
+        background: #2d2d2d;
+    }
+
+    [data-theme="dark"] #scrollable-content::-webkit-scrollbar-thumb {
+        background: #444;
+    }
+
+    /* --- CSS CHO TABS CHUYÊN NGHIỆP --- */
+    .nav-tabs {
+        border-bottom: 2px solid #e9ecef;
+        margin-bottom: 15px;
+    }
+
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            font-weight: 600;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+
+            .nav-tabs .nav-link:hover {
+                color: #198754;
+                border-color: transparent;
+                background-color: rgba(25, 135, 84, 0.05);
+            }
+
+            .nav-tabs .nav-link.active {
+                color: #198754 !important;
+                background-color: transparent;
+                border-bottom: 3px solid #198754;
+            }
+
+    .tab-pane {
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .select2-container--open {
+        z-index: 99999999 !important;
+    }
+
+    .select2-dropdown {
+        z-index: 99999999 !important;
+        border: 1px solid #ccc;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    #select2-wrapper {
+        position: relative;
+        z-index: 1000;
+    }
+
+    .card, .card-body, .modal-body {
+        overflow: visible !important;
+    }
+
+    .card-body-nguyenlieu {
+        min-height: 250px;
+        padding-bottom: 200px !important;
+    }
+
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+    .form-control[type="number"] {
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        text-align: center;
+    }
+
+    h2.text-success {
+        background: linear-gradient(145deg, #198754, #13653f);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+    }
+
+    body {
+        font-family: 'Nunito Sans', sans-serif;
+    }
+
+    .card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    #imagePreview:hover {
+        transform: scale(1.03);
+        z-index: 10;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn {
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        transition: all 0.15s;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+    /* Mobile Responsive */
+    @@media (max-width: 768px) {
+        .form-control, .form-select, .btn {
+            font-size: 0.85rem !important;
+            padding: 0.375rem 0.4rem;
+        }
+
+        .btn-text-mobile {
+            display: none;
+        }
+
+        .row.g-1 {
+            --bs-gutter-x: 0.25rem;
+        }
+
+        .btn-icon-mobile {
+            display: inline-block !important;
+        }
+
+        .nav-tabs .nav-link {
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+    }
+
+    @@media (min-width: 769px) {
+        .btn-text-mobile {
+            display: inline !important;
+        }
+
+        .btn-icon-mobile {
+            display: inline-block !important;
+            margin-left: 5px;
+        }
+    }
+
+    /* Dark Mode  */
+    [data-theme="dark"] .card {
+        background-color: #1e1e1e !important;
+        color: #ffffff !important;
+        border-color: #333;
+    }
+
+    [data-theme="dark"] .card-header {
+        background-color: #2d2d2d !important;
+        border-bottom: 1px solid #444;
+    }
+
+    [data-theme="dark"] h2.text-success {
+        background: none;
+        -webkit-text-fill-color: initial;
+        color: #66bb6a !important;
+    }
+
+    [data-theme="dark"] .form-label, [data-theme="dark"] .text-muted, [data-theme="dark"] .nav-link {
+        color: #e0e0e0 !important;
+    }
+
+    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+        background-color: #2d2d2d !important;
+        border-color: #444 !important;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .nav-tabs {
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .nav-link:hover {
+        background-color: rgba(255,255,255,0.05);
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <h2 class="text-center mb-3 text-success">✏️ Chỉnh sửa món ăn</h2>
+
+    @using (Html.BeginForm("Edit", "QuanLyCongThuc_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "editForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.MonAnID)
+        @Html.HiddenFor(model => model.NguoiTaoID)
+        @Html.HiddenFor(model => model.HinhAnh)
+
+        if (Session["UserRole"] as string != "Admin")
+        {
+            @Html.HiddenFor(model => model.TrangThai)
+        }
+
+        <ul class="nav nav-tabs nav-fill" id="monAnTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">
+                    <i class="fas fa-info-circle me-2"></i>Thông tin
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="nguyenlieu-tab" data-bs-toggle="tab" data-bs-target="#nguyenlieu" type="button" role="tab" aria-controls="nguyenlieu" aria-selected="false">
+                    <i class="fas fa-carrot me-2"></i>Nguyên liệu
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="congthuc-tab" data-bs-toggle="tab" data-bs-target="#congthuc" type="button" role="tab" aria-controls="congthuc" aria-selected="false">
+                    <i class="fas fa-list-ol me-2"></i>Các bước
+                </button>
+            </li>
+        </ul>
+
+        <div id="scrollable-content">
+
+            @if (Model.TrangThai == 0)
+            {
+                <div class="alert alert-warning text-center py-2 small mb-3" role="alert"><strong>Trạng thái:</strong> Đang chờ duyệt.</div>
+            }
+            else if (Model.TrangThai == 2)
+            {
+                <div class="alert alert-danger text-center py-2 small mb-3" role="alert"><strong>Trạng thái:</strong> Đã bị từ chối. Hãy sửa lại.</div>
+            }
+
+            <div class="tab-content" id="monAnTabContent">
+
+                @* TAB 1: THÔNG TIN CƠ BẢN *@
+                <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-12 col-md-5 text-center text-md-start">
+                                    <label class="form-label fw-bold">Ảnh món ăn</label>
+                                    <div class="mb-3">
+                                        <img id="imagePreview"
+                                             src="~/Images/@(string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh)?v=@DateTime.Now.Ticks"
+                                             alt="Ảnh xem trước" class="img-fluid rounded-3 shadow-sm"
+                                             style="width: 100%; height: 250px; object-fit: cover; border: 2px dashed #dee2e6;" />
+                                    </div>
+                                    <input type="file" name="HinhAnhUpload" id="HinhAnhUpload" class="form-control" onchange="previewFile()" />
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(model => model.TenMon, "Tên món ăn", new { @class = "form-label fw-bold" })
+                                        @Html.EditorFor(model => model.TenMon, new { htmlAttributes = new { @class = "form-control form-control-lg" } })
+                                    </div>
+                                    <div class="mb-3">
+                                        @Html.LabelFor(model => model.MoTa, "Mô tả ngắn", new { @class = "form-label fw-bold" })
+                                        @Html.TextAreaFor(model => model.MoTa, 5, 0, new { @class = "form-control" })
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Danh mục món</label>
+                                        @Html.DropDownListFor(model => model.LoaiMonID, (SelectList)ViewBag.LoaiMonList, "--- Chọn danh mục ---", new { @class = "form-select" })
+                                        @Html.ValidationMessageFor(model => model.LoaiMonID, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6 mb-3">
+                                            <label class="form-label fw-bold">Độ khó</label>
+                                            @Html.DropDownListFor(model => model.MucDoID, (SelectList)ViewBag.MucDoList, "--- Chọn mức độ ---", new { @class = "form-select" })
+                                            @Html.ValidationMessageFor(model => model.MucDoID, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            @Html.LabelFor(model => model.ThoiGianNau, "Thời gian (phút)", new { @class = "form-label fw-bold" })
+                                            @Html.EditorFor(model => model.ThoiGianNau, new { htmlAttributes = new { @class = "form-control", type = "number", min = "1" } })
+                                            @Html.ValidationMessageFor(model => model.ThoiGianNau, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* TAB 2: NGUYÊN LIỆU *@
+                <div class="tab-pane fade" id="nguyenlieu" role="tabpanel" aria-labelledby="nguyenlieu-tab">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-2 p-md-4 card-body-nguyenlieu">
+                            <h6 class="text-success mb-3 fw-bold"><i class="fas fa-plus-circle me-1"></i> Thêm nguyên liệu mới</h6>
+                            <div class="row g-1 align-items-end flex-nowrap mb-4" style="position: relative; z-index: 1000; background: #f8f9fa; padding: 10px; border-radius: 10px;">
+                                <div class="col-5" style="width: 45%;height:40%;">
+                                    <div id="select2-wrapper">
+                                        @Html.DropDownList("NguyenLieuChon", (SelectList)ViewBag.NguyenLieuList, "", new { @class = "form-select", @id = "NguyenLieuChon" })
+                                    </div>
+                                </div>
+                                <div class="col-3" style="width: 20%;">
+                                    <input type="number" step="0.1" id="SoLuongMoi" class="form-control text-center" placeholder="SL" />
+                                </div>
+                                <div class="col-3" style="width: 20%;">
+                                    <input type="text" id="DonViMoi" class="form-control text-center" placeholder="Đơn vị" />
+                                </div>
+                                <div class="col-1" style="width: 15%;">
+                                    <button type="button" id="btnAddNguyenLieu" class="btn btn-primary w-100 px-0 shadow-sm">
+                                        <span class="btn-text-mobile">Thêm</span><i class="fas fa-plus btn-icon-mobile"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h6 class="text-success fw-bold mb-3"><i class="fas fa-list me-1"></i> Danh sách hiện tại</h6>
+                            <div id="danhSachNguyenLieuContainer">
+                                @if (Model.MonAn_NguyenLieu != null && Model.MonAn_NguyenLieu.Any())
+                                {
+                                    foreach (var item in Model.MonAn_NguyenLieu)
+                                    {
+                                        <div class="row g-1 mb-2 align-items-center nl-row flex-nowrap border-bottom pb-2">
+                                            <div class="col-5" style="width: 45%;">
+                                                <input type="text" class="form-control border-0 bg-white fw-bold" value="@item.NguyenLieu.TenNguyenLieu" readonly disabled />
+                                                <input type="hidden" name="nguyenLieuIDs" value="@item.NguyenLieuID" />
+                                                <input type="hidden" name="tenNguyenLieus" value="" />
+                                                <input type="hidden" name="donVis" value="@item.NguyenLieu.DonVi" />
+                                            </div>
+                                            <div class="col-3" style="width: 20%;">
+                                                <input type="number" step="0.1" name="soLuongs" class="form-control text-center bg-light" value="@item.SoLuong" />
+                                            </div>
+                                            <div class="col-3" style="width: 20%;">
+                                                <input type="text" class="form-control text-center border-0 bg-white small text-muted" value="@item.NguyenLieu.DonVi" readonly disabled />
+                                            </div>
+                                            <div class="col-1" style="width: 15%;">
+                                                <button type="button" class="btn btn-outline-danger btn-sm w-100 px-0 border-0" onclick="removeRow(this, '#danhSachNguyenLieuContainer', '#nl-empty-msg')">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p id="nl-empty-msg" class="text-center text-muted fst-italic py-3">Chưa có nguyên liệu nào.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* TAB 3: CÁC BƯỚC *@
+                <div class="tab-pane fade" id="congthuc" role="tabpanel" aria-labelledby="congthuc-tab">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-2 p-md-4">
+                            <div id="danhSachCongThucContainer">
+                                @if (Model.CongThucs != null && Model.CongThucs.Any())
+                                {
+                                    foreach (var item in Model.CongThucs.OrderBy(ct => ct.BuocSo))
+                                    {
+                                        <div class="row g-1 mb-3 align-items-start ct-row flex-nowrap">
+                                            <div class="col-2 col-md-1 text-center pt-2">
+                                                <span class="badge bg-success rounded-circle fs-6 step-idx" style="width: 30px; height: 30px; line-height: 20px;">@item.BuocSo</span>
+                                            </div>
+                                            <div class="col-9 col-md-10">
+                                                <textarea name="buocCongThucs" class="form-control" rows="2">@item.MoTa</textarea>
+                                            </div>
+                                            <div class="col-1 col-md-1 text-end">
+                                                <button type="button" class="btn btn-outline-danger btn-sm border-0" onclick="removeRow(this, '#danhSachCongThucContainer', '#ct-empty-msg', true)">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            <hr class="my-3" />
+                            <div class="text-center">
+                                <button type="button" id="btnAddCongThuc" class="btn btn-outline-primary rounded-pill px-4"><i class="fas fa-plus me-1"></i> Thêm bước thực hiện</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        @* FOOTER ACTIONS - LUÔN HIỂN THỊ *@
+        <div class="d-flex justify-content-center pt-3 pb-2 bg-white border-top mt-2">
+            <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow"><i class="fas fa-save me-2"></i> Lưu thay đổi</button>
+            @if (Session["UserRole"] as string == "Admin")
+            {
+                <button type="button" class="btn btn-secondary rounded-pill px-4 ms-2" onclick="closeModal()">Đóng</button>
+            }
+        </div>
+    }
+</div>
+
+@* SCRIPTS *@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@helper RenderPageScript()
+{
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo Select2
+            $('#NguyenLieuChon').select2({
+                placeholder: 'Chọn hoặc nhập tên...',
+                tags: true,
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#select2-wrapper'),
+                createTag: function (params) {
+                    var term = $.trim(params.term);
+                    if (term === '') return null;
+                    return { id: term, text: term, newOption: true };
+                },
+                templateResult: function (data) {
+                    var $result = $("<span></span>");
+                    $result.text(data.text);
+                    if (data.newOption) $result.append(" <em class='text-success small'>(Mới)</em>");
+                    return $result;
+                }
+            });
+
+            // Xử lý sự kiện khi chuyển Tab để Select2 hiển thị đúng kích thước
+            $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+                if (e.target.id === 'nguyenlieu-tab') {
+                    $('#NguyenLieuChon').select2({
+                        placeholder: 'Chọn hoặc nhập tên...',
+                        tags: true,
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#select2-wrapper')
+                    });
+                }
+            });
+
+            $(document).on('click', '#btnAddNguyenLieu', function (e) {
+                e.preventDefault();
+                var dataArray = $('#NguyenLieuChon').select2('data');
+                var selectedData = (dataArray && dataArray.length > 0) ? dataArray[0] : null;
+                var soLuong = $("#SoLuongMoi").val();
+                var donVi = $("#DonViMoi").val().trim();
+
+                if (!selectedData || !selectedData.text) {
+                    Swal.fire({ icon: 'warning', title: 'Chưa chọn', text: 'Vui lòng chọn nguyên liệu.' }); return;
+                }
+                if (!soLuong || parseFloat(soLuong) <= 0) {
+                    Swal.fire({ icon: 'warning', title: 'Lỗi số lượng', text: 'Nhập số > 0.' }); return;
+                }
+
+                var tenHienThi = selectedData.text;
+                var isNew = selectedData.newOption || false;
+                var valID = isNew ? 0 : selectedData.id;
+                var valTen = isNew ? tenHienThi : "";
+                var displayDonVi = isNew ? donVi : (donVi !== "" ? donVi : "Theo danh mục");
+                var valDonVi = donVi;
+
+                var isDuplicate = false;
+                $("#danhSachNguyenLieuContainer .nl-row").each(function () {
+                    var rowID = $(this).find('input[name="nguyenLieuIDs"]').val();
+                    var rowName = $(this).find('input[type="text"]').eq(0).val();
+                    if ((valID != 0 && rowID == valID) || (valID == 0 && rowName.toLowerCase() === tenHienThi.toLowerCase())) {
+                        isDuplicate = true;
+                        var inputSL = $(this).find('input[name="soLuongs"]');
+                        inputSL.val(parseFloat(inputSL.val()) + parseFloat(soLuong));
+                        return false;
+                    }
+                });
+
+                if (isDuplicate) { resetInputs(); return; }
+
+                $("#nl-empty-msg").remove();
+                // HTML Nguyên liệu mới (Đồng bộ icon xóa thành thùng rác)
+                var html = `
+                            <div class="row g-1 mb-2 align-items-center nl-row flex-nowrap border-bottom pb-2 animate__animated animate__fadeIn">
+                                <div class="col-5" style="width: 45%;">
+                                    <input type="text" class="form-control border-0 bg-white fw-bold" value="${tenHienThi}" readonly />
+                                    <input type="hidden" name="nguyenLieuIDs" value="${valID}" />
+                                    <input type="hidden" name="tenNguyenLieus" value="${valTen}" />
+                                    <input type="hidden" name="donVis" value="${valDonVi}" />
+                                </div>
+                                <div class="col-3" style="width: 20%;">
+                                    <input type="number" step="0.1" name="soLuongs" class="form-control text-center bg-light" value="${soLuong}" />
+                                </div>
+                                <div class="col-3" style="width: 20%;">
+                                    <input type="text" class="form-control text-center border-0 bg-white small text-muted" value="${displayDonVi}" readonly disabled />
+                                </div>
+                                <div class="col-1" style="width: 15%;">
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 px-0 border-0" onclick="removeRow(this, '#danhSachNguyenLieuContainer', '#nl-empty-msg')">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>`;
+                $("#danhSachNguyenLieuContainer").append(html);
+                resetInputs();
+            });
+
+            function resetInputs() {
+                $('#NguyenLieuChon').val(null).trigger('change');
+                $("#SoLuongMoi").val('');
+                $("#DonViMoi").val('');
+            }
+
+            $(document).on('click', '#btnAddCongThuc', function () {
+                $("#ct-empty-msg").remove();
+                var buocSo = $("#danhSachCongThucContainer .ct-row").length + 1;
+                var html = `
+                            <div class="row g-1 mb-3 align-items-start ct-row flex-nowrap animate__animated animate__fadeIn">
+                                <div class="col-2 col-md-1 text-center pt-2">
+                                    <span class="badge bg-success rounded-circle fs-6 step-idx" style="width: 30px; height: 30px; line-height: 20px;">${buocSo}</span>
+                                </div>
+                                <div class="col-9 col-md-10">
+                                    <textarea name="buocCongThucs" class="form-control" rows="2" placeholder="Nhập mô tả bước ${buocSo}..."></textarea>
+                                </div>
+                                <div class="col-1 col-md-1 text-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm border-0" onclick="removeRow(this, '#danhSachCongThucContainer', '#ct-empty-msg', true)">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>`;
+                $("#danhSachCongThucContainer").append(html);
+            });
+        });
+
+        window.previewFile = function () {
+            var p = document.getElementById('imagePreview');
+            var f = document.getElementById('HinhAnhUpload').files[0];
+            var r = new FileReader();
+            r.onloadend = function () { p.src = r.result; }
+            if (f) r.readAsDataURL(f);
+        }
+
+        window.removeRow = function (btn, containerId, emptyMsgId, updateSteps = false) {
+            $(btn).closest('.row').remove();
+            if ($(containerId).children('.row').length === 0) {
+                var defaultMsg = (containerId === '#danhSachNguyenLieuContainer') ? 'Chưa có nguyên liệu nào.' : 'Chưa có bước thực hiện nào.';
+                $(containerId).append(`<p id="${emptyMsgId.replace('#', '')}" class="text-center text-muted fst-italic py-3">${defaultMsg}</p>`);
+            }
+            if (updateSteps) {
+                $("#danhSachCongThucContainer .ct-row").each(function (i) {
+                    var n = i + 1;
+                    $(this).find('.step-idx').text(n);
+                    $(this).find('textarea').attr('placeholder', 'Nhập mô tả bước ' + n + '...');
+                });
+            }
+        }
+    </script>
+}
+
+@RenderPageScript()

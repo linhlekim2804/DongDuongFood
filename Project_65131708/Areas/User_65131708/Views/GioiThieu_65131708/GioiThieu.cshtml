@@ -1,0 +1,332 @@
+﻿@{
+    ViewBag.Title = "Về Chúng Tôi";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+}
+
+<style>
+    /* --- CINEMATIC THEME --- */
+    :root {
+        --mesh-1: #6dd5ed;
+        --mesh-2: #2193b0;
+        --mesh-3: #cc2b5e;
+        --mesh-4: #753a88;
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --text-primary: #1a1a1a;
+    }
+
+    .cinematic-wrapper {
+        background: #1a4d2e; 
+        min-height: 100vh;
+        padding-bottom: 5rem;
+    }
+
+    @@keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* GLASS CARD CONTAINER */
+    .floating-container {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 40px;
+        padding: 5rem 3rem;
+        margin-top: -100px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+        position: relative;
+        z-index: 10;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    /* HERO TEXT */
+    .super-hero-text {
+        font-family: 'Playfair Display', serif;
+        font-size: 4rem;
+        font-weight: 900;
+        color: white;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        line-height: 1;
+        margin-bottom: 2rem;
+        text-align: center;
+        padding-top: 5rem;
+        padding-bottom: 10rem; /* Increased to fix overlap with floating card */
+    }
+
+    /* FEATURES */
+    .feature-box-modern {
+        background: white;
+        border-radius: 30px;
+        padding: 3rem;
+        height: 100%;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .feature-box-modern:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        z-index: 1;
+    }
+
+    .feature-icon-lg {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        background: -webkit-linear-gradient(45deg, #FF512F, #DD2476);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* IMAGE MASKING */
+    .blob-img {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+        animation: blob 8s ease-in-out infinite;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    @@keyframes blob {
+        0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+        34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; }
+        67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
+    }
+
+    /* TYPOGRAPHY UTILS */
+    .text-gradient {
+        background: linear-gradient(to right, #11998e, #38ef7d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+
+    .section-title-lg {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        letter-spacing: -1px;
+    }
+
+    /* DARK MODE OVERRIDES */
+    [data-theme="dark"] .floating-container {
+        --card-bg: rgba(30, 30, 30, 0.95);
+        color: #fff;
+        border-color: #333;
+    }
+
+    [data-theme="dark"] .feature-box-modern {
+        background: #2d2d2d;
+        border-color: #444;
+    }
+
+    [data-theme="dark"] .super-hero-text {
+        color: #fff;
+    }
+
+    [data-theme="dark"] .text-muted {
+        color: #bbb !important;
+    }
+</style>
+
+<div class="cinematic-wrapper">
+    
+    @* --- HERO --- *@
+    <div class="container">
+        <h1 class="super-hero-text" data-aos="zoom-in">
+            Nghệ Thuật Của<br>Hương Vị
+        </h1>
+    </div>
+
+    @* --- MAIN CONTENT (FLOATING CARD) --- *@
+    <div class="container floating-container">
+        
+        @* 1. INTRO GRID *@
+        <div class="row align-items-center mb-5 pb-5">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <img src="~/Images/french_food.png" class="blob-img" alt="Artistic Food">
+            </div>
+            <div class="col-lg-6 ps-lg-5">
+                <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">SINCE 2020</span>
+                <h2 class="section-title-lg">Chúng Tôi Kể Chuyện<br><span class="text-gradient">Bằng Món Ăn</span></h2>
+                <p class="lead text-muted">
+                    Ẩm thực không chỉ là ăn uống. Đó là văn hóa, là ký ức, là sự kết nối. Tại <strong>Đông Dương Shop</strong>, mỗi nguyên liệu đều mang trong mình một câu chuyện về vùng đất, con người và khí hậu nơi nó sinh ra.
+                </p>
+                <div class="d-flex gap-4 mt-4 text-center">
+                    <div>
+                        <h3 class="fw-bold mb-0">100%</h3>
+                        <small class="text-muted text-uppercase">Organic</small>
+                    </div>
+                    <div style="width: 1px; background: #ddd;"></div>
+                    <div>
+                        <h3 class="fw-bold mb-0">24/7</h3>
+                        <small class="text-muted text-uppercase">Support</small>
+                    </div>
+                    <div style="width: 1px; background: #ddd;"></div>
+                    <div>
+                        <h3 class="fw-bold mb-0">5★</h3>
+                        <small class="text-muted text-uppercase">Rating</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* 2. FEATURES GRID *@
+        <div class="row g-4 mb-5 pb-5">
+            <div class="col-md-4">
+                <div class="feature-box-modern text-center">
+                    <i class="bi bi-stars feature-icon-lg"></i>
+                    <h3 class="fw-bold mb-3">Tinh Tuyển</h3>
+                    <p class="text-muted">Quy trình chọn lọc khắt khe nhất. Chỉ 1% tốt nhất được đưa đến tay bạn.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box-modern text-center">
+                    <i class="bi bi-lightning-charge-fill feature-icon-lg"></i>
+                    <h3 class="fw-bold mb-3">Tốc Độ</h3>
+                    <p class="text-muted">Giao hàng siêu tốc trong 2h. Giữ trọn độ tươi ngon như vừa thu hoạch.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box-modern text-center">
+                    <i class="bi bi-heart-fill feature-icon-lg"></i>
+                    <h3 class="fw-bold mb-3">Tận Tâm</h3>
+                    <p class="text-muted">Dịch vụ chăm sóc khách hàng chuẩn 5 sao. Luôn lắng nghe và thấu hiểu.</p>
+                </div>
+            </div>
+        </div>
+
+        @* 3. EXPANDING GALLERY (NO VIDEO) *@
+        <div class="mb-5">
+            <h2 class="display-6 fw-bold mb-4 text-center">Hành Trình Của Chúng Tôi</h2>
+            
+            <div class="expanding-gallery">
+                
+                @* CARD 1 *@
+                <div class="gallery-card active" style="background-image: url('@Url.Content("~/Images/french_food.png")');">
+                    <div class="card-content">
+                        <h3>Khởi Nguồn</h3>
+                        <p>Từ những nông trại xanh sạch chuẩn VietGap</p>
+                    </div>
+                </div>
+
+                @* CARD 2 *@
+                <div class="gallery-card" style="background-image: url('@Url.Content("~/Images/món ý.png")');">
+                    <div class="card-content">
+                        <h3>Đam Mê</h3>
+                        <p>Tuyển chọn những nguyên liệu tinh túy nhất</p>
+                    </div>
+                </div>
+
+                @* CARD 3 *@
+                <div class="gallery-card" style="background-image: url('@Url.Content("~/Images/tea.png")');">
+                    <div class="card-content">
+                        <h3>Lan Tỏa</h3>
+                        <p>Mang bữa ăn hạnh phúc đến mọi gia đình</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <style>
+            /* EXPANDING GALLERY STYLES */
+            .expanding-gallery {
+                display: flex;
+                width: 100%;
+                height: 500px;
+                gap: 20px;
+            }
+
+            .gallery-card {
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                height: 100%;
+                border-radius: 50px;
+                color: #fff;
+                cursor: pointer;
+                flex: 1; /* Default Size */
+                transition: flex 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+            }
+
+            .gallery-card:hover {
+                flex: 4; /* Expanded Size */
+            }
+
+            /* Dark overlay gradient */
+            .gallery-card::before {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%);
+            }
+
+            .card-content {
+                position: absolute;
+                bottom: 40px;
+                left: 40px;
+                opacity: 0;
+                transition: opacity 0.3s ease-in 0.4s; /* Delay text appearance */
+                z-index: 2;
+                min-width: 300px;
+            }
+
+            .gallery-card:hover .card-content {
+                opacity: 1;
+            }
+
+            .card-content h3 {
+                font-size: 2.5rem;
+                font-weight: 800;
+                margin-bottom: 0.5rem;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+            }
+
+            .card-content p {
+                font-size: 1.2rem;
+                color: #ddd;
+            }
+            
+            /* Responsive */
+            @@media (max-width: 768px) {
+                .expanding-gallery {
+                    flex-direction: column;
+                    height: 800px;
+                }
+                .gallery-card:hover {
+                    flex: 2;
+                }
+                .card-content {
+                    opacity: 1; /* Always show text on mobile */
+                    bottom: 20px;
+                    left: 20px;
+                }
+            }
+        </style>
+
+
+
+        @* 4. CTA *@
+        <div class="text-center pt-4">
+            <h2 class="display-6 fw-bold mb-4">Sẵn Sàng Trải Nghiệm?</h2>
+            <a href="@Url.Action("Index", "SanPham_65131708", new { area = "User_65131708" })" 
+               class="btn btn-dark btn-lg rounded-pill px-5 py-3 shadow-lg fw-bold" 
+               style="font-size: 1.2rem;">
+                Mua Sắm Ngay
+            </a>
+        </div>
+
+    </div>
+
+</div>
+

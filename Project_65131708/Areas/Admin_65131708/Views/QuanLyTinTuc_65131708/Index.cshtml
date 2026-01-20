@@ -1,0 +1,539 @@
+﻿@model IEnumerable<Project_65131708.Models.TinTuc>
+@{
+    ViewBag.Title = "Quản lý Tin tức Premium";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: { sans: ['Manrope', 'sans-serif'] },
+                colors: {
+                    primary: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                    slate: { 800: '#1e293b', 900: '#0f172a' }
+                },
+                boxShadow: {
+                    'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                    'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04)',
+                    'glow': '0 0 15px rgba(16, 185, 129, 0.3)',
+                },
+                animation: {
+                    'fade-in': 'fadeIn 0.4s ease-out forwards',
+                },
+                keyframes: {
+                    fadeIn: {
+                        '0%': { opacity: '0', transform: 'translateY(10px)' },
+                        '100%': { opacity: '1', transform: 'translateY(0)' },
+                    }
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+        color: #334155;
+    }
+
+    /* Nền Gradient Tĩnh */
+    .bg-gradient-soft {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 40%), radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+    }
+
+    /* Hiệu ứng kính */
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Row Hover Effect */
+    tr.table-row-item {
+        transition: all 0.2s ease;
+    }
+
+        tr.table-row-item:hover td {
+            background-color: #f0fdfa;
+        }
+
+            tr.table-row-item:hover td:first-child {
+                border-top-left-radius: 12px;
+                border-bottom-left-radius: 12px;
+            }
+
+            tr.table-row-item:hover td:last-child {
+                border-top-right-radius: 12px;
+                border-bottom-right-radius: 12px;
+            }
+
+    /* Loading Overlay */
+    .loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(2px);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1.5rem;
+    }
+
+    /* Pagination Button Styles */
+    .page-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px; /* Circle */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        text-decoration: none;
+    }
+
+        .page-btn.active {
+            background-color: #10b981; /* Primary 500 */
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .page-btn.inactive {
+            background-color: white;
+            color: #64748b; /* Slate 500 */
+            border-color: #e2e8f0; /* Slate 200 */
+        }
+
+            .page-btn.inactive:hover {
+                background-color: #f1f5f9; /* Slate 100 */
+                color: #0f172a;
+            }
+
+        .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            background-color: #f1f5f9;
+        }
+
+    /* ANTI-FLICKER: Ẩn rows mặc định, JS sẽ hiện lại */
+    #tableData tr {
+        display: none;
+    }
+</style>
+
+<div class="bg-gradient-soft"></div>
+
+<div class="min-h-screen p-6 md:p-10 font-sans text-slate-800 relative overflow-hidden">
+
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-emerald-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+    <div class="absolute top-0 right-1/4 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+            <div class="lg:col-span-1 flex flex-col justify-center animate-fade-in">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-primary-500"></span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-primary-600">Admin Dashboard</span>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">
+                    Quản lý <span class="text-primary-500">Tin tức</span>
+                </h1>
+
+                <a href="@Url.Action("Create")" class="mt-6 inline-flex items-center justify-center px-6 py-3 bg-slate-900 hover:bg-primary-600 text-white font-bold rounded-xl shadow-lg transition-all hover:-translate-y-1 w-fit">
+                    <i class="fas fa-plus mr-2"></i> Viết bài mới
+                </a>
+            </div>
+
+            <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-panel p-5 rounded-2xl flex items-center gap-4 animate-fade-in hover:border-primary-200 transition-colors" style="animation-delay: 0.1s">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shadow-sm">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Tổng bài viết</p>
+                        <h3 class="text-2xl font-black text-slate-800">@Model.Count()</h3>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl flex items-center gap-4 animate-fade-in hover:border-blue-200 transition-colors" style="animation-delay: 0.2s">
+                    <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xl shadow-sm">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Lượt xem</p>
+                        <h3 class="text-2xl font-black text-slate-800">@Model.Sum(x => x.LuotXem)</h3>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl flex items-center gap-4 animate-fade-in hover:border-amber-200 transition-colors" style="animation-delay: 0.3s">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-sm">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Chờ duyệt</p>
+                        <h3 class="text-2xl font-black text-slate-800">@Model.Count(x => x.TrangThai == 0)</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl shadow-card relative flex flex-col min-h-[600px] animate-fade-in" style="animation-delay: 0.4s">
+
+            <div id="loadingOverlay" class="loading-overlay">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-10 h-10 border-4 border-primary-100 border-t-primary-500 rounded-full animate-spin"></div>
+                    <span class="text-sm font-bold text-primary-600">Đang xử lý...</span>
+                </div>
+            </div>
+
+            <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row gap-4 justify-between items-center bg-white/50 rounded-t-3xl">
+                <!-- SINGLE COMBINED FORM -->
+                <form method="get" action="@Url.Action("Index")" id="filterForm" class="w-full flex flex-col md:flex-row gap-4 justify-between items-center" onsubmit="showLoading()">
+                    
+                    <div class="relative w-full md:max-w-md group">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors"></i>
+                        <input type="text" name="search" value="@Request.QueryString["search"]" placeholder="Tìm kiếm tiêu đề bài viết..." autocomplete="off"
+                               class="w-full pl-11 pr-10 py-3 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 text-slate-700 font-medium transition-all shadow-sm outline-none">
+                        
+                        @if (!string.IsNullOrEmpty(Request.QueryString["search"]))
+                        {
+                            <a href="@Url.Action("Index", new { status = Request.QueryString["status"] })" onclick="showLoading()" 
+                               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 p-1 rounded-full transition-colors" title="Xóa tìm kiếm">
+                                <i class="fas fa-times-circle"></i>
+                            </a>
+                        }
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <div class="relative flex-grow md:flex-grow-0 md:w-56">
+                            @Html.DropDownList("status", (SelectList)ViewBag.ListTrangThai, "Lọc theo trạng thái", new
+                            {
+                                @class = "w-full pl-4 pr-10 py-3 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 text-slate-700 font-medium cursor-pointer appearance-none outline-none shadow-sm",
+                                onchange = "showLoading(); document.getElementById('filterForm').submit();"
+                            })
+                            <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                        </div>
+
+                        <a href="@Url.Action("Index")" onclick="showLoading()" class="p-3.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-primary-600 hover:border-primary-200 shadow-sm transition-all" title="Làm mới bộ lọc">
+                            <i class="fas fa-sync-alt"></i>
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="overflow-x-auto flex-grow px-2 md:px-6 pb-6">
+                <table class="w-full text-left border-separate border-spacing-y-2">
+                    <thead>
+                        <tr class="text-xs font-extrabold tracking-widest text-slate-400 uppercase">
+                            <th class="pb-2 pl-4">Thông tin bài viết</th>
+                            <th class="pb-2 text-center">Trạng thái</th>
+                            <th class="pb-2 pr-4 text-right">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableData">
+                        @foreach (var item in Model)
+                        {
+                            string avatar = item.User?.HinhAnh;
+                            string fullName = item.User?.HoTen ?? "Người dùng";
+                            string initials = fullName.Length > 0 ? fullName.Substring(0, 1) : "U";
+                            bool isRealImg = !string.IsNullOrEmpty(avatar) && !avatar.StartsWith("user") && !avatar.StartsWith("poster") && avatar != "employee.png";
+
+                            string statusClass = "", statusDot = "", statusText = "";
+                            if (item.TrangThai == 1)
+                            {
+                                statusClass = "bg-emerald-50 text-emerald-700 border-emerald-100"; statusDot = "bg-emerald-500"; statusText = "Đã đăng";
+                            }
+                            else if (item.TrangThai == 0)
+                            {
+                                statusClass = "bg-blue-50 text-blue-700 border-blue-100"; statusDot = "bg-blue-500"; statusText = "Chờ duyệt";
+                            }
+                            else
+                            {
+                                statusClass = "bg-rose-50 text-rose-700 border-rose-100"; statusDot = "bg-rose-500"; statusText = "Đã hủy";
+                            }
+
+                            <tr class="table-row-item group">
+                                <td class="p-3">
+                                    <div class="flex items-center gap-4">
+                                        <div class="relative w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 border border-slate-200 shadow-sm">
+                                            <img src="@Url.Content("~/Images/TinTuc/" + item.HinhAnh)" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://via.placeholder.com/150'">
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-slate-800 group-hover:text-primary-600 transition-colors line-clamp-1 mb-1">@item.TieuDe</h3>
+                                            <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
+                                                <span class="flex items-center gap-1"><i class="fas fa-user-circle"></i> @fullName</span>
+                                                <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                                                <span class="flex items-center gap-1"><i class="far fa-calendar-alt"></i> @item.NgayDang.ToString("dd/MM/yyyy")</span>
+                                                <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                                                <span class="flex items-center gap-1"><i class="far fa-eye"></i> @item.LuotXem</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="p-3 text-center align-middle">
+                                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border @statusClass">
+                                        <span class="w-2 h-2 rounded-full @statusDot"></span> @statusText
+                                    </span>
+                                </td>
+
+                                <td class="p-3 text-right align-middle">
+                                    <div class="flex items-center justify-end gap-2">
+                                        @if (item.TrangThai == 0)
+                                        {
+                                            using (Html.BeginForm("Approve", "QuanLyTinTuc_65131708", new { id = item.TinTucID }, FormMethod.Post, new { onsubmit = "showLoading()" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white border border-emerald-200 transition-all flex items-center justify-center" title="Duyệt bài"><i class="fas fa-check"></i></button>
+                                            }
+                                            using (Html.BeginForm("Reject", "QuanLyTinTuc_65131708", new { id = item.TinTucID }, FormMethod.Post, new { onsubmit = "showLoading()" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white border border-rose-200 transition-all flex items-center justify-center" title="Từ chối"><i class="fas fa-times"></i></button>
+                                            }
+                                        }
+                                        <a href="@Url.Action("Details", new { id = item.TinTucID })" class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-500 hover:border-blue-500 hover:text-blue-600 hover:shadow-md transition-all flex items-center justify-center" title="Xem chi tiết"><i class="fas fa-eye text-xs"></i></a>
+                                        <a href="@Url.Action("Edit", new { id = item.TinTucID })" class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-500 hover:border-primary-500 hover:text-primary-600 hover:shadow-md transition-all flex items-center justify-center" title="Chỉnh sửa"><i class="fas fa-pen text-xs"></i></a>
+                                        @if (item.TrangThai != 1)
+                                        {
+                                            <a href="@Url.Action("Delete", new { id = item.TinTucID })" onclick="return confirmDelete(event)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-400 hover:border-rose-500 hover:text-rose-600 hover:shadow-md transition-all flex items-center justify-center" title="Xóa"><i class="fas fa-trash text-xs"></i></a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CLIENT-SIDE PAGINATION CONTAINER -->
+            <div id="pagination-wrapper" class="py-6 flex flex-col items-center justify-center gap-4 border-t border-slate-100 bg-white/30">
+                <div id="pagination-container" class="flex items-center gap-2"></div>
+                <div id="pageInfo" class="text-sm font-medium text-slate-500"></div>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-20">
+                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-search text-3xl text-slate-300"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700">Không tìm thấy dữ liệu</h3>
+                    <p class="text-slate-500 text-sm">Vui lòng thử từ khóa hoặc bộ lọc khác.</p>
+                    <a href="@Url.Action("Index")" class="mt-4 px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">Xóa bộ lọc</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@{
+    var successMsg = TempData["Success"] as string;
+    var errorMsg = TempData["Error"] as string;
+    TempData.Remove("Success"); TempData.Remove("Error");
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // === SWEET ALERT CONFIGURATION ===
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            },
+            customClass: {
+                popup: 'rounded-2xl shadow-2xl',
+                title: 'text-base font-bold',
+                timerProgressBar: 'h-1.5 rounded-full'
+            },
+            showClass: {
+                popup: 'animate__animated animate__fadeInRight animate__faster'
+            },
+            hideClass: {
+                popup: 'animate__animated animate__fadeOutRight animate__faster'
+            }
+        });
+        
+        // === 0. CLIENT-SIDE PAGINATION LOGIC ===
+        $(document).ready(function () {
+            var tableId = '#tableData';
+            var itemsPerPage = 6;
+            var currentPage = 0;
+
+            function setupPagination() {
+                var items = $(tableId).find('tr.table-row-item'); // Assuming row class is table-row-item
+                var numItems = items.length;
+                var numPages = Math.ceil(numItems / itemsPerPage);
+
+                $('#pagination-container').empty();
+                $('#pagination-wrapper').toggle(numItems > 0); // Hide if no items
+
+                if (numPages > 1) {
+                    renderPagination(numPages, 0);
+                    showPage(0);
+                } else {
+                    showPage(0);
+                    $('#pagination-container').empty();
+                }
+                 // Update Info Text
+                $('#pageInfo').html(`Trang <span class="font-bold text-slate-800">1</span> / <span class="font-bold text-slate-800">${Math.max(1, numPages)}</span> • Tổng cộng: <span class="text-primary-600 font-bold">${numItems}</span> bài viết`);
+            }
+
+            function renderPagination(numPages, currentPage) {
+                 var paginationHtml = '';
+                // Logic generates buttons like: <a href="#" class="page-btn ...">1</a>
+                // Note: Use 'href="javascript:void(0)"' and onclick handlers
+                
+                // Prev
+                paginationHtml += `<a href="javascript:void(0)" class="page-btn ${currentPage === 0 ? 'disabled' : 'inactive'}" onclick="goToPage(${currentPage - 1})"><i class="fas fa-angle-left"></i></a>`;
+
+                // Page Numbers (Simplified logic for brevity, can be fully expanded if needed)
+                 var startPage = Math.max(0, currentPage - 1);
+            var endPage = Math.min(numPages - 1, currentPage + 1);
+            
+            if (startPage > 0) {
+                 paginationHtml += `<a href="javascript:void(0)" class="page-btn inactive" onclick="goToPage(0)">1</a>`;
+                 if(startPage > 1) paginationHtml += `<span class="px-2 text-slate-400">...</span>`;
+            }
+
+            for (var i = startPage; i <= endPage; i++) {
+                var activeClass = (i === currentPage) ? 'active' : 'inactive';
+                paginationHtml += `<a href="javascript:void(0)" class="page-btn ${activeClass}" onclick="goToPage(${i})">${i + 1}</a>`;
+            }
+            
+             if (endPage < numPages - 1) {
+                 if(endPage < numPages - 2) paginationHtml += `<span class="px-2 text-slate-400">...</span>`;
+                 paginationHtml += `<a href="javascript:void(0)" class="page-btn inactive" onclick="goToPage(${numPages - 1})">${numPages}</a>`;
+            }
+
+            // Next
+            paginationHtml += `<a href="javascript:void(0)" class="page-btn ${currentPage === numPages - 1 ? 'disabled' : 'inactive'}" onclick="goToPage(${currentPage + 1})"><i class="fas fa-angle-right"></i></a>`;
+
+            $('#pagination-container').html(paginationHtml);
+            }
+
+            window.goToPage = function(page) {
+                 var items = $(tableId).find('tr.table-row-item');
+                var numItems = items.length;
+                var numPages = Math.ceil(numItems / itemsPerPage);
+                
+                if (page < 0 || page >= numPages) return;
+                
+                currentPage = page;
+                renderPagination(numPages, currentPage);
+                showPage(currentPage);
+                 // Update Info Text
+                $('#pageInfo').html(`Trang <span class="font-bold text-slate-800">${currentPage + 1}</span> / <span class="font-bold text-slate-800">${numPages}</span> • Tổng cộng: <span class="text-primary-600 font-bold">${numItems}</span> bài viết`);
+            }
+
+            function showPage(page) {
+                $('.table-row-item').hide(); // Hide all first
+                var items = $(tableId).find('tr.table-row-item');
+                var start = page * itemsPerPage;
+                var end = start + itemsPerPage;
+                items.slice(start, end).fadeIn(200); // FadeIn for smooth effect
+            }
+
+            // Initialize
+            setupPagination();
+            // Safety Net
+            setTimeout(setupPagination, 500);
+        });
+
+        // === 1. LOADING & DELETE ===
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function confirmDelete(e) {
+            e.preventDefault();
+            const href = e.currentTarget.href;
+
+            Swal.fire({
+                title: 'Xóa bài viết?',
+                html: '<p class="text-slate-600">Bạn có chắc chắn muốn xóa bài viết này không?</p><p class="text-sm text-rose-600 font-semibold mt-2">⚠️ Hành động này không thể hoàn tác!</p>',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-trash me-2"></i>Xác nhận xóa',
+                cancelButtonText: '<i class="fas fa-times me-2"></i>Hủy bỏ',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-3xl shadow-2xl border border-slate-100',
+                    title: 'text-2xl font-bold text-slate-900',
+                    htmlContainer: 'text-slate-700',
+                    confirmButton: 'bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all hover:scale-105',
+                    cancelButton: 'bg-white text-slate-700 font-bold py-3 px-6 rounded-xl border-2 border-slate-200 hover:bg-slate-50 transition-all',
+                },
+                buttonsStyling: false,
+                showClass: {
+                    popup: 'animate__animated animate__zoomIn animate__faster'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__zoomOut animate__faster'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading();
+                    window.location.href = href;
+                }
+            });
+            return false;
+        }
+
+        // === 2. SHOW TOAST MESSAGES ===
+        @if (!string.IsNullOrEmpty(successMsg)) {
+            <text>
+            document.addEventListener('DOMContentLoaded', () => {
+                Toast.fire({
+                    icon: 'success',
+                    title: '@Html.Raw(successMsg)',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    color: 'white',
+                    iconColor: 'white'
+                });
+            });
+            </text>
+        }
+
+        @if (!string.IsNullOrEmpty(errorMsg)) {
+            <text>
+            document.addEventListener('DOMContentLoaded', () => {
+                Toast.fire({
+                    icon: 'error',
+                    title: '@Html.Raw(errorMsg)',
+                    background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                    color: 'white',
+                    iconColor: 'white'
+                });
+            });
+            </text>
+        }
+    </script>
+}
+
+<!-- Add Animate.css for animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />

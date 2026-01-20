@@ -1,0 +1,300 @@
+﻿@model Project_65131708.Models.TinTuc
+@{
+    ViewBag.Title = "Cập nhật bài viết";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+}
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: { sans: ['Manrope', 'sans-serif'] },
+                colors: {
+                    primary: { 500: '#6366f1', 600: '#4f46e5' }, /* Indigo */
+                    slate: { 800: '#1e293b', 900: '#0f172a' }
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+        color: #334155;
+    }
+    /* Fix xung đột style CKEditor với Tailwind */
+    .cke_chrome {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        overflow: hidden;
+        box-shadow: none !important;
+    }
+
+    .cke_top {
+        background: #f8fafc !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .cke_bottom {
+        background: #f8fafc !important;
+        border-top: 1px solid #e2e8f0 !important;
+    }
+
+    /* Fix modal backdrop - Force override tất cả */
+    body.modal-open {
+        overflow: hidden !important;
+    }
+
+    .modal-backdrop {
+        z-index: 9998 !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        display: none !important; /* Ẩn hoàn toàn backdrop */
+    }
+
+
+    .modal-backdrop.show {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    .modal {
+        z-index: 9999 !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: auto !important;
+    }
+
+    .modal-dialog {
+        z-index: 10000 !important;
+        position: relative !important;
+    }
+
+    /* Ẩn các backdrop thừa */
+    .modal-backdrop + .modal-backdrop {
+        display: none !important;
+    }
+</style>
+
+<div class="min-h-screen p-6 md:p-10 flex justify-center items-start">
+
+    <div class="bg-white w-full max-w-6xl rounded-3xl shadow-xl border border-slate-100 overflow-hidden relative">
+
+        <div class="px-8 py-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white sticky top-0 z-20">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+                    Cập nhật bài viết <span class="text-xl">✏️</span>
+                </h2>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-mono font-bold border border-slate-200">
+                        #@Model.TinTucID
+                    </span>
+
+                    @if (Model.TrangThai == 1)
+                    {
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đã đăng
+                        </span>
+                    }
+                    else if (Model.TrangThai == 0)
+                    {
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span> Chờ duyệt
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-100">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Đã từ chối
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                        class="px-5 py-2.5 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl font-bold transition-all text-sm flex items-center gap-2 shadow-sm">
+                    <i class="fas fa-trash-alt"></i> Xóa
+                </button>
+
+                <a href="@Url.Action("Index")" class="px-5 py-2.5 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl font-bold transition-all text-sm flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+
+        <div class="p-8 bg-slate-50/50">
+            @using (Html.BeginForm("Edit", "QuanLyTinTuc_65131708", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.TinTucID)
+                @Html.HiddenFor(m => m.HinhAnh)
+                @Html.HiddenFor(m => m.NguoiDangID)
+                @Html.HiddenFor(m => m.NgayDang)
+                @Html.HiddenFor(m => m.LuotXem)
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Tiêu đề bài viết <span class="text-rose-500">*</span></label>
+                            @Html.TextBoxFor(m => m.TieuDe, new { @class = "w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 text-slate-800 font-bold text-lg placeholder-slate-400 transition-all outline-none", placeholder = "Nhập tiêu đề hấp dẫn..." })
+                            @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "text-rose-500 text-xs mt-1 ml-1 font-medium" })
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Mô tả ngắn (Sapo)</label>
+                            @Html.TextAreaFor(m => m.MoTaNgan, new { @class = "w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 text-slate-600 h-24 resize-none transition-all outline-none", placeholder = "Tóm tắt nội dung..." })
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Nội dung chi tiết</label>
+                            <div class="prose max-w-none">
+                                @Html.TextAreaFor(m => m.NoiDung, new { @id = "txtNoiDung" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-1 space-y-6">
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <label class="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                                <i class="fas fa-shield-alt text-indigo-500"></i> Trạng thái (Admin)
+                            </label>
+                            <div class="relative">
+                                @Html.DropDownList("TrangThai", (SelectList)ViewBag.TrangThai, new { @class = "w-full pl-4 pr-10 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 text-slate-700 font-bold cursor-pointer appearance-none outline-none transition-all" })
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <label class="block text-sm font-bold text-slate-700 mb-3 ml-1">Ảnh bìa</label>
+                            <div class="relative group w-full aspect-video rounded-xl overflow-hidden border-2 border-dashed border-slate-300 hover:border-indigo-500 transition-all bg-slate-50">
+                                <img id="previewImg" src="@Url.Content("~/Images/TinTuc/" + Model.HinhAnh)" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-500 group-hover:scale-105" />
+
+                                <div class="absolute inset-0 bg-slate-900/50 z-20 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
+                                    <i class="fas fa-camera text-3xl text-white"></i>
+                                    <span class="text-white font-bold text-sm bg-black/20 px-3 py-1 rounded-full">Thay đổi ảnh</span>
+                                </div>
+
+                                <input type="file" name="HinhAnhUpload" onchange="previewFile(this);" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30" />
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                            <h3 class="font-bold text-slate-800 border-b border-slate-100 pb-2 text-sm uppercase tracking-wide">Thông tin</h3>
+
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-slate-500"><i class="far fa-eye mr-2 w-4"></i>Lượt xem</span>
+                                <span class="font-bold text-slate-800 bg-slate-100 px-2 py-1 rounded">@Model.LuotXem.ToString("N0")</span>
+                            </div>
+
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-slate-500"><i class="far fa-calendar-alt mr-2 w-4"></i>Ngày đăng</span>
+                                <span class="font-medium text-slate-700">@Model.NgayDang.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            @if (Model.NgayCapNhat.HasValue)
+                            {
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-500"><i class="fas fa-history mr-2 w-4"></i>Cập nhật</span>
+                                    <span class="font-medium text-slate-700">@Model.NgayCapNhat.Value.ToString("dd/MM HH:mm")</span>
+                                </div>
+                            }
+                        </div>
+
+                        <button type="submit" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold rounded-xl shadow-lg hover:shadow-indigo-500/30 transform hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i> Lưu Thay Đổi
+                        </button>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true" style="z-index: 9999 !important;" data-bs-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered" style="z-index: 10000 !important;">
+        <div class="modal-content border-0 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-rose-500 p-6 text-center text-white relative">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 mb-3 backdrop-blur-sm">
+                    <i class="fas fa-trash-alt text-3xl"></i>
+                </div>
+                <h5 class="text-xl font-bold">Xác nhận xóa</h5>
+                <button type="button" class="absolute top-4 right-4 text-white/70 hover:text-white transition" data-bs-dismiss="modal"><i class="fas fa-times text-xl"></i></button>
+            </div>
+
+            <div class="p-6 bg-white">
+                <p class="text-slate-600 text-center mb-6">
+                    Bạn có chắc chắn muốn xóa bài viết này không? <br>
+                    <span class="text-rose-500 font-bold text-sm">Hành động này không thể hoàn tác!</span>
+                </p>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4">
+                    <p class="text-xs text-slate-400 font-bold uppercase mb-1">Bài viết đang chọn:</p>
+                    <p class="font-bold text-slate-800 line-clamp-2">@Model.TieuDe</p>
+                </div>
+
+                <div class="flex gap-3 justify-center">
+                    <button type="button" class="px-6 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition" data-bs-dismiss="modal">
+                        Hủy bỏ
+                    </button>
+                    <form method="post" action="@Url.Action("Delete", "QuanLyTinTuc_65131708", new { id = Model.TinTucID })">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700 shadow-lg hover:shadow-rose-500/30 transition flex items-center gap-2">
+                            <i class="fas fa-check"></i> Đồng ý xóa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Config CKEditor
+        CKEDITOR.replace('txtNoiDung', {
+            filebrowserUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTuc_65131708")',
+            filebrowserImageUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTuc_65131708")',
+            height: 400,
+            language: 'vi',
+            resize_enabled: false, // Tắt resize để giữ layout đẹp
+            versionCheck: false // Tắt thông báo cảnh báo phiên bản
+        });
+
+        // Preview Image Script
+        function previewFile(input) {
+            var file = input.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Fix modal backdrop z-index
+        $('#deleteModal').on('shown.bs.modal', function () {
+            $('.modal-backdrop').css('z-index', '9998');
+            $(this).css('z-index', '9999');
+        });
+    </script>
+}

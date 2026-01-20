@@ -1,0 +1,2588 @@
+﻿@model IEnumerable<Project_65131708.Models.NguyenLieu>
+
+@{
+    ViewBag.Title = "Quản lý Nguyên Liệu (Admin)";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    var listCategories = Model.Select(x => x.DanhMucNguyenLieu).Where(x => x != null).GroupBy(x => x.DanhMucID).Select(g => g.First()).ToList();
+    int totalCount = Model.Count();
+
+    // Logic đếm số liệu
+    int saleCount = Model.Count(x => x.KhuyenMais.Any(k => k.NgayBatDau <= DateTime.Now && k.NgayKetThuc > DateTime.Now));
+    int outOfStockCount = Model.Count(x => (x.SoLuong ?? 0) <= 5);
+
+    // Lấy danh sách chiến dịch từ Controller gửi qua
+    var campaigns = ViewBag.Campaigns as dynamic;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
+
+<style>
+    /* === BIẾN MÀU ĐƠN SẮC - SOLID GREEN #4CAF50 === */
+    :root {
+        /* Màu chủ đạo - Material Green #4CAF50 */
+        --primary-gradient: #4CAF50;
+        --primary-color: #4CAF50;
+        --primary-dark: #388E3C;
+        --primary-darker: #2E7D32;
+        --primary-light: #81C784;
+        --primary-lighter: #C8E6C9;
+        /* Màu phụ - Same green */
+        --accent-gradient: #4CAF50;
+        --accent-color: #4CAF50;
+        --success-color: #4CAF50;
+        --warning-color: #FFA726;
+        --danger-color: #EF5350;
+        --info-color: #29B6F6;
+        /* Màu nền và text */
+        --bg-light: #F1F8E9;
+        --bg-card: #ffffff;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --text-light: #94a3b8;
+        /* Shadows với màu xanh */
+        --shadow-sm: 0 2px 8px rgba(76, 175, 80, 0.1);
+        --shadow-md: 0 4px 20px rgba(76, 175, 80, 0.15);
+        --shadow-lg: 0 10px 40px rgba(76, 175, 80, 0.2);
+        --shadow-xl: 0 20px 60px rgba(76, 175, 80, 0.25);
+    }
+
+    body {
+        font-family: 'Inter', sans-serif !important;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+    }
+
+    .modal-backdrop {
+        z-index: 1040 !important;
+    }
+
+    .modal {
+        z-index: 1050 !important;
+    }
+
+    .table-custom tbody tr {
+        z-index: 1;
+        transition: all 0.3s ease;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+        padding-bottom: 100px;
+        margin-bottom: -100px;
+    }
+
+    .text-violet-dark {
+        color: var(--primary-darker) !important;
+        font-weight: 700;
+        font-family: 'Consolas', monospace;
+        letter-spacing: 0.5px;
+        background: linear-gradient(135deg, rgba(67, 56, 202, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--primary-lighter);
+    }
+
+    .text-price {
+        color: var(--success-color);
+        font-weight: 700;
+    }
+
+    .text-dark {
+        color: var(--text-dark) !important;
+    }
+
+    .text-secondary {
+        color: var(--text-muted) !important;
+    }
+
+    .text-violet {
+        color: var(--primary-color);
+    }
+
+    /* HEADER SOLID COLOR BOX */
+    .header-gradient-box {
+        background: var(--primary-color);
+        color: white !important;
+        border-radius: 16px;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: visible !important;
+        z-index: 10;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+        .header-gradient-box * {
+            font-weight: 600 !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-gradient-box h4 {
+            white-space: normal;
+            font-size: 1.3rem;
+            line-height: 1.2;
+        }
+
+        .header-gradient-box .card-body {
+            padding: 1rem !important;
+        }
+
+    @@media (max-width: 1400px) {
+        .header-gradient-box .flex-nowrap {
+            flex-wrap: wrap !important;
+        }
+
+        .header-gradient-box .flex-shrink-0 {
+            flex-shrink: 1 !important; /* Cho phép co lại khi màn nhỏ */
+            width: 100%; /* Đẩy cụm nút xuống full dòng */
+            justify-content: flex-start !important; /* Canh trái cho đẹp */
+            margin-top: 10px;
+        }
+
+        /* Ẩn bớt search box hoặc co nhỏ lại nếu cần */
+        #searchInput {
+            width: 100% !important; /* Full width trên màn nhỏ */
+        }
+    }
+
+        .header-gradient-box .header-reload {
+            min-width: 200px;
+            flex-shrink: 1 !important;
+        }
+
+        /* Responsive: Adjust sizing on smaller screens */
+        @@media (max-width: 1200px) {
+            .header-gradient-box .d-flex.justify-content-between {
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+            }
+
+            .header-gradient-box h4 {
+                font-size: 1.1rem;
+            }
+
+            .header-gradient-box .header-reload {
+                min-width: 150px;
+            }
+
+            /* Make buttons full width on smaller screens */
+            .header-gradient-box .gap-2 {
+                width: 100%;
+                justify-content: flex-start !important;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .header-gradient-box h4 {
+                font-size: 1rem;
+            }
+
+            .header-gradient-box .header-reload {
+                min-width: 120px;
+                width: 100%;
+            }
+
+            /* Stack buttons vertically on mobile */
+            .header-gradient-box .gap-2 {
+                flex-wrap: wrap !important;
+                width: 100%;
+            }
+
+            .header-gradient-box .gap-2 > * {
+                flex: 1 1 auto;
+                min-width: fit-content;
+            }
+        }
+
+    /* BUTTON SHINE EFFECT - Updated colors */
+    .btn-shine {
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        border: none;
+        color: white !important;
+    }
+
+        .btn-shine::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: skewX(-20deg);
+            transition: none;
+        }
+
+        .btn-shine:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+            .btn-shine:hover::after {
+                animation: shine-move 0.75s ease-in-out;
+            }
+
+    @@keyframes shine-move {
+        0% {
+            left: -120%;
+        }
+
+        100% {
+            left: 120%;
+        }
+    }
+
+    /* === RIPPLE EFFECT (HIỆU ỨNG GIỊT NƯỚC) === */
+    .ripple {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .ripple::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .ripple:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+    /* Ripple animation keyframes */
+    @@keyframes ripple-animation {
+        0% {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(4);
+            opacity: 0;
+        }
+    }
+
+    /* Button Create - Enhanced Hover Effect */
+    .btn-create {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        border-radius: 30px;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+        .btn-create::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-create::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 35px rgba(76, 175, 80, 0.6), 0 0 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-create:hover::before {
+            left: 100%;
+        }
+
+        .btn-create:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-create:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+    /* Button Filter - Clean solid style */
+    .btn-filter {
+        background: white;
+        color: var(--primary-color) !important;
+        border: 2px solid var(--primary-color);
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+        .btn-filter:hover {
+            background: var(--primary-color);
+            color: white !important;
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+        }
+
+    /* Flash Sale Button - Enhanced Effect */
+    .btn-flash-sale-trigger {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white !important;
+        border-radius: 30px;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+        .btn-flash-sale-trigger::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-flash-sale-trigger:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 35px rgba(76, 175, 80, 0.6), 0 0 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-flash-sale-trigger:hover::before {
+            left: 100%;
+        }
+
+        .btn-flash-sale-trigger:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+    /* === SIDEBAR ĐÃ ĐƯỢC TỐI ƯU === */
+    .sidebar-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        background: white;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .sidebar-header {
+        background: #f3e5f5;
+        color: #6a1b9a;
+        font-weight: 700;
+        padding: 15px;
+        border-bottom: 1px solid #e1bee7;
+    }
+
+    /* Danh sách danh mục có thanh cuộn để không chiếm chỗ */
+    .category-scroll-list {
+        max-height: 40vh; /* Chỉ chiếm tối đa 40% chiều cao màn hình */
+        overflow-y: auto;
+    }
+
+        .category-scroll-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .category-scroll-list::-webkit-scrollbar-thumb {
+            background: #d1c4e9;
+            border-radius: 4px;
+        }
+
+    .list-group-item-action {
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+        color: #616161;
+    }
+
+        .list-group-item-action:hover {
+            background-color: #f3e5f5;
+            color: #6a1b9a;
+            border-left: 3px solid #ab47bc;
+            padding-left: 1.5rem;
+        }
+
+    .cat-btn-edit {
+        opacity: 0;
+        transition: opacity 0.2s;
+        cursor: pointer;
+        z-index: 5;
+    }
+
+    .list-group-item:hover .cat-btn-edit {
+        opacity: 1;
+    }
+
+    .cat-btn-edit:hover {
+        color: #673ab7 !important;
+        transform: scale(1.2);
+    }
+
+    /* === CAMPAIGN WIDGET === */
+    .campaign-widget {
+        background: var(--bg-card);
+    }
+
+    .campaign-header {
+        background: var(--primary-color);
+        color: white;
+        padding: 15px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .campaign-list-container {
+        max-height: 35vh;
+        overflow-y: auto;
+        padding: 10px;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.03) 0%, rgba(67, 56, 202, 0.03) 100%);
+    }
+
+    .campaign-card {
+        background: white;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-left: 4px solid var(--primary-lighter);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s;
+        position: relative;
+        cursor: pointer;
+    }
+
+        .campaign-card:hover {
+            transform: translateX(3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .campaign-card.active-now {
+            border-left-color: var(--accent-color);
+        }
+
+        .campaign-card.upcoming {
+            border-left-color: var(--info-color);
+        }
+
+    .camp-status {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 10px;
+    }
+
+    .status-running {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+
+    .status-wait {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    /* === CARDS === */
+    .card-custom {
+        border: none;
+        border-radius: 16px;
+        box-shadow: var(--shadow-sm);
+        background: var(--bg-card);
+        overflow: visible !important;
+        border: 1px solid rgba(30, 27, 75, 0.06);
+    }
+
+    .sidebar-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        background: var(--bg-card);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .sidebar-header {
+        background: rgba(76, 175, 80, 0.12);
+        color: var(--primary-darker);
+        font-weight: 700;
+        padding: 15px;
+        border-bottom: 1px solid var(--primary-lighter);
+    }
+
+    /* === TABLE === */
+    .table-custom tbody tr:hover {
+        background-color: rgba(76, 175, 80, 0.06);
+        transform: scale(1.002);
+        box-shadow: var(--shadow-sm);
+        z-index: 2;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .table-custom thead th {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        vertical-align: middle;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    /* Responsive table styles */
+    @@media (max-width: 1200px) {
+        .table-custom {
+            font-size: 0.85rem;
+        }
+
+        .table-custom thead th {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.3rem !important;
+        }
+
+        .table-custom tbody td {
+            padding: 0.5rem 0.3rem !important;
+        }
+
+        /* Reduce badge size */
+        .badge-custom {
+            font-size: 0.7rem !important;
+            padding: 4px 8px !important;
+            min-width: auto !important;
+        }
+
+        /* Smaller action buttons */
+        .btn-action {
+            width: 28px;
+            height: 28px;
+            font-size: 0.75rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .table-custom {
+            font-size: 0.75rem;
+        }
+
+        .table-custom thead th {
+            font-size: 0.7rem;
+            padding: 0.4rem 0.2rem !important;
+        }
+
+        .table-custom tbody td {
+            padding: 0.4rem 0.2rem !important;
+        }
+
+        /* Hide less important columns on mobile */
+        .table-custom th:nth-child(4),
+        .table-custom td:nth-child(4) {
+            display: none; /* Hide "Phân loại" */
+        }
+
+        /* Make product name smaller */
+        .table-custom tbody td:nth-child(3) {
+            font-size: 0.7rem;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Smaller badges */
+        .badge-custom {
+            font-size: 0.65rem !important;
+            padding: 2px 6px !important;
+            min-width: 60px !important;
+        }
+
+        /* Smaller images */
+        .img-zoom {
+            width: 40px !important;
+            height: 40px !important;
+        }
+
+        /* Compact action buttons */
+        .btn-action {
+            width: 24px;
+            height: 24px;
+            font-size: 0.7rem;
+            margin: 0 1px;
+        }
+    }
+
+    /* === CATEGORY DROPDOWN STYLES === */
+    .dropdown-item.category-filter-action {
+        transition: all 0.2s;
+        cursor: pointer;
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .dropdown-item.category-filter-action * {
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .dropdown-item.category-filter-action span {
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .category-filter-action {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        color: #111827 !important;
+        font-weight: 500;
+        border-radius: 8px;
+        margin: 4px 8px;
+        padding: 10px 12px !important;
+    }
+
+        .category-filter-action:hover {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(56, 142, 60, 0.1));
+            color: var(--primary-color) !important;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.15);
+        }
+
+        .category-filter-action:hover * {
+            color: var(--primary-color) !important;
+        }
+
+        .category-filter-action:hover i {
+            transform: scale(1.1);
+            color: var(--primary-color) !important;
+        }
+
+        .category-filter-action.active {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.15), rgba(56, 142, 60, 0.15));
+            color: var(--primary-darker) !important;
+            font-weight: 600;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.2);
+        }
+
+        .category-filter-action.active * {
+            color: var(--primary-darker) !important;
+        }
+
+        .category-filter-action.active i {
+            color: var(--primary-color) !important;
+        }
+
+        .category-filter-action i {
+            transition: transform 0.3s ease;
+            margin-right: 8px;
+        }
+
+    /* === SORT/FILTER DROPDOWN STYLES === */
+    .dropdown-item.sort-action {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .dropdown-item.sort-action * {
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .dropdown-item.sort-action span {
+        color: #111827 !important;
+        font-weight: 500 !important;
+    }
+
+    .sort-action {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #111827 !important;
+        font-weight: 500;
+    }
+
+        .sort-action:hover {
+            background: rgba(76, 175, 80, 0.12) !important;
+            transform: translateX(4px);
+            color: var(--primary-color) !important;
+        }
+
+        .sort-action:hover * {
+            color: var(--primary-color) !important;
+        }
+
+        .sort-action.active {
+            background: rgba(76, 175, 80, 0.15) !important;
+            border-left: 3px solid var(--primary-color);
+            font-weight: 600;
+            color: var(--primary-darker) !important;
+        }
+
+        .sort-action.active * {
+            color: var(--primary-darker) !important;
+        }
+
+    /* === DROPDOWN SCROLLBAR === */
+    .dropdown-menu::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .dropdown-menu::-webkit-scrollbar-track {
+        background: rgba(76, 175, 80, 0.05);
+        border-radius: 10px;
+    }
+
+    .dropdown-menu::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 10px;
+    }
+
+        .dropdown-menu::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+    .img-zoom {
+        transition: transform 0.3s;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
+    }
+
+        .img-zoom:hover {
+            transform: scale(1.5);
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+    .badge-custom {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        border-radius: 30px;
+        font-weight: 600;
+        display: inline-block;
+        min-width: 100px;
+    }
+
+    .badge-count {
+        background: white;
+        color: var(--primary-darker);
+        padding: 5px 12px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+        box-shadow: var(--shadow-sm);
+        font-weight: 700;
+    }
+
+    .bg-raucu {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
+    }
+
+    .bg-thit {
+        background-color: #ffebee;
+        color: #c62828;
+        border: 1px solid #ffcdd2;
+    }
+
+    .bg-haisan {
+        background-color: #e3f2fd;
+        color: #1565c0;
+        border: 1px solid #bbdefb;
+    }
+
+    .bg-giavi {
+        background-color: #fff8e1;
+        color: #f57f17;
+        border: 1px solid #ffe0b2;
+    }
+
+    .bg-default {
+        background-color: #ede7f6;
+        color: #512da8;
+        border: 1px solid #d1c4e9;
+    }
+
+    .btn-action {
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 2px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        border: none;
+        color: white;
+        font-size: 0.85rem;
+        position: relative;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-4px) scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-action:active {
+            transform: translateY(-1px) scale(1.05);
+        }
+
+    /* Glow effect cho từng loại button */
+    .btn-info-dream:hover {
+        box-shadow: 0 8px 20px rgba(41, 182, 246, 0.5), 0 0 20px rgba(41, 182, 246, 0.3);
+    }
+
+    .btn-info-dream {
+        background: var(--info-color);
+    }
+
+    .btn-light-dream {
+        background: #f8fafc;
+        color: var(--text-muted);
+        border: 1px solid #e2e8f0;
+    }
+
+        .btn-light-dream:hover {
+            color: var(--primary-color);
+            background: white;
+            border-color: var(--primary-lighter);
+        }
+
+    .modal-header-custom {
+        background: var(--primary-color) !important;
+        color: white;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.75rem;
+        border: none;
+    }
+
+    .close-custom {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.5rem;
+        line-height: 1;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        outline: none;
+    }
+
+        .close-custom:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.2);
+            /* Removed rotate transform to prevent rotation */
+        }
+
+    .modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+    }
+
+    #searchInput {
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding-left: 20px;
+        padding-right: 20px;
+        transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        background-color: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        color: white;
+        width: 200px !important;
+        box-sizing: border-box;
+    }
+
+        #searchInput::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        #searchInput:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.1);
+            background-color: rgba(255, 255, 255, 0.25);
+            width: 200px !important;
+            outline: none;
+        }
+
+
+
+    /* === CATEGORY DROPDOWN STYLES === */
+    .category-filter-action {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+        .category-filter-action:hover {
+            background-color: #f3e5f5;
+            color: #6a1b9a;
+            transform: translateX(3px);
+        }
+
+        .category-filter-action.active {
+            background-color: #ede7f6;
+            color: #5e35b1;
+            font-weight: 600;
+            border-left: 3px solid #673ab7;
+        }
+
+    .text-violet {
+        color: #673ab7;
+    }
+
+    .flash-sale-tag {
+        display: none;
+        background: var(--primary-color);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        margin-left: 8px;
+        box-shadow: 0 2px 6px rgba(76, 175, 80, 0.25);
+        animation: soft-pulse 2s infinite ease-in-out;
+        vertical-align: middle;
+    }
+
+    @@keyframes soft-pulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* === FLASH SALE MODAL UI (SETUP) === */
+    .fs-modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+        height: 100%;
+        max-height: 90vh;
+    }
+
+    .fs-modal-header {
+        background: var(--primary-color);
+        position: relative;
+        padding: 2rem 1.5rem;
+        color: white;
+        flex-shrink: 0;
+        border: none;
+    }
+
+        .fs-modal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+    .fs-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .fs-title {
+        font-weight: 800;
+        font-size: 1.5rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .fs-subtitle {
+        opacity: 0.9;
+        font-size: 0.9rem;
+        font-weight: 300;
+    }
+
+    .fs-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        color: #888;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .fs-form-control {
+        border: 2px solid #eee;
+        border-radius: 10px;
+        height: 45px;
+        padding-left: 15px;
+        font-weight: 500;
+        color: #333;
+        transition: all 0.3s;
+    }
+
+        .fs-form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+    .modal-dialog-scrollable .modal-body {
+        overflow-y: auto;
+    }
+
+    .modal-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+        background: #d1c4e9;
+        border-radius: 10px;
+    }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #673ab7;
+        }
+
+    .range-wrap {
+        position: relative;
+        margin: 0 auto 1rem;
+    }
+
+    .range {
+        width: 100%;
+        cursor: pointer;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 5px;
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+        .range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 3px solid white;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .range::-webkit-slider-thumb:hover {
+                transform: scale(1.1);
+            }
+
+    .discount-display {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-align: center;
+        margin-bottom: 0;
+        line-height: 1;
+    }
+
+    .discount-label {
+        text-align: center;
+        font-size: 0.85rem;
+        color: #999;
+        font-weight: 500;
+    }
+
+    .fs-radio-input {
+        display: none;
+    }
+
+    .fs-option-card {
+        flex: 1;
+        border: 2px solid #eee;
+        border-radius: 12px;
+        padding: 12px 5px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+        color: #666;
+        display: block;
+        margin: 0;
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .fs-options-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .fs-option-card i {
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+        display: block;
+        color: #ccc;
+        transition: 0.3s;
+    }
+
+    .fs-option-card span {
+        font-weight: 600;
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    .fs-radio-input:checked + .fs-option-card {
+        border-color: var(--primary-color);
+        background: rgba(76, 175, 80, 0.1);
+        color: var(--primary-darker);
+        box-shadow: 0 5px 15px rgba(76, 175, 80, 0.15);
+        transform: translateY(-3px);
+    }
+
+        .fs-radio-input:checked + .fs-option-card i {
+            color: var(--primary-color);
+        }
+
+    .fs-modal-footer {
+        border-top: 1px solid #f0f0f0;
+        padding: 1.5rem;
+        background: #fafafa;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .btn-fs-cancel {
+        border: none;
+        background: #eee;
+        color: #666;
+        font-weight: 600;
+        padding: 10px 25px;
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+
+        .btn-fs-cancel:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+    .btn-fs-confirm {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        font-weight: 700;
+        padding: 10px 30px;
+        border-radius: 30px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-fs-confirm::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-fs-confirm:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 35px rgba(76, 175, 80, 0.6), 0 0 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-fs-confirm:hover::before {
+            left: 100%;
+        }
+
+        .btn-fs-confirm:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+    .btn-close-nice {
+        background: rgba(255, 255, 255, 0.2);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        outline: none;
+    }
+
+        .btn-close-nice:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .btn-close-nice i {
+            font-size: 1.2rem;
+        }
+
+    .dynamic-select-container {
+        background: rgba(76, 175, 80, 0.08);
+        border: 1px dashed var(--primary-light);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .flatpickr-calendar {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        border: none !important;
+        border-radius: 12px !important;
+    }
+
+    .flatpickr-day.selected {
+        background: #673ab7 !important;
+        border-color: #673ab7 !important;
+    }
+
+    /* === MỚI: Modal Dời Lịch (Đã style lại đẹp hơn) === */
+    .reschedule-header {
+        background: linear-gradient(135deg, #FF5E62 0%, #FF9966 100%); /* Đảo gradient cho đẹp */
+        color: white;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .reschedule-header::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -30px;
+        }
+
+    .input-group-text-custom {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-right: none;
+        color: #FF5E62;
+        border-radius: 12px 0 0 12px !important;
+        height: 50px;
+        width: 30px;
+        justify-content: center;
+    }
+
+    .form-control-custom {
+        border: 1px solid #e0e0e0;
+        border-left: none;
+        border-radius: 0 12px 12px 0 !important;
+        height: 50px;
+        font-weight: 500;
+        background: #fff;
+        color: #333;
+    }
+
+        .form-control-custom:focus {
+            box-shadow: none;
+            border-color: #FF5E62;
+            background: #fff;
+        }
+
+    .input-group:focus-within .input-group-text-custom {
+        border-color: #FF5E62;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        font-weight: 700;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* === MỚI: Style cho Modal Lựa chọn Hành động === */
+    .option-btn-large {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 20px;
+        border-radius: 15px;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+        cursor: pointer;
+        height: 100%;
+        text-decoration: none !important;
+    }
+
+    .btn-reschedule-opt {
+        background-color: #e3f2fd;
+        color: #1565c0;
+        border-color: #bbdefb;
+    }
+
+        .btn-reschedule-opt:hover {
+            background-color: #1565c0;
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(21, 101, 192, 0.2);
+        }
+
+    .btn-cancel-opt {
+        background-color: #ffebee;
+        color: #c62828;
+        border-color: #ffcdd2;
+    }
+
+        .btn-cancel-opt:hover {
+            background-color: #c62828;
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(198, 40, 40, 0.2);
+        }
+
+    .option-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+
+    .option-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .option-desc {
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+
+    /* Ngăn icon xoay - Override fa-spin */
+    .btn i, button i, i.fa-spin {
+        animation: none !important;
+        -webkit-animation: none !important;
+        transform: none !important;
+    }
+    
+    /* Chặn cụ thể class fa-spin trong buttons */
+    .btn .fa-spin, button .fa-spin {
+        animation: none !important;
+        -webkit-animation: none !important;
+    }
+
+    /* Loại bỏ khoảng trắng trong dropdown Chiến dịch FS */
+    #campaignDropdown + .dropdown-menu {
+        padding: 0 !important;
+    }
+
+    /* === TOAST NOTIFICATION STYLES === */
+    #toast-container {
+        position: fixed;
+        top: 100px !important; /* Move down below header (~71px) */
+        right: 20px;
+        z-index: 2147483647 !important; /* Max z-index to stay on top */
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* ⚡⚡⚡ ANTI-FLICKER: HIDE ROWS INITIALLY ⚡⚡⚡ */
+    #tableBody tr { display: none; }
+
+    .toast-item {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        padding: 15px 20px;
+        min-width: 300px;
+        display: flex;
+        align-items: center;
+        animation: toast-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform-origin: top center;
+        border-left: 5px solid;
+    }
+
+    .toast-item.success { border-left-color: #4CAF50; }
+    .toast-item.error { border-left-color: #F44336; }
+    .toast-item.info { border-left-color: #2196F3; }
+    .toast-item.warning { border-left-color: #FFC107; }
+
+    .toast-icon {
+        font-size: 1.5rem;
+        margin-right: 15px;
+    }
+    
+    .toast-item.success .toast-icon { color: #4CAF50; }
+    .toast-item.error .toast-icon { color: #F44336; }
+    .toast-item.info .toast-icon { color: #2196F3; }
+    .toast-item.warning .toast-icon { color: #FFC107; }
+
+    .toast-content { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; color: #333; }
+    .toast-message { font-size: 0.85rem; color: #666; }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: #999;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 10px;
+        font-size: 1.2rem;
+        transition: 0.2s;
+    }
+    .toast-close:hover { color: #333; }
+
+    @@keyframes toast-slide-in {
+        from { transform: translateX(100%) scale(0.9); opacity: 0; }
+        to { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @@keyframes toast-slide-out {
+        to { transform: translateX(100%) scale(0.9); opacity: 0; }
+    }
+    
+    @@keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+        100% { transform: translateY(0px); }
+    }
+</style>
+
+<div class="container-fluid">
+    <div id="toast-container"></div>
+    <div class="card mb-4 border-0 header-gradient-box">
+        <div class="card-body p-4">
+            <div>
+                <div class="d-flex justify-content-between align-items-center flex-nowrap" >
+                    <div class="d-flex align-items-center text-decoration-none text-white header-reload" style="flex-grow: 1;">
+                        <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center mr-3 shadow-sm flex-shrink-0" style="width: 50px; height: 50px; backdrop-filter: blur(5px); background: rgba(255,255,255,0.2);">
+                            <i class="fa fa-cubes fa-lg"></i>
+                        </div>
+                        <div style="min-width: 0;">
+                            <h4 class="font-weight-bold mb-0 text-uppercase d-flex align-items-center">
+                                Kho Nguyên Liệu <span class="font-weight-bold ml-2" style="background: rgba(255,255,255,0.25); color: white; padding: 2px 6px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">@totalCount</span>
+                            </h4>
+                            <small class="text-white font-weight-600" style="opacity: 0.95;">
+                                Quản lý nhập xuất & Tồn kho
+                                </br>
+                                @if (saleCount > 0)
+                                {<span style="color: #FFEB3B; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.3);"><i class="fa fa-bolt"></i> Đang có @saleCount sản phẩm Flash Sale!</span> }
+                            else if (outOfStockCount > 0)
+                            { <span class="font-weight-bold" style="color: #FFEB3B; text-shadow: 0 1px 3px rgba(0,0,0,0.3);"><i class="fa fa-warning"></i> @outOfStockCount sắp hết hàng</span> }
+                        else
+                        { <span class="text-white font-weight-600">Tình trạng ổn định</span>}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-shrink-0 gap-2">
+                        <button type="button" class="btn btn-flash-sale-trigger btn-shine shadow-lg font-weight-bold px-3 mr-2" style="height: 45px; white-space: nowrap;" data-toggle="modal" data-target="#flashSaleModal">
+                            <i class="fa fa-bolt mr-2"></i> Flash Sale
+                        </button>
+                        <div class="dropdown mr-2">
+                            <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle" type="button" id="campaignDropdown" data-toggle="dropdown" style="height: 45px; border-radius: 30px; padding: 0 15px; white-space: nowrap; background: var(--accent-gradient); border: none; color: white;">
+                                <i class="fa fa-bolt mr-1"></i> Chiến dịch FS
+                                @if (saleCount > 0)
+                                {
+                                    <span class="badge badge-light ml-2" style="font-size: 0.7rem; padding: 2px 6px; color: var(--primary-darker); background: white;">@saleCount</span>
+                                }
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow-lg border-0" style="border-radius: 16px; max-height: 450px; overflow-y: auto; min-width: 360px; background: white;">
+                                <div class="px-4 py-3" style="background: var(--accent-gradient); color: white; border-radius: 16px 16px 0 0;">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="p-0 m-0 text-white d-flex align-items-center" style="font-weight: 700; font-size: 1rem;">
+                                            <i class="fa fa-bolt mr-2" style="font-size: 1.1rem;"></i>
+                                            Chiến dịch Flash Sale
+                                        </h6>
+                                        <span class="badge" style="font-size: 0.75rem; background: rgba(255,255,255,0.25); backdrop-filter: blur(10px); color: white; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);">@(campaigns != null ? ((System.Collections.ICollection)campaigns).Count : 0)</span>
+                                    </div>
+                                </div>
+                                <div class="px-2 py-2" style="background: linear-gradient(to bottom, rgba(139, 92, 246, 0.02), transparent);">
+                                    @if (campaigns != null && ((System.Collections.ICollection)campaigns).Count > 0)
+                                    {
+                                        foreach (var cam in campaigns)
+                                        {
+                                            bool isActive = cam.Start <= DateTime.Now && cam.End > DateTime.Now;
+                                            string statusText = isActive ? "Đang chạy" : "Sắp diễn ra";
+                                            string statusIcon = isActive ? "fa-fire" : "fa-clock-o";
+                                            string statusColor = isActive ? "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" : "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)";
+                                            string cardGradient = isActive ? "linear-gradient(135deg, rgba(240, 147, 251, 0.08) 0%, rgba(245, 87, 108, 0.08) 100%)" : "linear-gradient(135deg, rgba(79, 172, 254, 0.08) 0%, rgba(0, 242, 254, 0.08) 100%)";
+
+                                            <div class="mx-2 mb-2 p-3" style="background: white; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.1); transition: all 0.3s ease; cursor: pointer;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(139, 92, 246, 0.15)'; this.style.background='@cardGradient'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'; this.style.background='white'">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div style="flex: 1;">
+                                                        <h6 class="mb-1 font-weight-bold d-flex align-items-center" style="color: var(--text-dark); font-size: 0.95rem;">
+                                                            <span class="mr-2" style="width: 6px; height: 6px; border-radius: 50%; background: @statusColor; display: inline-block; box-shadow: 0 0 8px @(isActive ? "rgba(245, 87, 108, 0.5)" : "rgba(0, 242, 254, 0.5)");"></span>
+                                                            @cam.Ten
+                                                        </h6>
+                                                        <span class="badge" style="font-size: 0.7rem; padding: 4px 10px; border-radius: 20px; background: @statusColor; color: white; font-weight: 600; box-shadow: 0 2px 8px @(isActive ? "rgba(245, 87, 108, 0.3)" : "rgba(0, 242, 254, 0.3)");">
+                                                            <i class="fa @statusIcon mr-1"></i>@statusText
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-2" style="padding: 8px 12px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(67, 56, 202, 0.05)); border-radius: 8px; border-left: 3px solid var(--accent-color);">
+                                                    <div class="d-flex align-items-center justify-content-between mb-1" style="font-size: 0.8rem;">
+                                                        <span style="color: var(--text-muted); display: flex; align-items-center;">
+                                                            <i class="fa fa-percent mr-2" style="color: var(--warning-color); font-size: 0.9rem;"></i>
+                                                            <span style="font-weight: 600;">Giảm giá:</span>
+                                                        </span>
+                                                        <strong style="color: var(--accent-color); font-size: 1.1rem; font-weight: 700;">@cam.Discount%</strong>
+                                                    </div>
+                                                    <div class="d-flex align-items-center justify-content-between mb-1" style="font-size: 0.8rem;">
+                                                        <span style="color: var(--text-muted); display: flex; align-items-center;">
+                                                            <i class="fa fa-calendar mr-2" style="color: var(--info-color); font-size: 0.9rem;"></i>
+                                                            <span style="font-weight: 600;">Thời gian:</span>
+                                                        </span>
+                                                        <span style="color: var(--text-dark); font-weight: 500; font-size: 0.75rem;">@cam.Start.ToString("dd/MM HH:mm") - @cam.End.ToString("dd/MM HH:mm")</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center justify-content-between" style="font-size: 0.8rem;">
+                                                        <span style="color: var(--text-muted); display: flex; align-items-center;">
+                                                            <i class="fa fa-cube mr-2" style="color: var(--success-color); font-size: 0.9rem;"></i>
+                                                            <span style="font-weight: 600;">Sản phẩm:</span>
+                                                        </span>
+                                                        <strong style="color: var(--success-color);">@cam.Count</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex gap-2" style="gap: 8px;">
+                                                    <button class="btn btn-sm" style="flex: 1; font-size: 0.75rem; padding: 6px 12px; border-radius: 8px; font-weight: 600; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.1)); color: var(--warning-color); border: 1px solid var(--warning-color); transition: all 0.3s;" onclick="event.stopPropagation(); openRescheduleModalFromCampaign('@cam.Ten', '@cam.Start.ToString("yyyy-MM-dd HH:mm")', '@cam.End.ToString("yyyy-MM-dd HH:mm")')" onmouseover="this.style.background='var(--warning-color)'; this.style.color='white';" onmouseout="this.style.background='linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.1))'; this.style.color='var(--warning-color)';">
+                                                        <i class="fa fa-clock-o mr-1"></i> Dời lịch
+                                                    </button>
+                                                    <button class="btn btn-sm" style="flex: 1; font-size: 0.75rem; padding: 6px 12px; border-radius: 8px; font-weight: 600; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1)); color: var(--danger-color); border: 1px solid var(--danger-color); transition: all 0.3s;" onclick="event.stopPropagation(); cancelCampaign('@cam.Ten')" onmouseover="this.style.background='var(--danger-color)'; this.style.color='white';" onmouseout="this.style.background='linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1))'; this.style.color='var(--danger-color)';">
+                                                        <i class="fa fa-trash-o mr-1"></i> Hủy
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="text-center py-5">
+                                            <div class="mb-3" style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(67, 56, 202, 0.1)); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fa fa-bolt" style="font-size: 2.5rem; color: var(--accent-color); opacity: 0.5;"></i>
+                                            </div>
+                                            <p class="mb-0" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;">Chưa có chiến dịch nào</p>
+                                            <p class="mb-0 mt-1" style="color: var(--text-light); font-size: 0.75rem;">Tạo chiến dịch flash sale ngay!</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="position-relative mr-2">
+                            <input type="text" id="searchInput" class="form-control shadow-sm pl-4 pr-5" placeholder="Tìm..." style="height: 45px;">
+                            <i class="fa fa-search position-absolute" style="top: 50%; right: 10px; transform: translateY(-50%); pointer-events: none; color: #7e57c2 !important;"></i>
+                        </div>
+                        <div class="dropdown mr-2">
+                            <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle" type="button" id="categoryDropdown" data-toggle="dropdown" data-display="static" style="height: 45px; border-radius: 30px; padding: 0 15px; white-space: nowrap;">
+                                <i class="fa fa-tags mr-1"></i> Danh mục
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow border-0 mt-2" style="border-radius: 12px; max-height: 400px; overflow-y: auto; min-width: 280px; right: 0 !important; left: auto !important;">
+                                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="gap: 10px;">
+                                    <h6 class="dropdown-header p-0 m-0" style="flex: 1;"><i class="fa fa-tags mr-2"></i>Danh mục</h6>
+                                    <button class="btn btn-sm btn-outline-primary rounded-circle" style="width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" onclick="event.stopPropagation(); loadModal('@Url.Action("CreateDanhMuc", "QuanLySanPham_65131708")')"><i class="fa fa-plus" style="font-size: 0.7rem;"></i></button>
+                                </div>
+                                <a class="dropdown-item py-2 category-filter-action active d-flex align-items-center" href="#" data-category="all" onclick="resetCategoryFilter(); return false;">
+                                    <span class="d-flex align-items-center justify-content-center mr-2" style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); box-shadow: 0 2px 4px rgba(0,0,0,0.1); font-size: 1.2rem;">🌟</span>
+                                    <strong>Tất cả</strong>
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                @foreach (var cat in listCategories)
+                                {
+                                    // Xác định emoji và màu sắc dựa trên tên danh mục
+                                    string emoji = "📁";
+                                    string iconColor = "#6b7280";
+                                    string iconBg = "linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)";
+                                    
+                                    if (cat.TenDanhMuc.Contains("Rau"))
+                                    {
+                                        emoji = "🥬";
+                                        iconColor = "#059669";
+                                        iconBg = "linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)";
+                                    }
+                                    else if (cat.TenDanhMuc.Contains("Đồ hộp") || cat.TenDanhMuc.Contains("hộp"))
+                                    {
+                                        emoji = "📦";
+                                        iconColor = "#d97706";
+                                        iconBg = "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)";
+                                    }
+                                    else if (cat.TenDanhMuc.Contains("Trái cây") || cat.TenDanhMuc.Contains("Hoa quả"))
+                                    {
+                                        emoji = "🍎";
+                                        iconColor = "#dc2626";
+                                        iconBg = "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)";
+                                    }
+                                    else if (cat.TenDanhMuc.Contains("Sữa") || cat.TenDanhMuc.Contains("Bơ") || cat.TenDanhMuc.Contains("Trứng"))
+                                    {
+                                        emoji = "🥛";
+                                        iconColor = "#2563eb";
+                                        iconBg = "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)";
+                                    }
+                                    else if (cat.TenDanhMuc.Contains("sạch"))
+                                    {
+                                        emoji = "🌱";
+                                        iconColor = "#16a34a";
+                                        iconBg = "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)";
+                                    }
+                                    else if (cat.TenDanhMuc.Contains("Gia vị"))
+                                    {
+                                        emoji = "🌶️";
+                                        iconColor = "#b91c1c";
+                                        iconBg = "linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)";
+                                    }
+                                    
+                                    <a class="dropdown-item py-2 category-filter-action d-flex justify-content-between align-items-center" href="#" data-category="@cat.TenDanhMuc" onclick="filterByCategory('@cat.TenDanhMuc'); return false;" style="transition: all 0.3s ease;">
+                                        <span class="d-flex align-items-center">
+                                            <span class="d-flex align-items-center justify-content-center mr-2" style="width: 32px; height: 32px; border-radius: 10px; background: @iconBg; box-shadow: 0 2px 4px rgba(0,0,0,0.1); font-size: 1.2rem;">
+                                                @emoji
+                                            </span>
+                                            <span style="color: #111827 !important; font-weight: 600;">@cat.TenDanhMuc</span>
+                                        </span>
+                                        <button class="btn btn-xs text-secondary" style="padding: 4px 8px; opacity: 0.7; font-size: 1rem;" title="Sửa danh mục" onclick="event.stopPropagation(); loadModal('@Url.Action("EditDanhMuc", "QuanLySanPham_65131708", new { id = cat.DanhMucID})'); return false;">✏️</button>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                        <div class="dropdown mr-2">
+                            <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle" type="button" id="sortDropdown" data-toggle="dropdown" data-display="static" style="height: 45px; border-radius: 30px; padding: 0 15px; white-space: nowrap;">
+                                <i class="fa fa-filter mr-1"></i> Lọc
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 mt-2" style="border-radius: 16px; min-width: 280px; background: white; padding: 0; overflow: hidden; right: 0 !important; left: auto !important;">
+                                <div class="px-4 py-3" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(67, 56, 202, 0.08)); border-bottom: 2px solid var(--primary-lighter);">
+                                    <h6 class="m-0" style="color: var(--primary-darker); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px;">
+                                        <i class="fa fa-sort-amount-desc mr-2" style="color: var(--accent-color);"></i>SẮP XẾP
+                                    </h6>
+                                </div>
+                                <div>
+                                    <div class="px-2 py-2">
+                                        <a class="dropdown-item sort-action active" href="#" data-sort="default" style="border-radius: 8px; margin-bottom: 4px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                                ⏰
+                                            </div>
+                                            <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--text-dark);">Mới nhất</span>
+                                        </a>
+                                        <div>
+                                            <a class="dropdown-item sort-action" href="#" data-sort="az" style="border-radius: 8px; margin-bottom: 4px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                                    🔤
+                                                </div>
+                                                <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--text-dark);">Tên (A → Z)</span>
+                                            </a>
+                                        </div>
+                                        <div>
+                                            <a class="dropdown-item sort-action" href="#" data-sort="za" style="border-radius: 8px; margin-bottom: 4px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                                    🔡
+                                                </div>
+                                                <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--text-dark);">Tên (Z → A)</span>
+                                            </a>
+                                        </div>
+                                        <a class="dropdown-item sort-action" href="#" data-sort="price_asc" style="border-radius: 8px; margin-bottom: 4px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                                📈
+                                            </div>
+                                            <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--text-dark);">Giá tăng dần</span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider" style="margin: 8px 0;"></div>
+                                <div class="px-4 py-2" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(67, 56, 202, 0.08)); border-bottom: 2px solid var(--primary-lighter);">
+                                    <h6 class="m-0" style="color: var(--primary-darker); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.5px;">
+                                        <i class="fa fa-filter mr-2" style="color: var(--accent-color);"></i>BỘ LỌC
+                                    </h6>
+                                </div>
+                                <div class="px-2 py-2">
+                                    <a class="dropdown-item sort-action" href="#" data-sort="flash_sale" style="border-radius: 8px; margin-bottom: 4px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                        <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                            ⚡
+                                        </div>
+                                        <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--accent-color);">Đang Flash Sale</span>
+                                    </a>
+                                    <a class="dropdown-item sort-action" href="#" data-sort="stock_low" style="border-radius: 8px; padding: 10px 12px; transition: all 0.2s; display: flex; align-items: center;">
+                                        <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 1.1rem;">
+                                            ⚠️
+                                        </div>
+                                        <span style="flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--danger-color);">Sắp hết hàng (≤ 5)</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="loadModal('@Url.Action("Create", "QuanLySanPham_65131708")')" class="btn btn-create btn-shine shadow-lg font-weight-bold px-3" style="height: 45px; white-space: nowrap;">
+                            <i class="fa fa-plus mr-1"></i> Mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-custom">
+                @{
+                    bool hasData = Model != null && Model.Any();
+                }
+
+                <div id="tableContainer" class="@(hasData ? "" : "d-none")">
+                    <div class="table-responsive">
+                        <table class="table table-custom mb-0" id="myTable" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr class="text-center">
+                                    <th style="width: 10%">Mã NL</th>
+                                    <th style="width: 10%">Hình ảnh</th>
+                                    <th style="width: 25%; text-align: left; padding-left: 15px;">Tên Nguyên Liệu</th>
+                                    <th style="width: 15%">Phân loại</th>
+                                    <th style="width: 15%">Giá bán</th>
+                                    <th style="width: 10%">Tồn kho</th>
+                                    <th style="width: 15%">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                @if (Model != null)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        var listKM = item.KhuyenMais ?? new List<Project_65131708.Models.KhuyenMai>();
+                                        var activeSale = listKM.Where(k => k.NgayBatDau <= DateTime.Now && k.NgayKetThuc > DateTime.Now).OrderByDescending(k => k.TiLeGiamGia).FirstOrDefault();
+                                        var upcomingSale = listKM.Where(k => k.NgayBatDau > DateTime.Now).OrderBy(k => k.NgayBatDau).FirstOrDefault();
+                                        var displaySale = activeSale ?? upcomingSale;
+
+                                        bool isRunning = activeSale != null;
+                                        bool isUpcoming = activeSale == null && upcomingSale != null;
+                                        int discount = displaySale != null ? (displaySale.TiLeGiamGia ?? 0) : 0;
+                                        decimal newPrice = isRunning ? (displaySale.GiaSauGiam ?? 0) : (item.Gia ?? 0);
+                                        int limit = displaySale != null ? (displaySale.SoLuongGioiHan ?? 0) : 0;
+                                        int sold = displaySale != null ? (displaySale.SoLuongDaBan ?? 0) : 0;
+
+                                        string badgeClass = "bg-default";
+                                        string loai = (item.DanhMucNguyenLieu != null) ? item.DanhMucNguyenLieu.TenDanhMuc : "";
+                                        if (loai.Contains("Rau")) { badgeClass = "bg-raucu"; } else if (loai.Contains("Thịt")) { badgeClass = "bg-thit"; } else if (loai.Contains("Cá")) { badgeClass = "bg-haisan"; } else if (loai.Contains("Gia vị")) { badgeClass = "bg-giavi"; }
+
+                                        int stock = item.SoLuong ?? 0;
+                                        string stockClass = "text-secondary font-weight-bold";
+                                        string stockText = stock.ToString();
+                                        string stockStyle = "";
+                                        if (stock <= 5) { stockClass = "text-danger font-weight-bold"; stockText += " "; stockStyle = "background: #ffebee; padding: 4px 8px; border-radius: 4px;"; }
+                                        string rowClass = isRunning ? (isRunning ? "is-flash-sale" : "") : (isUpcoming ? "is-upcoming-sale" : "");
+                                        
+                                        // Fix variable overlap syntax error if any
+                                        if(isRunning) { rowClass = "is-flash-sale"; } 
+                                        else if(isUpcoming) { rowClass = "is-upcoming-sale"; }
+
+                                        <tr data-name="@item.TenNguyenLieu" data-id="@item.NguyenLieuID" data-price="@item.Gia" data-stock="@stock" data-category="@loai" class="item-row @rowClass">
+                                            <td class="text-center align-middle"><span class="text-violet-dark">NL@(item.NguyenLieuID.ToString("00"))</span></td>
+                                            <td class="text-center align-middle" style="width: 10%; overflow: hidden; padding: 10px;">
+                                                @if (!string.IsNullOrEmpty(item.HinhAnh))
+                                                {<img src="@Url.Content("~/Images/NguyenLieu/" + item.HinhAnh)" class="img-zoom" style="width: 60px; height: 60px; object-fit: cover; display: block; margin: 0 auto;" onerror="this.src='https://via.placeholder.com/60?text=IMG'" /> }
+                                                else
+                                                { <div class="bg-light rounded d-inline-flex align-items-center justify-content-center text-muted" style="width: 60px; height: 60px; border: 1px dashed #ccc; margin: 0 auto;"><i class="fa fa-image fa-lg"></i></div>}
+                                            </td>
+                                            <td class="align-middle" style="width: 25%; overflow: hidden; max-width: 25%; padding-left: 15px;">
+                                                <h6 class="mb-1 font-weight-bold text-dark search-target" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                                    @item.TenNguyenLieu
+                                                    @if (isRunning)
+                                                    {<span class="flash-sale-tag" style="display:inline-block"><i class="fa fa-bolt"></i> <span class="sale-percent">-@discount%</span></span> }
+                                                else if (isUpcoming)
+                                                { <span class="badge badge-warning text-white ml-2 shadow-sm" style="font-size: 0.65rem; vertical-align: middle; background-color: #ff9800;"><i class="fa fa-clock-o"></i> Sắp diễn ra: @displaySale.NgayBatDau.ToString("dd/MM HH:mm")</span>}
+                                                </h6>
+                                                <small class="text-muted" style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="fa fa-balance-scale mr-1"></i> Đơn vị: @item.DonVi</small>
+                                                @if (displaySale != null)
+                                                {<div class="mt-1"><small class="text-info font-italic" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">CT: @displaySale.TenChuongTrinh</small></div>}
+                                            </td>
+                                            <td class="text-center align-middle"><span class="badge badge-custom @badgeClass">@loai</span></td>
+                                            <td class="text-center align-middle">
+                                                @if (isRunning)
+                                                {<div style="text-decoration: line-through; color: #999; font-size: 0.8rem;">@string.Format("{0:N0} đ", item.Gia)</div><div class="text-danger font-weight-bold" style="font-size: 1.2rem; font-weight: 800;">@string.Format("{0:N0} đ", newPrice)</div> }
+                                            else
+                                            { <span class="text-price">@string.Format("{0:N0} đ", item.Gia)</span>}
+                                            </td>
+                                            <td class="text-center align-middle"><span class="badge badge-light border font-weight-bold @(stock<=5?"text-danger":"text-dark")">@stock</span></td>
+                                            <td class="align-middle text-center">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <a href="javascript:void(0);" onclick="loadModal('@Url.Action("Details", "QuanLySanPham_65131708", new { id = item.NguyenLieuID })')" class="btn btn-action btn-info-dream mr-1" title="Xem chi tiết"><i class="fa fa-eye"></i></a>
+                                                    <div class="dropdown ml-1">
+                                                        <button class="btn btn-action btn-light-dream shadow-sm" type="button" data-toggle="dropdown" data-display="static"><i class="fa fa-ellipsis-v text-secondary"></i></button>
+                                                        <div class="dropdown-menu dropdown-menu-right border-0 shadow-lg top-100" style="right: 0 !important; left: auto !important; transform: none !important;">
+                                                            <a class="dropdown-item py-2" href="javascript:void(0);" onclick="loadModal('@Url.Action("Edit", "QuanLySanPham_65131708", new { id = item.NguyenLieuID})')"><i class="fa fa-edit text-primary mr-2"></i> Cập nhật</a>
+                                                            @if (displaySale != null)
+                                                            {
+                                                                <a class="dropdown-item py-2 text-warning font-weight-bold" href="javascript:void(0);" onclick="openRescheduleModal('@displaySale.KhuyenMaiID', '@displaySale.TenChuongTrinh', '@displaySale.NgayBatDau.ToString("yyyy-MM-dd HH:mm")', '@displaySale.NgayKetThuc.ToString("yyyy-MM-dd HH:mm")')">
+                                                                    <i class="fa fa-clock-o mr-2"></i> Dời lịch Flash Sale
+                                                                </a>
+                                                            }
+                                                            <div class="dropdown-divider"></div>
+                                                            <a class="dropdown-item py-2 text-danger" href="javascript:void(0);" onclick="loadModal('@Url.Action("Delete", "QuanLySanPham_65131708", new { id = item.NguyenLieuID})')"><i class="fa fa-trash-alt mr-2"></i> Xóa</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-3">
+                        <div id="pagination-container" class="pagination-container d-flex justify-content-center"></div>
+                    </div>
+                </div>
+
+                <div id="emptyState" class="text-center py-5 @(hasData ? "d-none" : "")">
+                    <div class="mb-4">
+                        <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" class="img-fluid" style="max-height: 280px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.15));" onerror="this.onerror=null;this.src='@Url.Content("~/Images/empty-state-human.png")';" alt="Chưa có dữ liệu" />
+                    </div>
+                    <h4 class="font-weight-bold text-dark mb-2">Chưa có sản phẩm nào!</h4>
+                    <p class="text-muted mb-4">Hiện tại kho hàng đang trống hoặc không tìm thấy sản phẩm phù hợp.</p>
+                    <button onclick="loadModal('@Url.Action("Create", "QuanLySanPham_65131708")')" class="btn btn-create btn-shine shadow-lg px-4 py-2" style="font-size: 1.1rem;">
+                        <i class="fa fa-plus-circle mr-2"></i> Thêm sản phẩm mới
+                    </button>
+                    @if (hasData) {
+                        <button id="btnResetFilter" onclick="resetCategoryFilter()" class="btn btn-light ml-2 text-primary font-weight-bold border px-4 py-2" style="font-size: 1.1rem; border-radius: 8px;">
+                             <i class="fa fa-refresh mr-2"></i> Xóa bộ lọc
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="campaignOptionsModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <h5 class="font-weight-bold text-dark" id="opt_camp_name">Chiến dịch ABC</h5>
+                    <p class="text-muted small mb-0" id="opt_camp_time">Thời gian: ...</p>
+                    <input type="hidden" id="opt_hidden_name" />
+                    <input type="hidden" id="opt_hidden_start" />
+                    <input type="hidden" id="opt_hidden_end" />
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="option-btn-large btn-reschedule-opt" onclick="triggerReschedule()">
+                            <i class="fa fa-clock-o option-icon"></i>
+                            <div class="option-title">Dời Lịch</div>
+                            <div class="option-desc">Thay đổi thời gian bắt đầu & kết thúc</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="option-btn-large btn-cancel-opt" onclick="triggerCancel()">
+                            <i class="fa fa-trash-o option-icon"></i>
+                            <div class="option-title">Hủy Flash Sale</div>
+                            <div class="option-desc">Dừng chiến dịch và khôi phục giá gốc</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rescheduleModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+            <div class="reschedule-header">
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index:2">
+                    <div>
+                        <h5 class="font-weight-bold mb-1"><i class="fa fa-history mr-2"></i> DỜI LỊCH FLASH SALE</h5>
+                        <small style="opacity: 0.9;">Cập nhật thời gian cho chiến dịch hiện tại</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-light rounded-circle shadow-sm" data-dismiss="modal" onclick="$('#rescheduleModal').modal('hide')" style="width: 32px; height: 32px; display:flex; align-items:center; justify-content:center; border:none;">
+                        <i class="fa fa-times text-danger"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <input type="hidden" id="reschedule_id" />
+                <input type="hidden" id="reschedule_mode" value="single" />
+
+                <div class="form-group mb-4">
+                    <label class="form-label-custom">Chiến dịch</label>
+                    <div class="input-group shadow-sm" style="border-radius: 12px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text input-group-text-custom"><i class="fa fa-tag"></i></span>
+                        </div>
+                        <input type="text" class="form-control form-control-custom font-weight-bold" style="color: #673ab7;" id="reschedule_name" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label-custom text-primary">Bắt đầu mới</label>
+                            <div class="input-group shadow-sm" style="border-radius: 12px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text input-group-text-custom"><i class="fa fa-calendar-check-o text-primary"></i></span>
+                                </div>
+                                <input type="text" class="form-control form-control-custom" id="reschedule_start" placeholder="Chọn giờ...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label-custom text-danger">Kết thúc mới</label>
+                            <div class="input-group shadow-sm" style="border-radius: 12px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text input-group-text-custom"><i class="fa fa-calendar-times-o text-danger"></i></span>
+                                </div>
+                                <input type="text" class="form-control form-control-custom" id="reschedule_end" placeholder="Chọn giờ...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert mt-3 mb-0 d-flex align-items-center" style="background: #fff3e0; border: 1px dashed #ffb74d; border-radius: 10px; color: #e65100; font-size: 0.85rem;">
+                    <i class="fa fa-exclamation-circle fa-lg mr-3"></i>
+                    <div>
+                        <strong>Lưu ý:</strong> Thay đổi thời gian sẽ áp dụng ngay lập tức cho tất cả sản phẩm trong chiến dịch này.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light p-3">
+                <button type="button" class="btn btn-light text-secondary font-weight-bold rounded-pill px-4 mr-2" data-dismiss="modal" onclick="$('#rescheduleModal').modal('hide')">Hủy bỏ</button>
+                <button type="button" class="btn btn-danger font-weight-bold rounded-pill px-4 shadow-sm" onclick="submitReschedule()" style="background: linear-gradient(135deg, #FF5E62 0%, #FF9966 100%); border: none;">
+                    <i class="fa fa-check-circle mr-2"></i> Xác nhận thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mainModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title font-weight-bold" id="modalTitle"><i class="fa fa-info-circle mr-2"></i> Thông tin</h5>
+                <button type="button" class="close-custom" onclick="closeModal()" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body p-4" id="modalContentContainer"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="flashSaleModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content fs-modal-content shadow-lg">
+            <div class="fs-modal-header"><div class="fs-header-content"><div class="d-flex justify-content-between align-items-start"><div><div class="fs-title"><i class="fa fa-bolt mr-2 text-warning"></i> Cài đặt Flash Sale</div><div class="fs-subtitle">Kích hoạt chiến dịch mới</div></div><button type="button" class="btn-close-nice" data-dismiss="modal"><i class="fa fa-times"></i></button></div></div></div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-md-7 border-right">
+                        <div class="form-group mb-3"><label class="fs-label">Tên chương trình</label><input type="text" class="form-control fs-form-control" id="flashName" placeholder="Ví dụ: Giờ vàng..."></div>
+                        <div class="row"><div class="col-6"><div class="form-group mb-3"><label class="fs-label">Bắt đầu</label><input type="text" class="form-control fs-form-control" id="flashStart"></div></div><div class="col-6"><div class="form-group mb-3"><label class="fs-label">Kết thúc</label><input type="text" class="form-control fs-form-control" id="flashEnd"></div></div></div>
+                        <div class="form-group mb-3"><label class="fs-label">Giới hạn số lượng (0 = Không GH)</label><input type="number" class="form-control fs-form-control" id="flashLimit" value="0"></div>
+                        <div class="form-group mt-2">
+                            <label class="fs-label mb-3">Đối tượng</label>
+                            <div class="fs-options-grid">
+                                <div><input type="radio" name="fs_target" id="fs_opt_all" value="all" class="fs-radio-input" checked><label class="fs-option-card" for="fs_opt_all"><i class="fa fa-cubes"></i><span>Tất cả</span></label></div>
+                                <div><input type="radio" name="fs_target" id="fs_opt_category" value="category" class="fs-radio-input"><label class="fs-option-card" for="fs_opt_category"><i class="fa fa-tags"></i><span>Danh Mục</span></label></div>
+                                <div><input type="radio" name="fs_target" id="fs_opt_product" value="product" class="fs-radio-input"><label class="fs-option-card" for="fs_opt_product"><i class="fa fa-leaf"></i><span>Sản Phẩm</span></label></div>
+                                <div><input type="radio" name="fs_target" id="fs_opt_stock" value="stock" class="fs-radio-input"><label class="fs-option-card" for="fs_opt_stock"><i class="fa fa-sort-amount-desc"></i><span>Tồn kho cao</span></label></div>
+                                <div><input type="radio" name="fs_target" id="fs_opt_random" value="random" class="fs-radio-input"><label class="fs-option-card" for="fs_opt_random"><i class="fa fa-random"></i><span>Ngẫu nhiên</span></label></div>
+                            </div>
+                            <div id="target_specific_area" class="dynamic-select-container" style="display:none;">
+                                <div class="form-group mb-0" id="group_category" style="display:none;">
+                                    <label class="fs-label mb-2"><i class="fa fa-filter text-primary"></i> Chọn Danh Mục</label><select id="select_category" class="form-control fs-form-control">
+                                        <option value="">-- Chọn danh mục --</option>
+                                        @foreach (var cat in listCategories)
+                                        {
+                                            <option value="@cat.DanhMucID">@cat.TenDanhMuc</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group mb-0" id="group_product" style="display:none;">
+                                    <label class="fs-label mb-2"><i class="fa fa-search text-success"></i> Chọn Sản Phẩm</label><select id="select_product" class="form-control fs-form-control">
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                        @foreach (var p in Model)
+                                        {
+                                            <option value="@p.NguyenLieuID">@p.TenNguyenLieu (Mã: @p.NguyenLieuID)</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5 d-flex flex-column justify-content-center align-items-center bg-light rounded p-4">
+                        <label class="fs-label mb-4 text-center w-100">Giảm giá (%)</label><div class="discount-display" id="discountDisplay">20%</div><div class="discount-label mb-4">Giảm giá trên giá bán gốc</div><input type="range" class="range" min="5" max="90" value="20" id="discountSlider" oninput="document.getElementById('discountDisplay').innerText = this.value + '%'">
+                        <div class="d-flex justify-content-between w-100 mt-2 text-muted small"><span>5%</span><span>90%</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="fs-modal-footer"><button type="button" class="btn-fs-cancel" data-dismiss="modal">Hủy</button><button type="button" class="btn-fs-confirm" onclick="activateFlashSale()">Kích hoạt ngay</button></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+    <script>
+        // ⚡⚡⚡ DEFINE VARIABLES FIRST ⚡⚡⚡
+        var tableId = '#tableBody'; 
+        var itemsPerPage = 5;
+
+        $(document).ready(function () {
+
+            // ===============================================
+            // ⚡⚡⚡ SETUP PAGINATION IMMEDIATELY TO AVOID DELAY ⚡⚡⚡
+            setupPagination();
+            // SAFETY FALLBACK: Run again after 500ms to ensure stability
+            setTimeout(function() { setupPagination(); }, 500);
+
+            // FIX QUAN TRỌNG: TRÁNH MÀN HÌNH ĐEN KHI MỞ MODAL
+            // ===============================================
+            $('#mainModal').appendTo("body");
+            $('#flashSaleModal').appendTo("body");
+            $('#campaignOptionsModal').appendTo("body");
+            $('#rescheduleModal').appendTo("body");
+
+
+            flatpickr("#flashStart", { enableTime: true, dateFormat: "Y-m-d H:i", altInput: true, altFormat: "d/m/Y H:i", locale: "vn", time_24hr: true });
+            flatpickr("#flashEnd", { enableTime: true, dateFormat: "Y-m-d H:i", altInput: true, altFormat: "d/m/Y H:i", locale: "vn", time_24hr: true });
+            flatpickr("#reschedule_start", { enableTime: true, dateFormat: "Y-m-d H:i", altInput: true, altFormat: "d/m/Y H:i", locale: "vn", time_24hr: true });
+            flatpickr("#reschedule_end", { enableTime: true, dateFormat: "Y-m-d H:i", altInput: true, altFormat: "d/m/Y H:i", locale: "vn", time_24hr: true });
+
+            $('input[name="fs_target"]').change(function() {
+                var val = $(this).val();
+                if (val === 'category') { $('#target_specific_area').show(); $('#group_category').show(); $('#group_product').hide(); }
+                else if (val === 'product') { $('#target_specific_area').show(); $('#group_category').hide(); $('#group_product').show(); }
+                else { $('#target_specific_area').hide(); }
+            });
+
+            // --- 🔄 HANDLE TOAST ON PAGE LOAD ---
+            var pendingMessage = localStorage.getItem('toastMessage');
+            var pendingType = localStorage.getItem('toastType');
+            
+            if (pendingMessage) {
+                showToast(pendingMessage, pendingType || 'success');
+                localStorage.removeItem('toastMessage');
+                localStorage.removeItem('toastType');
+            }
+            // ------------------------------------
+
+            $(document).on('submit', '#mainModal form', function (e) {
+                e.preventDefault(); var form = $(this); var btnSubmit = form.find('button[type="submit"], input[type="submit"]'); var originalText = btnSubmit.html() || btnSubmit.val();
+                btnSubmit.prop('disabled', true).html('<i class="fa fa-hourglass"></i> Đang xử lý...');
+                $.ajax({ type: "POST", url: form.attr('action'), data: new FormData(this), processData: false, contentType: false, 
+                    success: function (response) { 
+                        if(response.success) {
+                            $('#mainModal').modal('hide'); 
+                            // ✅ SHOW TOAST THEN SMOOTH RELOAD FOR DATA UPDATE
+                            showToast(response.message, 'success');
+                            // Fade mượt rồi reload sau 1.5s
+                            setTimeout(function() {
+                                $('body').css('opacity', '0.8');
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 200);
+                            }, 1500);
+                        } else {
+                            showToast(response.message, 'error');
+                            btnSubmit.prop('disabled', false).html(originalText);
+                        }
+                    }, 
+                    error: function () { 
+                        showToast('Lỗi kết nối server!', 'error');
+                        btnSubmit.prop('disabled', false).html(originalText); 
+                    } 
+                });
+            });
+
+             if (localStorage.getItem('actionStatus') === 'success') { localStorage.removeItem('actionStatus'); }
+             $(document).on('click', '.close-custom, [data-dismiss="modal"]', function () { $('#mainModal').modal('hide'); });
+             $('#searchInput').on('keyup', function () { var value = $(this).val().toLowerCase(); filterTable(value, null); });
+             $('.sort-action').click(function (e) { e.preventDefault(); $('.sort-action').removeClass('active'); $(this).addClass('active'); var sortType = $(this).data('sort'); applySortOrFilter(sortType); });
+             $('.sort-action').click(function (e) { e.preventDefault(); $('.sort-action').removeClass('active'); $(this).addClass('active'); var sortType = $(this).data('sort'); applySortOrFilter(sortType); });
+             // setupPagination(); -> Moved to top
+        });
+
+        // ============================================
+        // 🍞 TOAST NOTIFICATION FUNCTION
+        // ============================================
+        function showToast(message, type = 'success') {
+            var icon = 'fa-check-circle';
+            var title = 'Thành công';
+            
+            if (type === 'error') { icon = 'fa-exclamation-circle'; title = 'Thất bại'; }
+            if (type === 'warning') { icon = 'fa-exclamation-triangle'; title = 'Chú ý'; }
+            if (type === 'info') { icon = 'fa-info-circle'; title = 'Thông tin'; }
+
+            var toastHtml = `
+                <div class="toast-item ${type}">
+                    <div class="toast-icon"><i class="fa ${icon}"></i></div>
+                    <div class="toast-content">
+                        <div class="toast-title">${title}</div>
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+            `;
+            
+            var $toast = $(toastHtml);
+            $('#toast-container').append($toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(function() {
+                $toast.css('animation', 'toast-slide-out 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards');
+                setTimeout(function() { $toast.remove(); }, 400);
+            }, 5000);
+        }
+
+        // 1. HÀM MỞ MODAL LỰA CHỌN (KHI CLICK SIDEBAR)
+        function openCampaignOptions(name, start, end) {
+            $('#opt_camp_name').text(name);
+            $('#opt_camp_time').text('Thời gian: ' + formatDate(new Date(start)) + ' - ' + formatDate(new Date(end)));
+
+            // Lưu dữ liệu vào hidden input để dùng cho các bước sau
+            $('#opt_hidden_name').val(name);
+            $('#opt_hidden_start').val(start);
+            $('#opt_hidden_end').val(end);
+
+            $('#campaignOptionsModal').modal('show');
+        }
+
+        // Helper format ngày
+        function formatDate(date) {
+            return date.getDate() + "/" + (date.getMonth() + 1) + " " + date.getHours() + ":" + date.getMinutes();
+        }
+
+        // 2. KHI CHỌN "DỜI LỊCH" TỪ MODAL LỰA CHỌN
+        function triggerReschedule() {
+            var name = $('#opt_hidden_name').val();
+            var start = $('#opt_hidden_start').val();
+            var end = $('#opt_hidden_end').val();
+
+            $('#campaignOptionsModal').modal('hide');
+            // Gọi hàm mở modal dời lịch với mode = batch (sửa cả chiến dịch)
+            openRescheduleModal('', name, start, end, 'batch');
+        }
+
+        // 3. KHI CHỌN "HỦY FLASH SALE"
+        function triggerCancel() {
+            var name = $('#opt_hidden_name').val();
+            
+            Swal.fire({
+                title: 'Hủy chiến dịch?',
+                html: `Bạn có chắc chắn muốn hủy chiến dịch <strong>${name}</strong> không?<br><span class="text-danger small">Tất cả sản phẩm sẽ trở về giá gốc.</span>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: '<i class="fa fa-trash-o"></i> Đồng ý hủy',
+                cancelButtonText: 'Giữ lại',
+                focusCancel: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                     $.ajax({
+                        url: '@Url.Action("HuyChienDich", "QuanLySanPham_65131708")',
+                        type: 'POST',
+                        data: { name: name },
+                        success: function(res) {
+                            if(res.success) {
+                                // ✅ SHOW TOAST THEN SMOOTH RELOAD
+                                $('#campaignOptionsModal').modal('hide');
+                                showToast(res.message, 'success');
+                                setTimeout(function() {
+                                    $('body').css('opacity', '0.8');
+                                    setTimeout(function() {
+                                        window.location.reload();
+                                    }, 200);
+                                }, 1500);
+                            } else {
+                                showToast(res.message, 'error');
+                            }
+                        },
+                        error: function() {
+                            showToast('Không thể kết nối đến server.', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        // === HÀM MỚI: DỜI LỊCH TỪ DROPDOWN CHIẾN DỊCH ===
+        function openRescheduleModalFromCampaign(name, start, end) {
+            // Mở modal dời lịch với mode = batch (sửa cả chiến dịch)
+            openRescheduleModal('', name, start, end, 'batch');
+        }
+
+        // === HÀM MỚI: HỦY CHIẾN DỊCH TỪ DROPDOWN ===
+        function cancelCampaign(name) {
+             Swal.fire({
+                title: 'Chắc chắn hủy?',
+                html: `Bạn muốn dừng chiến dịch <strong>${name}</strong> ngay lập tức?<br><small class="text-muted">Hành động này không thể hoàn tác.</small>`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d32f2f',
+                cancelButtonColor: '#e0e0e0',
+                confirmButtonText: 'Vâng, hủy nó!',
+                cancelButtonText: '<span style="color:#333">Không</span>',
+                width: 400,
+                backdrop: `rgba(0,0,0,0.5)`
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("HuyChienDich", "QuanLySanPham_65131708")',
+                        type: 'POST',
+                        data: { name: name },
+                        success: function(res) {
+                            if(res.success) {
+                                // ✅ SHOW TOAST THEN SMOOTH RELOAD
+                                showToast(res.message, 'success');
+                                setTimeout(function() {
+                                    $('body').css('opacity', '0.8');
+                                    setTimeout(function() {
+                                        window.location.reload();
+                                    }, 200);
+                                }, 1500);
+                            } else {
+                                showToast(res.message, 'error');
+                            }
+                        },
+                        error: function() {
+                             showToast('Lỗi kết nối server.', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        // HÀM MỞ MODAL DỜI LỊCH GỐC (ĐÃ SỬA ĐỂ HỖ TRỢ BATCH MODE)
+        function openRescheduleModal(id, name, start, end, mode = 'single') {
+            $('#reschedule_id').val(id);
+            $('#reschedule_name').val(name);
+            $('#reschedule_mode').val(mode); // set mode
+
+            if(start) document.querySelector("#reschedule_start")._flatpickr.setDate(start);
+            if(end) document.querySelector("#reschedule_end")._flatpickr.setDate(end);
+            $('#rescheduleModal').modal('show');
+        }
+
+        function submitReschedule() {
+            var id = $('#reschedule_id').val();
+            var name = $('#reschedule_name').val();
+            var start = $('#reschedule_start').val();
+            var end = $('#reschedule_end').val();
+            var mode = $('#reschedule_mode').val(); // lấy mode
+
+            if (!start || !end) { showToast('Vui lòng chọn thời gian đầy đủ!', 'warning'); return; }
+            if (start >= end) { showToast('Thời gian kết thúc phải sau thời gian bắt đầu!', 'error'); return; }
+
+            $.ajax({
+                url: '@Url.Action("DoiLichFlashSale", "QuanLySanPham_65131708")', type: 'POST',
+                data: { id: id, name: name, start: start, end: end, mode: mode }, // Gửi thêm name và mode
+                success: function (res) { 
+                    if (res.success) { 
+                        $('#rescheduleModal').modal('hide');
+                        // ✅ SHOW TOAST THEN SMOOTH RELOAD
+                        showToast(res.message, 'success');
+                        setTimeout(function() {
+                            $('body').css('opacity', '0.8');
+                            setTimeout(function() {
+                                window.location.reload();
+                            }, 200);
+                        }, 1500);
+                    } else { 
+                        showToast(res.message, 'error'); 
+                    } 
+                },
+                error: function () { showToast('Lỗi kết nối server!', 'error'); }
+            });
+        }
+
+        var currentCategory = "";
+        function filterTable(searchText, category) {
+             $("#tableBody tr").filter(function () {
+                 var textMatch = true; if (searchText) textMatch = $(this).text().toLowerCase().indexOf(searchText) > -1;
+                 var catMatch = true; if (category) { var rowCat = $(this).data('category') || ""; catMatch = rowCat.indexOf(category) > -1; }
+                 if (textMatch && catMatch) $(this).removeClass('filtered-out'); else $(this).addClass('filtered-out');
+             }); setupPagination();
+        }
+        function filterByCategory(catName) {
+            currentCategory = catName;
+            $('#searchInput').val('');
+            filterTable("", currentCategory);
+            // Update active state in dropdown
+            $('.category-filter-action').removeClass('active');
+            $('.category-filter-action[data-category="' + catName + '"]').addClass('active');
+        }
+        function resetCategoryFilter() {
+            currentCategory = "";
+            $('#searchInput').val('');
+            $("#tableBody tr").removeClass('filtered-out');
+            setupPagination();
+            // Update active state in dropdown
+            $('.category-filter-action').removeClass('active');
+            $('.category-filter-action[data-category="all"]').addClass('active');
+        }
+
+        function applySortOrFilter(sortType) {
+            var rows = $('#tableBody tr').get();
+            if (sortType === 'stock_low') { $("#tableBody tr").each(function () { var stock = parseInt($(this).data('stock')) || 0; if (stock <= 5) $(this).removeClass('filtered-out'); else $(this).addClass('filtered-out'); }); setupPagination(); return; }
+            if (sortType === 'flash_sale') { $("#tableBody tr").each(function () { if ($(this).hasClass('is-flash-sale') || $(this).hasClass('is-upcoming-sale')) $(this).removeClass('filtered-out'); else $(this).addClass('filtered-out'); }); setupPagination(); return; }
+            if ($('#searchInput').val() === "" && currentCategory === "") $("#tableBody tr").removeClass('filtered-out');
+            rows.sort(function (a, b) {
+                var nameA = $(a).data('name') ? $(a).data('name').toString() : ""; var nameB = $(b).data('name') ? $(b).data('name').toString() : "";
+                var idA = parseInt($(a).data('id')) || 0; var idB = parseInt($(b).data('id')) || 0;
+                var priceA = parseFloat($(a).data('price')) || 0; var priceB = parseFloat($(b).data('price')) || 0;
+                if (sortType === 'default') return idB - idA; else if (sortType === 'az') return nameA.localeCompare(nameB, 'vi'); else if (sortType === 'za') return nameB.localeCompare(nameA, 'vi'); else if (sortType === 'price_asc') return priceA - priceB; else if (sortType === 'price_desc') return priceB - priceA;
+            });
+            $.each(rows, function (index, row) { $('#tableBody').append(row); });
+            setupPagination();
+        }
+
+        
+        // 🌸 LOGIC PHÂN TRANG MỚI (CÓ ELLIPSIS) 🌸
+        function setupPagination() {
+             var itemsPerPage = 5; // HARDCODE TO FIX SCOPE ISSUE
+             
+             // HARDCODE ID ĐỂ TRÁNH MẤT BIẾN
+             var items = $('#tableBody').find('tr').not('.filtered-out'); 
+             var numItems = items.length; 
+             
+             // Handle client-side Empty State
+             if (numItems === 0) {
+                 $('#tableContainer').addClass('d-none');
+                 $('#emptyState').removeClass('d-none');
+                 
+                 // Show Reset Filter button if filter is active
+                 var hasFilter = ($('#searchInput').val() && $('#searchInput').val().length > 0) || currentCategory !== "";
+                 if (hasFilter) {
+                     $('#btnResetFilter').removeClass('d-none');
+                 } else {
+                     $('#btnResetFilter').addClass('d-none');
+                 }
+                 
+                 return; // Stop pagination logic if empty
+             } else {
+                 $('#tableContainer').removeClass('d-none');
+                 $('#emptyState').addClass('d-none');
+             }
+
+             var numPages = Math.ceil(numItems / itemsPerPage);
+             
+             $('#pagination-container').empty(); 
+             $('#tableBody').find('tr').hide();
+             
+             if (numPages > 1) {
+                 renderPagination(numPages, 0);
+                 showPage(0);
+             } else { 
+                 // Nếu ít hơn 2 trang, vẫn hiện rows nhưng ko hiện thanh phân trang
+                 showPage(0);
+                 $('#pagination-container').empty();
+             }
+        }
+
+        // HÀM RENDER HTML PHÂN TRANG CÓ DẤU CHẤM (...)
+        function renderPagination(numPages, currentPage) {
+            var paginationHtml = '<nav><ul class="pagination">';
+
+            // Nút First và Previous
+            var prevDisabled = (currentPage === 0) ? ' disabled' : '';
+            paginationHtml += '<li class="page-item' + prevDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="0">&laquo;&laquo;</a></li>';
+            paginationHtml += '<li class="page-item' + prevDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (currentPage - 1) + '">&laquo;</a></li>';
+
+            // Logic dấu chấm (...)
+            var delta = 1; // Số trang hiện bên cạnh trang hiện tại
+            var left = currentPage - delta;
+            var right = currentPage + delta + 1;
+            var range = [];
+            var rangeWithDots = [];
+            var l;
+
+            for (var i = 1; i <= numPages; i++) {
+                if (i == 1 || i == numPages || i >= left && i < right) {
+                    range.push(i);
+                }
+            }
+
+            for (var i of range) {
+                if (l) {
+                    if (i - l === 2) {
+                        rangeWithDots.push(l + 1);
+                    } else if (i - l !== 1) {
+                        rangeWithDots.push('...');
+                    }
+                }
+                rangeWithDots.push(i);
+                l = i;
+            }
+
+            // Render Range
+            for (var i of rangeWithDots) {
+                if (i === '...') {
+                     paginationHtml += '<li class="page-item disabled"><span class="page-link" style="border:none; background:transparent;">...</span></li>';
+                } else {
+                     var active = (i - 1 === currentPage) ? ' active' : '';
+                     paginationHtml += '<li class="page-item' + active + '"><a class="page-link" href="javascript:void(0)" data-page="' + (i - 1) + '">' + i + '</a></li>';
+                }
+            }
+
+            // Nút Next và Last
+            var nextDisabled = (currentPage === numPages - 1) ? ' disabled' : '';
+            paginationHtml += '<li class="page-item' + nextDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (currentPage + 1) + '">&raquo;</a></li>';
+            paginationHtml += '<li class="page-item' + nextDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (numPages - 1) + '">&raquo;&raquo;</a></li>';
+
+            paginationHtml += '</ul></nav>';
+            $('#pagination-container').html(paginationHtml);
+
+            // Gán sự kiện click
+            $('#pagination-container .page-link').off('click').on('click', function(e) {
+                e.preventDefault();
+                if ($(this).parent().hasClass('disabled')) return;
+                var page = $(this).data('page');
+                if (typeof page !== 'undefined') {
+                    showPage(page);
+                }
+            });
+        }
+
+        function showPage(p) {
+             var itemsPerPage = 5; // HARDCODE TO FIX SCOPE ISSUE
+             var items = $('#tableBody').find('tr').not('.filtered-out'); 
+             var numItems = items.length;
+             var numPages = Math.ceil(numItems / itemsPerPage);
+             
+             items.hide();
+             items.slice(p * itemsPerPage, (p + 1) * itemsPerPage).show();
+             
+             // Render lại phân trang để cập nhật active state & ellipsis
+             renderPagination(numPages, p);
+             
+             $('#pagination-container').data('current-page', p);
+        }
+
+        function activateFlashSale() {
+            var name = $('#flashName').val(); var start = $('#flashStart').val(); var end = $('#flashEnd').val();
+            var discount = $('#discountSlider').val(); var limit = $('#flashLimit').val();
+            var targetType = $('input[name="fs_target"]:checked').val();
+            var finalTarget = targetType;
+            if (targetType === 'category') { var catId = $('#select_category').val(); if (!catId) { showToast('Vui lòng chọn danh mục!', 'warning'); return; } finalTarget = "category_" + catId; }
+            else if (targetType === 'product') { var prodId = $('#select_product').val(); if (!prodId) { showToast('Vui lòng chọn sản phẩm!', 'warning'); return; } finalTarget = "product_" + prodId; }
+
+            if (!name || !start || !end) { showToast('Vui lòng điền đầy đủ thông tin!', 'warning'); return; }
+
+            var btn = $('.btn-fs-confirm'); var originalText = btn.html(); btn.prop('disabled', true).html('<i class="fa fa-hourglass"></i> Đang lưu...');
+
+            $.ajax({
+                url: '@Url.Action("KichHoatFlashSale", "QuanLySanPham_65131708")', type: 'POST',
+                data: { discount: discount, target: finalTarget, name: name, start: start, end: end, limit: limit },
+                success: function (res) { 
+                    if (res.success) {
+                        $('#flashSaleModal').modal('hide');
+                        // ✅ SHOW TOAST THEN SMOOTH RELOAD FOR DATA UPDATE
+                        showToast(res.message, 'success');
+                        // Fade mượt rồi reload sau 1.5s
+                        setTimeout(function() {
+                            $('body').css('opacity', '0.8');
+                            setTimeout(function() {
+                                window.location.reload();
+                            }, 200);
+                        }, 1500);
+                    } else {
+                        showToast(res.message, 'error');
+                        btn.prop('disabled', false).html(originalText);
+                    }
+                },
+                error: function (e) {
+                    showToast('Lỗi kết nối server', 'error');
+                    btn.prop('disabled', false).html(originalText);
+                }
+            });
+        }
+
+        function loadModal(url) {
+             // 1. Hiện loading
+             $('#modalContentContainer').html('<div class="text-center py-5"><i class="fa fa-hourglass fa-3x text-primary"></i><p class="mt-2 text-muted">Đang tải dữ liệu...</p></div>');
+
+             // 2. Mở modal
+             $('#mainModal').modal('show');
+
+             // 3. Tải nội dung
+             $.get(url, function(res) {
+                 $('#modalContentContainer').html(res);
+             }).fail(function() {
+                 $('#modalContentContainer').html('<div class="text-center text-danger py-4"><i class="fa fa-exclamation-triangle fa-2x mb-2"></i><br>Không thể tải dữ liệu. Vui lòng thử lại.</div>');
+             });
+        }
+        function closeModal() { $('#mainModal').modal('hide'); }
+    </script>
+}

@@ -1,0 +1,537 @@
+@using Project_65131708.Models
+@{
+    ViewBag.Title = "Admin Home";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    // Xử lý an toàn: Nếu chưa có dữ liệu thì gán bằng 0 để tránh lỗi View
+    var isLoggedOut = Session["UserID"] == null;
+
+    decimal totalRevenue = (!isLoggedOut && ViewBag.TotalRevenue != null) ? (decimal)ViewBag.TotalRevenue : 0;
+    
+    // Nếu chưa đăng nhập, gán tất cả về 0/Null
+    if (isLoggedOut)
+    {
+        ViewBag.TotalOrders = 0;
+        ViewBag.TotalUsers = 0;
+        ViewBag.TotalProducts = 0;
+        ViewBag.PendingOrders = 0;
+        ViewBag.RecentOrders = null;
+        ViewBag.RecentNews = null;
+        ViewBag.RecentProducts = null;
+    }
+
+    // FIX: Fallback fetch if Controller wasn't recompiled (nhưng chỉ fetch nếu đã login)
+    List<NguyenLieu> recentProductsList = ViewBag.RecentProducts as List<NguyenLieu>;
+    if (!isLoggedOut && recentProductsList == null)
+    {
+        using (var db = new QLKDNLTPDD_65131708Entities())
+        {
+             recentProductsList = db.NguyenLieux.OrderByDescending(n => n.NguyenLieuID).Take(5).ToList();
+        }
+    }
+
+    // FIX: Nếu logout thì biểu đồ phải thẳng băng (toàn số 0)
+    string chartDataStr = isLoggedOut 
+        ? "0, 0, 0, 0, 0, 0, 0" 
+        : "1500000, 2300000, 1800000, 3200000, 2100000, 4500000, " + totalRevenue;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    /* --- CORE VARIABLES --- */
+    :root {
+        --alice-bg: #f0f8ff;
+        --glass-bg: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.9);
+        --primary-blue: #4682b4;
+        --deep-blue: #2c3e50;
+    }
+
+    /* --- BACKGROUND --- */
+    body {
+        font-family: 'Outfit', sans-serif;
+        color: var(--deep-blue);
+        background-color: #f0f8ff;
+    }
+
+    .dashboard-hero {
+        padding: 40px 30px;
+        border-radius: 24px;
+        background: linear-gradient(120deg, rgba(70, 130, 180, 0.9), rgba(135, 206, 250, 0.8)), url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 40px rgba(70, 130, 180, 0.25);
+    }
+
+        .dashboard-hero::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            filter: blur(40px);
+        }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 25px;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border-color: #fff;
+        }
+
+    .stat-circle-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ffffff 0%, #e6f2ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--primary-blue);
+        box-shadow: 0 8px 15px rgba(70, 130, 180, 0.1);
+        margin-bottom: 12px;
+    }
+
+    .stat-number {
+        font-size: 1.35rem;
+        font-weight: 800;
+        background: -webkit-linear-gradient(#2c3e50, #4682b4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        word-break: break-word;
+    }
+
+    .section-title {
+        font-weight: 800;
+        color: var(--deep-blue);
+        font-size: 1.1rem;
+        letter-spacing: -0.5px;
+    }
+
+    .table-wow {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+        .table-wow thead th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #5e6e82;
+            border: none;
+            padding: 0 15px;
+        }
+
+        .table-wow tbody tr {
+            background: rgba(255,255,255,0.6);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.01);
+            transition: all 0.2s ease;
+        }
+
+            .table-wow tbody tr:hover {
+                transform: scale(1.01);
+                background: #fff;
+                box-shadow: 0 5px 15px rgba(70, 130, 180, 0.1);
+            }
+
+        .table-wow td {
+            padding: 15px;
+            border: none;
+            vertical-align: middle;
+        }
+
+            .table-wow td:first-child {
+                border-radius: 12px 0 0 12px;
+            }
+
+            .table-wow td:last-child {
+                border-radius: 0 12px 12px 0;
+            }
+
+    .product-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-radius: 15px;
+        margin-bottom: 10px;
+        background: rgba(255,255,255,0.5);
+        transition: 0.2s;
+    }
+
+        .product-item:hover {
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+    .product-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        background: #e6f2ff;
+        color: #4682b4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-right: 15px;
+    }
+
+    .status-dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+    .st-pending {
+        background-color: #fceea4;
+        box-shadow: 0 0 8px #fceea4;
+    }
+
+    .st-success {
+        background-color: #8ceabb;
+        box-shadow: 0 0 8px #8ceabb;
+    }
+
+    .st-info {
+        background-color: #89cff0;
+        box-shadow: 0 0 8px #89cff0;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+</style>
+
+<div class="container-fluid pt-4 pb-5">
+
+    <div class="dashboard-hero d-flex justify-content-between align-items-center">
+        <div>
+            <h1 style="font-size: 2rem; font-weight:800; margin-bottom:5px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">Tổng quan hệ thống</h1>
+            <p class="mb-0" style="opacity: 0.95; font-size: 1.1rem; text-shadow: 0 1px 2px rgba(0,0,0,0.1);">Xin chào Admin, chúc bạn một ngày làm việc hiệu quả!</p>
+        </div>
+        <div class="text-right d-none d-md-block">
+            <h2 class="mb-0" style="font-weight:300; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">@DateTime.Now.ToString("HH:mm")</h2>
+            <small style="font-weight:600; text-transform:uppercase; letter-spacing:2px; text-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                @DateTime.Now.ToString("dd MMMM yyyy")
+            </small>
+        </div>
+    </div>
+
+    @if (ViewBag.PendingOrders > 0)
+    {
+        <div class="alert fade show mb-4 glass-card d-flex align-items-center p-3" style="background: rgba(255, 243, 205, 0.9); border-color: #ffeeba;">
+            <div class="mr-3" style="background: #fff; padding: 10px; border-radius: 50%; color: #856404;">
+                <i class="fa fa-bell"></i>
+            </div>
+            <div>
+                <strong>Thông báo:</strong> Có <span style="font-size: 1.1rem; font-weight:bold; text-decoration: underline;">@ViewBag.PendingOrders</span> đơn hàng đang chờ duyệt.
+            </div>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-lg-5">
+            <div class="row h-100">
+                <div class="col-sm-6 mb-4">
+                    <a href="@Url.Action("Index", "ThongKeDoanhThuLoiNhuan_65131708")" style="text-decoration:none; color:inherit; display:block; height:100%;">
+                        <div class="glass-card">
+                            <div class="stat-circle-icon"><i class="fa fa-dollar-sign"></i></div>
+                            <div style="color:#8898aa; font-weight:600; font-size:0.75rem; text-transform:uppercase;">Doanh Thu</div>
+                            <div class="stat-number">@string.Format("{0:N0}", totalRevenue) ₫</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 mb-4">
+                    <a href="@Url.Action("Index", "QuanLyDonHang_65131708")" style="text-decoration:none; color:inherit; display:block; height:100%;">
+                        <div class="glass-card">
+                            <div class="stat-circle-icon"><i class="fa fa-shopping-bag"></i></div>
+                            <div style="color:#8898aa; font-weight:600; font-size:0.75rem; text-transform:uppercase;">Đơn Hàng</div>
+                            <div class="stat-number">@ViewBag.TotalOrders</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 mb-4">
+                    <a href="@Url.Action("Index", "QuanLyNguoiDung_65131708")" style="text-decoration:none; color:inherit; display:block; height:100%;">
+                        <div class="glass-card">
+                            <div class="stat-circle-icon"><i class="fa fa-users"></i></div>
+                            <div style="color:#8898aa; font-weight:600; font-size:0.75rem; text-transform:uppercase;">Thành Viên</div>
+                            <div class="stat-number">@ViewBag.TotalUsers</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 mb-4">
+                    <a href="@Url.Action("Index", "QuanLySanPham_65131708")" style="text-decoration:none; color:inherit; display:block; height:100%;">
+                        <div class="glass-card">
+                            <div class="stat-circle-icon"><i class="fa fa-cubes"></i></div>
+                            <div style="color:#8898aa; font-weight:600; font-size:0.75rem; text-transform:uppercase;">Sản Phẩm</div>
+                            <div class="stat-number">@ViewBag.TotalProducts</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title">Biểu đồ doanh thu</h5>
+                    <span class="badge badge-pill badge-primary p-2 px-3" style="background-color: var(--primary-blue)">Tuần này</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card px-0 pt-4 pb-4">
+                <div class="px-4 mb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="section-title mb-0">Đơn hàng mới nhất</h5>
+                    <a href="@Url.Action("Index", "QuanLyDonHang_65131708")" style="color:var(--primary-blue); font-weight:600; text-decoration:none; font-size:0.9rem">Xem tất cả <i class="fa fa-arrow-right ml-1"></i></a>
+                </div>
+                <div class="table-responsive px-3">
+                    <table class="table-wow">
+                        <thead>
+                            <tr>
+                                <th>Mã Đơn</th>
+                                <th>Khách Hàng</th>
+                                <th>Ngày Đặt</th>
+                                <th>Tổng Tiền</th>
+                                <th>Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.RecentOrders != null)
+                            {
+                                foreach (var item in ViewBag.RecentOrders as List<DonHang>)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span style="font-family:'Consolas'; font-weight:bold; color:var(--primary-blue); background:#e6f2ff; padding:4px 8px; border-radius:6px;">
+                                                @string.Format("DH{0:D5}", item.DonHangID)
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div style="width:30px; height:30px; background:#f0f0f0; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#999; margin-right:10px;">
+                                                    <i class="fa fa-user" style="font-size:0.8rem"></i>
+                                                </div>
+                                                <div style="font-weight:600; color:#444">
+                                                    @(item.User != null ? item.User.HoTen : item.TenNguoiNhan)
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style="color:#666; font-size:0.9rem">
+                                            @(item.NgayDatHang.HasValue ? item.NgayDatHang.Value.ToString("dd/MM/yyyy") : "N/A")
+                                        </td>
+                                        <td style="font-weight:bold; color:#2c3e50;">
+                                            @string.Format("{0:N0}", item.TongTien) ₫
+                                        </td>
+                                        <td>
+                                            @if (item.TrangThai == "Chờ xác nhận")
+                                            {<span style="color:#b78103; font-weight:600; font-size:0.9rem"><span class="status-dot st-pending"></span> Chờ duyệt</span> }
+                                            else if (item.TrangThai == "Hoàn thành")
+                                            { <span style="color:#2e7d32; font-weight:600; font-size:0.9rem"><span class="status-dot st-success"></span> Hoàn tất</span> }
+                                            else
+                                            { <span style="color:#1565c0; font-weight:600; font-size:0.9rem"><span class="status-dot st-info"></span> @item.TrangThai</span>}
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title"><i class="fa fa-newspaper mr-2 text-primary"></i>Tin Tức Mới</h5>
+                    <a href="#" class="text-muted"><i class="fa fa-ellipsis-h"></i></a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-wow">
+                        <tbody>
+                            @if (ViewBag.RecentNews != null)
+                            {
+                                foreach (var news in ViewBag.RecentNews as List<TinTuc>)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight:600; color:#333; margin-bottom:2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">@news.TieuDe</div>
+                                            <div style="font-size:0.8rem; color:#888">
+                                                <i class="far fa-clock mr-1"></i>
+                                                @news.NgayDang.ToString("dd/MM/yyyy")
+                                            </div>
+                                        </td>
+                                        <td class="text-right">
+                                            @if (news.TrangThai == 0)
+                                            {<span class="badge badge-pill" style="background:#fff3cd; color:#856404">Chờ duyệt</span> }
+                                            else
+                                            { <span class="badge badge-pill" style="background:#d4edda; color:#155724">Đã đăng</span>}
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td class="text-center text-muted">Chưa có tin tức nào</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title"><i class="fa fa-box-open mr-2 text-info"></i>Sản Phẩm Mới</h5>
+                    <a href="#" class="text-muted"><i class="fa fa-ellipsis-h"></i></a>
+                </div>
+
+                <div class="product-list">
+                    @if (recentProductsList != null && recentProductsList.Any())
+                    {
+                        foreach (var product in recentProductsList)
+                        {
+                            <div class="product-item">
+                                <div class="product-icon">
+                                    <i class="fa fa-cube"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div style="font-weight:700; color:#333;">@product.TenNguyenLieu</div>
+                                    <div style="font-size:0.8rem; color:#888;">Đơn vị: @product.DonVi</div>
+                                </div>
+                                <div class="text-right">
+                                    <div style="font-weight:700; color:var(--primary-blue);">@string.Format("{0:N0}", product.Gia) ₫</div>
+                                    <small class="text-success"><i class="fa fa-check-circle"></i> Sẵn hàng</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-4">Chưa có dữ liệu sản phẩm.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById('revenueChart').getContext('2d');
+
+        var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(70, 130, 180, 0.4)');
+        gradient.addColorStop(1, 'rgba(240, 248, 255, 0)');
+
+        var myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+                datasets: [{
+                    label: 'Doanh thu',
+                    data: [@chartDataStr],
+                    backgroundColor: gradient,
+                    borderColor: '#4682b4',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#4682b4',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: { left: 10, right: 20, top: 20, bottom: 10 }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(44, 62, 80, 0.9)',
+                        padding: 12,
+                        titleFont: { family: 'Outfit', size: 13 },
+                        bodyFont: { family: 'Outfit', size: 13 },
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Doanh thu: ' + context.parsed.y.toLocaleString() + ' ₫';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: {
+                            borderDash: [5, 5],
+                            color: 'rgba(0,0,0,0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: { family: 'Outfit', size: 11 },
+                            padding: 10,
+                            color: '#8898aa',
+                            callback: function(value) {
+                                if (value >= 1000000) {
+                                    return (value / 1000000).toLocaleString() + ' tr';
+                                } else if (value >= 1000) {
+                                    return (value / 1000).toLocaleString() + ' k';
+                                }
+                                return value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: {
+                            font: { family: 'Outfit', size: 12 },
+                            color: '#8898aa'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

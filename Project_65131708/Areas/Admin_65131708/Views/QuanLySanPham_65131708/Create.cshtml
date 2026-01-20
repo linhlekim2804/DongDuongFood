@@ -1,0 +1,470 @@
+﻿@model Project_65131708.Models.NguyenLieu
+
+@{
+    Layout = null;
+}
+
+<style>
+    /* ======================================= */
+    /* === 1. STYLE CƠ BẢN & SCROLL === */
+    /* ======================================= */
+    .scrollable-area {
+        max-height: 65vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 10px 20px;
+    }
+    /* Scrollbar đẹp */
+    .scrollable-area::-webkit-scrollbar { width: 6px; }
+    .scrollable-area::-webkit-scrollbar-track { background: #f5f5f5; }
+    .scrollable-area::-webkit-scrollbar-thumb { background: #d1c4e9; border-radius: 10px; }
+    .scrollable-area::-webkit-scrollbar-thumb:hover { background: #9575cd; }
+
+    .modal-footer-fixed {
+        border-top: 1px solid #eee;
+        padding: 15px 25px;
+        background: #fff;
+        position: sticky;
+        bottom: 0;
+        z-index: 100;
+        border-radius: 0 0 15px 15px;
+    }
+
+    /* ======================================= */
+    /* === 2. INPUT & FORM STYLE === */
+    /* ======================================= */
+    .form-group-custom {
+        position: relative;
+        margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #455a64;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .input-icon-wrapper {
+        position: relative;
+    }
+
+    .input-icon-wrapper i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #78909c;
+        z-index: 2;
+        transition: color 0.3s;
+    }
+
+    /* CSS riêng cho icon trong textarea để nó nằm ở trên cùng */
+    .input-icon-wrapper textarea + i {
+        top: 20px !important;
+        transform: none !important;
+    }
+
+    .form-control-inset {
+        border: 2px solid transparent;
+        border-radius: 10px;
+        padding: 10px 15px 10px 40px; /* Padding left lớn để né icon */
+        font-size: 0.95rem;
+        background-color: #f0f2f5;
+        color: #37474f;
+        box-shadow: inset 3px 3px 6px rgba(0,0,0,0.05), inset -3px -3px 6px rgba(255,255,255,0.8);
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .form-control-inset:focus {
+        background-color: #fff;
+        border-color: #7e57c2;
+        box-shadow: 0 5px 15px rgba(126, 87, 194, 0.15);
+        outline: none;
+    }
+
+    .form-control-inset:focus + i {
+        color: #7e57c2;
+    }
+
+    /* Validate Error Style */
+    .form-control-inset.is-invalid {
+        border-color: #ff5252;
+        background-color: #ffebee;
+        box-shadow: none;
+    }
+    .invalid-feedback-custom {
+        color: #ff5252;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: none;
+        font-weight: 500;
+    }
+
+    /* Input File Styling */
+    .file-upload-wrapper {
+        position: relative;
+        border: 2px dashed #b0bec5;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+        background: #fafafa;
+        transition: all 0.3s;
+    }
+    .file-upload-wrapper:hover {
+        border-color: #7e57c2;
+        background: #f3e5f5;
+    }
+    input[type="file"] {
+        cursor: pointer;
+    }
+
+    /* ======================================= */
+    /* === 3. BUTTONS 3D === */
+    /* ======================================= */
+    .btn-3d {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 25px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85rem;
+        transition: transform 0.1s, box-shadow 0.1s;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-success-3d {
+        background: linear-gradient(145deg, #66bb6a, #43a047);
+        color: white;
+        box-shadow: 0 4px 0 #2e7d32;
+    }
+    .btn-success-3d:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #2e7d32; color: white; }
+    .btn-success-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 #2e7d32; }
+
+    .btn-secondary-3d {
+        background: linear-gradient(145deg, #bdbdbd, #9e9e9e);
+        color: white;
+        box-shadow: 0 4px 0 #616161;
+    }
+    .btn-secondary-3d:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #616161; color: white; }
+    .btn-secondary-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 #616161; }
+
+    .btn-add-pl {
+        background: #e3f2fd;
+        color: #1976d2;
+        border: 1px dashed #1976d2;
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-add-pl:hover {
+        background: #bbdefb;
+        transform: scale(1.01);
+    }
+
+    /* ======================================= */
+    /* === 4. CARD PHÂN LOẠI === */
+    /* ======================================= */
+    .phan-loai-item {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 5px solid #7e57c2;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        position: relative;
+        animation: slideIn 0.3s ease;
+    }
+    @@keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn-remove-pl {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 25px;
+        height: 25px;
+        background: #ffebee;
+        color: #ef5350;
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-remove-pl:hover { background: #ef5350; color: white; }
+
+    .section-title {
+        color: #5e35b1;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-bottom: 2px solid #ede7f6;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+
+    /* Ngăn icon xoay - Override fa-spin */
+    .btn i, button i, i.fa-spin {
+        animation: none !important;
+        -webkit-animation: none !important;
+        transform: none !important;
+    }
+    
+    /* Chặn cụ thể class fa-spin trong buttons */
+    .btn .fa-spin, button .fa-spin {
+        animation: none !important;
+        -webkit-animation: none !important;
+    }
+</style>
+
+@using (Html.BeginForm("Create", "QuanLySanPham_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "formCreate"}))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <div class="scrollable-area">
+
+            <div class="section-title"><i class="fa fa-info-circle mr-2"></i>Thông Tin Cơ Bản</div>
+
+            <div class="form-group-custom">
+                @Html.LabelFor(model => model.TenNguyenLieu, "Tên Nguyên Liệu", htmlAttributes: new { @class = "form-label" })
+                <div class="input-icon-wrapper">
+                    @Html.EditorFor(model => model.TenNguyenLieu, new { htmlAttributes = new { @class = "form-control form-control-inset", placeholder = "Ví dụ: Cua đồng xay" } })
+                    <i class="fa fa-font"></i>
+                </div>
+                @Html.ValidationMessageFor(model => model.TenNguyenLieu, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label">Danh Mục Sản Phẩm</label>
+                <div class="input-icon-wrapper">
+                    @Html.DropDownList("DanhMucID", null, "-- Chọn danh mục --", new { @class = "form-control form-control-inset" })
+                    <i class="fa fa-list-ul"></i>
+                </div>
+                @Html.ValidationMessageFor(model => model.DanhMucID, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        @Html.LabelFor(model => model.DonVi, "Đơn Vị Tính", htmlAttributes: new { @class = "form-label" })
+                        <div class="input-icon-wrapper">
+                            @Html.EditorFor(model => model.DonVi, new { htmlAttributes = new { @class = "form-control form-control-inset", placeholder = "kg, bó..." } })
+                            <i class="fa fa-balance-scale"></i>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.DonVi, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        @Html.LabelFor(model => model.SoLuong, "Tổng Tồn Kho", htmlAttributes: new { @class = "form-label" })
+                        <div class="input-icon-wrapper">
+                            @Html.EditorFor(model => model.SoLuong, new { htmlAttributes = new { @class = "form-control form-control-inset check-negative", type = "text", placeholder = "0", id = "TongSoLuong", oninput = "this.value = this.value.replace(/[^0-9]/g, '')" } })
+                            <i class="fa fa-cubes"></i>
+                        </div>
+                        <div class="invalid-feedback-custom">Không được nhập số lượng âm!</div>
+                        <small class="text-muted" id="noteStock" style="font-size: 0.75rem">* Tự động tính nếu có phân loại</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        @Html.LabelFor(model => model.Gia, "Giá Bán (VND)", htmlAttributes: new { @class = "form-label" })
+                        <div class="input-icon-wrapper">
+                            @Html.EditorFor(model => model.Gia, new { htmlAttributes = new { @class = "form-control form-control-inset check-negative", type = "text", placeholder = "0", oninput = "this.value = this.value.replace(/[^0-9]/g, '')" } })
+                            <i class="fa fa-money-bill-wave"></i>
+                        </div>
+                        <div class="invalid-feedback-custom">Giá bán không được âm!</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        @Html.LabelFor(model => model.GiaCu, "Giá Gốc (VND)", htmlAttributes: new { @class = "form-label text-secondary" })
+                        <div class="input-icon-wrapper">
+                            @Html.EditorFor(model => model.GiaCu, new { htmlAttributes = new { @class = "form-control form-control-inset check-negative", type = "text", placeholder = "0", oninput = "this.value = this.value.replace(/[^0-9]/g, '')" } })
+                            <i class="fa fa-tag"></i>
+                        </div>
+                        <div class="invalid-feedback-custom">Giá gốc không được âm!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom mb-4">
+                <label class="form-label">Hình Ảnh Chính</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="HinhAnhUpload" id="HinhAnhUpload" class="w-100" accept="image/*" />
+                </div>
+            </div>
+
+            <div class="form-group-custom mb-4">
+                @Html.LabelFor(model => model.MoTa, "Mô Tả Sản Phẩm", htmlAttributes: new { @class = "form-label" }) <span class="text-danger">*</span>
+                <div class="input-icon-wrapper">
+                    @Html.TextAreaFor(model => model.MoTa, new { @class = "form-control form-control-inset", rows = "4", placeholder = "Nhập chi tiết về sản phẩm (Thành phần, hướng dẫn sử dụng, bảo quản)...", required = "required" })
+                    <i class="fa fa-align-left"></i>
+                </div>
+                @Html.ValidationMessageFor(model => model.MoTa, "", new { @class = "text-danger small" })
+            </div>
+            <div class="d-flex align-items-center mb-3 mt-4">
+                <div class="section-title mb-0 flex-grow-1 border-0 text-primary">
+                    <i class="fa fa-sitemap mr-2"></i>Phân Loại Sản Phẩm (Tùy chọn)
+                </div>
+            </div>
+
+            <div id="phanLoaiContainer">
+            </div>
+
+            <button type="button" id="btnAddPhanLoai" class="btn-add-pl mb-2">
+                <i class="fa fa-plus-circle fa-lg mr-2"></i> Thêm Phân Loại Mới
+            </button>
+            <div class="text-center mb-3">
+                <small class="text-muted">Dùng cho sản phẩm có nhiều biến thể (VD: Đuôi Cá, Đầu Cá...)</small>
+            </div>
+
+        </div> <div class="modal-footer-fixed d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary-3d btn-3d mr-2" data-dismiss="modal">
+                <i class="fa fa-times mr-1"></i> Đóng
+            </button>
+            <button type="submit" class="btn btn-success-3d btn-3d">
+                <i class="fa fa-check-circle mr-1"></i> Tạo Mới
+            </button>
+        </div>
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+
+        // --- 1. XỬ LÝ SỰ KIỆN THÊM PHÂN LOẠI ---
+        $('#btnAddPhanLoai').click(function () {
+            var index = new Date().getTime(); // Tạo ID unique
+            var html = `
+                <div class="phan-loai-item" id="pl_${index}">
+                    <button type="button" class="btn-remove-pl" onclick="removePhanLoai('${index}')" title="Xóa phân loại này">
+                        <i class="fa fa-times"></i>
+                    </button>
+                    <div class="row">
+                        <div class="col-md-5 mb-2">
+                            <label class="form-label small">Tên Phân Loại</label>
+                            <div class="input-icon-wrapper">
+                                <input type="text" name="TenPhanLoai" class="form-control form-control-inset form-control-sm" placeholder="VD: Gói 500g" required />
+                                <i class="fa fa-tag small"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label small">Giá bán</label>
+                            <div class="input-icon-wrapper">
+                                <input type="text" name="GiaPhanLoai" class="form-control form-control-inset form-control-sm check-negative" placeholder="0" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
+                                <i class="fa fa-dollar small"></i>
+                            </div>
+                            <div class="invalid-feedback-custom">Giá âm!</div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label small">Tồn kho</label>
+                            <div class="input-icon-wrapper">
+                                <input type="text" name="SoLuongTonPhanLoai" class="form-control form-control-inset form-control-sm pl-stock check-negative" placeholder="0" oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateTotalStock()" required />
+                                <i class="fa fa-cubes small"></i>
+                            </div>
+                            <div class="invalid-feedback-custom">SL âm!</div>
+                        </div>
+                        <div class="col-12 mt-1">
+                            <label class="form-label small">Hình ảnh riêng</label>
+                            <input type="file" name="HinhAnhPhanLoai" class="form-control form-control-inset form-control-sm w-100" accept="image/*" />
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            var container = $('#phanLoaiContainer');
+            container.append(html);
+
+            // Scroll xuống vị trí mới
+            var scrollArea = $('.scrollable-area');
+            scrollArea.animate({ scrollTop: scrollArea[0].scrollHeight }, 300);
+
+            // Logic disable ô tổng khi có phân loại
+            $('#TongSoLuong').prop('readonly', true).val(0);
+            updateTotalStock(); // Tính lại ngay
+            $('#noteStock').text('* Tổng = cộng dồn các phân loại').addClass('text-primary');
+        });
+
+        // --- 2. VALIDATION CHẶN SỐ ÂM (REAL-TIME) ---
+        // Sử dụng Event Delegation để áp dụng cho cả các ô input được thêm động sau này
+        $(document).on('input', '.check-negative', function () {
+            var val = $(this).val();
+            if (val < 0) {
+                $(this).addClass('is-invalid');
+                $(this).closest('.form-group-custom, .col-md-3, .col-md-4, .col-md-6').find('.invalid-feedback-custom').show();
+            } else {
+                $(this).removeClass('is-invalid');
+                $(this).closest('.form-group-custom, .col-md-3, .col-md-4, .col-md-6').find('.invalid-feedback-custom').hide();
+            }
+        });
+
+        // --- 3. VALIDATION KHI SUBMIT FORM ---
+        $('#formCreate').on('submit', function (e) {
+            var hasError = false;
+
+            // Duyệt qua tất cả các input cần check số âm
+            $('.check-negative').each(function () {
+                var val = $(this).val();
+                if (val < 0) {
+                    $(this).addClass('is-invalid');
+                    $(this).closest('div').find('.invalid-feedback-custom').show();
+                    hasError = true;
+                }
+            });
+
+            // Browser sẽ tự động check thuộc tính "required" của Mô Tả Sản Phẩm trước khi chạy vào đây.
+            // Nhưng nếu cần check thủ công thêm:
+            /*
+            if ($('#MoTa').val().trim() === "") {
+                 alert("Vui lòng nhập mô tả sản phẩm!");
+                 hasError = true;
+            }
+            */
+
+            if (hasError) {
+                e.preventDefault(); // Chặn submit
+                // Rung nhẹ modal hoặc scroll tới lỗi (Optional)
+                alert("Vui lòng kiểm tra lại! Không được nhập giá trị âm.");
+            }
+        });
+    });
+
+    // Hàm xóa dòng phân loại
+    function removePhanLoai(id) {
+        $('#pl_' + id).fadeOut(200, function () {
+            $(this).remove();
+            updateTotalStock();
+
+            // Nếu không còn phân loại nào
+            if ($('.phan-loai-item').length === 0) {
+                $('#TongSoLuong').prop('readonly', false);
+                $('#noteStock').text('* Nhập thủ công hoặc tự cộng từ phân loại').removeClass('text-primary');
+            }
+        });
+    }
+
+    // Hàm tự động tính tổng tồn kho
+    function updateTotalStock() {
+        var total = 0;
+        $('.pl-stock').each(function () {
+            var val = parseInt($(this).val()) || 0;
+            if (val > 0) { // Chỉ cộng số dương
+                total += val;
+            }
+        });
+
+        if ($('.phan-loai-item').length > 0) {
+            $('#TongSoLuong').val(total);
+        }
+    }
+</script>

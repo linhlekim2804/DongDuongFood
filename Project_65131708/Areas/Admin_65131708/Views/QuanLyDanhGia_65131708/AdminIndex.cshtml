@@ -1,0 +1,743 @@
+@model IEnumerable<Project_65131708.Models.DanhGia>
+
+@{
+    ViewBag.Title = "Review Center";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    // --- 1. LOGIC THỐNG KÊ ---
+    double total = ViewBag.TotalReviews != null && (int)ViewBag.TotalReviews > 0 ? (double)ViewBag.TotalReviews : 1.0;
+    int r5 = ViewBag.Rating5 ?? 0;
+    int r4 = ViewBag.Rating4 ?? 0;
+    int r3 = ViewBag.Rating3 ?? 0;
+    int r2 = ViewBag.Rating2 ?? 0;
+    int r1 = ViewBag.Rating1 ?? 0;
+
+    string w5 = ((r5 / total) * 100).ToString("0");
+    string w4 = ((r4 / total) * 100).ToString("0");
+    string w3 = ((r3 / total) * 100).ToString("0");
+    string w2 = ((r2 / total) * 100).ToString("0");
+    string w1 = ((r1 / total) * 100).ToString("0");
+
+    // --- 2. LOGIC PHÂN TRANG & URL ---
+    int pageSize = 10;
+    int pageNumber = 1;
+    if (Request.QueryString["page"] != null)
+    {
+        int.TryParse(Request.QueryString["page"], out pageNumber);
+    }
+
+    var pagedModel = Model.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+    int totalItems = Model.Count();
+    int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+    string currentSearch = Request.QueryString["search"];
+    string currentRating = Request.QueryString["rating"];
+    string currentType = Request.QueryString["type"];
+    string currentResponseStatus = Request.QueryString["responseStatus"];
+
+    Func<int, string> generateUrl = (page) => Url.Action("AdminIndex", new { page = page, search = currentSearch, rating = currentRating, type = currentType, responseStatus = currentResponseStatus });
+
+    // --- 3. LOGIC ANIMATION (ĐÃ SỬA) ---
+    // Kiểm tra xem người dùng có đang thực hiện hành động (Phân trang, Tìm kiếm, Lọc) không
+    // Nếu có bất kỳ tham số nào trên URL => Tắt animation
+    bool isAction = Request.QueryString["page"] != null
+                 || !string.IsNullOrEmpty(Request.QueryString["search"])
+                 || !string.IsNullOrEmpty(Request.QueryString["rating"])
+                 || !string.IsNullOrEmpty(Request.QueryString["type"])
+                 || !string.IsNullOrEmpty(Request.QueryString["responseStatus"]);
+
+    // Nếu isAction = true (đang lọc/tìm/phân trang) -> chuỗi rỗng.
+    // Nếu isAction = false (mới vào trang lần đầu) -> gán class animation.
+    string animFadeDown = isAction ? "" : "animate__animated animate__fadeInDown";
+    string animFadeLeft = isAction ? "" : "animate__animated animate__fadeInLeft";
+    string animFadeRight = isAction ? "" : "animate__animated animate__fadeInRight animate__delay-1s";
+    string animFadeUp = isAction ? "" : "animate__animated animate__fadeInUp animate__delay-1s";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #3FBF16 0%, #2E8B0F 100%);
+        --body-bg: #f3f4f6;
+        --text-dark: #111827;
+        --text-gray: #6b7280;
+        --shadow-soft: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        --shadow-glow: 0 20px 25px -5px rgba(63, 191, 22, 0.15), 0 10px 10px -5px rgba(63, 191, 22, 0.1);
+        --radius: 1.25rem;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif !important;
+        background-color: var(--body-bg);
+        background-image:
+            radial-gradient(at 0% 0%, hsla(253,16%,7%,0) 0, transparent 50%),
+            radial-gradient(at 50% 0%, hsla(225,39%,30%,0) 0, transparent 50%),
+            radial-gradient(at 100% 0%, hsla(339,49%,30%,0) 0, transparent 50%);
+        color: var(--text-dark);
+    }
+
+    .hero-score-card { background: var(--primary-gradient); border-radius: var(--radius); padding: 1rem 1.2rem; color: white; position: relative; overflow: hidden; height: 100%; box-shadow: var(--shadow-glow); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: transform 0.3s ease; }
+    .hero-score-card:hover { transform: translateY(-5px); }
+    .hero-score-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 60%); animation: rotateBg 10s linear infinite; }
+    @@keyframes rotateBg { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .score-number { font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem; position: relative; z-index: 2; letter-spacing: -2px; }
+    .score-label { text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.65rem; font-weight: 600; opacity: 0.9; margin-bottom: 0.3rem; position: relative; z-index: 2; }
+    .stars-display { color: #fbbf24; font-size: 1rem; margin-bottom: 0.6rem; position: relative; z-index: 2; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+    .total-reviews-badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 0.35rem 0.9rem; border-radius: 50px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3); position: relative; z-index: 2; font-size: 0.8rem; }
+    .dist-card { background: white; border-radius: var(--radius); padding: 1.5rem; height: auto; box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.03); }
+    .progress-wrapper { display: flex; align-items: center; margin-bottom: 0.75rem; }
+    .star-row-label { width: 40px; font-weight: 700; color: var(--text-gray); display: flex; gap: 4px; }
+    .custom-progress-track { flex-grow: 1; height: 10px; background: #f3f4f6; border-radius: 20px; margin: 0 15px; overflow: hidden; }
+    .custom-progress-bar { height: 100%; border-radius: 20px; width: 0; animation: fillBar 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; position: relative; }
+    .custom-progress-bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transform: translateX(-100%); animation: shimmer 2s infinite; }
+    @@keyframes fillBar { from { width: 0; } }
+    @@keyframes shimmer { 100% { transform: translateX(100%); } }
+    .bar-5 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-4 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-3 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-1 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .count-text { font-weight: 600; color: var(--text-dark); width: 40px; text-align: right; }
+    .percent-text { font-size: 0.85rem; color: var(--text-gray); width: 50px; text-align: right; }
+    .glass-toolbar { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-soft); }
+    .form-control-modern, .form-select-modern { border: 1px solid #e5e7eb; background: #fff; border-radius: 0.75rem; padding: 0.65rem 1rem; transition: all 0.2s; }
+    .form-control-modern:focus, .form-select-modern:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+    .btn-gradient { background: var(--primary-gradient); color: white; border: none; border-radius: 0.75rem; font-weight: 600; transition: all 0.3s; }
+    .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4); }
+    .table-container { background: transparent; }
+    .review-card-item { background: white; border-radius: 1rem; padding: 0.5rem 0.75rem; margin-bottom: 0.4rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.02); transition: all 0.2s ease; display: flex; align-items: center; flex-wrap: wrap; }
+    .review-card-item:hover { transform: translateY(-3px) scale(1.005); box-shadow: 0 12px 20px -5px rgba(0,0,0,0.06); border-color: #e5e7eb; z-index: 10; }
+    .rc-check { width: 30px; }
+    .rc-user { flex: 2; min-width: 200px; display: flex; align-items: center; gap: 0.6rem; }
+    .rc-product { flex: 2; min-width: 200px; }
+    .rc-rating { flex: 1; min-width: 140px; }
+    .rc-content { flex: 3; min-width: 300px; padding: 0 0.6rem; }
+    .rc-actions { flex: 1; min-width: 120px; display: flex; justify-content: flex-end; gap: 0.4rem; }
+    .user-avatar-glow { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px white, 0 0 0 3px #e0e7ff; }
+    .user-avatar-initials { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: white; text-transform: uppercase; box-shadow: 0 0 0 2px white, 0 0 0 3px #e0e7ff; }
+    .product-img-wow { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.08); border: 2px solid #fff; }
+    .badge-soft { padding: 0.25rem 0.5rem; border-radius: 0.4rem; font-weight: 600; font-size: 0.65rem; letter-spacing: 0.3px; }
+    .badge-dish { background: #fff1f2; color: #be123c; }
+    .badge-ing { background: #ecfdf5; color: #047857; }
+    .btn-icon-circle { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f9fafb; color: #6b7280; transition: all 0.2s; border: 1px solid transparent; }
+    .btn-icon-circle:hover { background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    .btn-icon-circle.approve:hover { color: #10b981; background: #ecfdf5; }
+    .btn-icon-circle.reply:hover { color: #6366f1; background: #eef2ff; }
+    .btn-icon-circle.delete:hover { color: #ef4444; background: #fef2f2; }
+
+    /* CSS PHÂN TRANG (PAGINATION) */
+    .pagination-container { display: flex; flex-direction: column; align-items: center; margin-top: 3rem; gap: 1rem; }
+    .pagination-controls { display: flex; align-items: center; gap: 0.5rem; }
+    .page-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .page-btn:hover { background: #f9fafb; color: #111827; transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    .page-btn.active { background: #3FBF16; color: white; border-color: #3FBF16; box-shadow: 0 4px 10px rgba(63, 191, 22, 0.3); }
+    .page-btn.disabled { opacity: 0.5; pointer-events: none; background: #f3f4f6; }
+    .page-info { font-size: 0.9rem; color: #6b7280; font-weight: 500; }
+</style>
+
+<div class="container-fluid px-4 py-5">
+
+    <div class="d-flex justify-content-between align-items-end mb-5 @animFadeDown">
+        <div>
+            <h1 class="fw-bold mb-0 text-dark" style="font-size: 2.2rem;">Quản Lý Đánh Giá</h1>
+        </div>
+        <button class="btn btn-outline-danger px-4 py-2 rounded-pill fw-bold" id="bulkDeleteBtn" disabled>
+            <i class="bi bi-trash3 me-2"></i>Xóa đã chọn (<span id="selectedCount">0</span>)
+        </button>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 @animFadeLeft">
+            <div class="hero-score-card">
+                <div class="score-label">Chất lượng tổng thể</div>
+                <div class="score-number">@ViewBag.AverageRating.ToString("F1")</div>
+                <div class="stars-display">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="bi @(i <= Math.Round((double)(ViewBag.AverageRating ?? 0)) ? "bi-star-fill" : "bi-star")"></i>
+                    }
+                </div>
+                <div class="total-reviews-badge">
+                    <i class="bi bi-person-fill me-2"></i>@ViewBag.TotalReviews lượt đánh giá
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9 @animFadeRight">
+            <div class="dist-card">
+                <h5 class="fw-bold mb-3 d-flex align-items-center">
+                    <i class="bi bi-bar-chart-line-fill text-primary me-3 bg-light p-2 rounded-circle"></i>
+                    Phân tích chi tiết
+                </h5>
+                <div class="progress-wrapper"><div class="star-row-label">5 <i class="bi bi-star-fill text-warning" style="font-size: 12px;"></i></div><div class="custom-progress-track"><div class="custom-progress-bar bar-5" style="width: @w5%"></div></div><div class="count-text">@r5</div><div class="percent-text">@w5%</div></div>
+                <div class="progress-wrapper"><div class="star-row-label">4 <i class="bi bi-star-fill text-warning" style="font-size: 12px;"></i></div><div class="custom-progress-track"><div class="custom-progress-bar bar-4" style="width: @w4%"></div></div><div class="count-text">@r4</div><div class="percent-text">@w4%</div></div>
+                <div class="progress-wrapper"><div class="star-row-label">3 <i class="bi bi-star-fill text-warning" style="font-size: 12px;"></i></div><div class="custom-progress-track"><div class="custom-progress-bar bar-3" style="width: @w3%"></div></div><div class="count-text">@r3</div><div class="percent-text">@w3%</div></div>
+                <div class="progress-wrapper"><div class="star-row-label">2 <i class="bi bi-star-fill text-warning" style="font-size: 12px;"></i></div><div class="custom-progress-track"><div class="custom-progress-bar bar-2" style="width: @w2%"></div></div><div class="count-text">@r2</div><div class="percent-text">@w2%</div></div>
+                <div class="progress-wrapper"><div class="star-row-label">1 <i class="bi bi-star-fill text-warning" style="font-size: 12px;"></i></div><div class="custom-progress-track"><div class="custom-progress-bar bar-1" style="width: @w1%"></div></div><div class="count-text">@r1</div><div class="percent-text">@w1%</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-toolbar @animFadeUp">
+        <div id="filterForm" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="fw-bold text-xs text-muted mb-2 text-uppercase">Tìm kiếm</label>
+                <div class="position-relative">
+                    <i class="bi bi-search position-absolute text-muted" style="top: 50%; left: 1rem; transform: translateY(-50%);"></i>
+                    <input type="text" id="searchInput" name="search" class="form-control-modern w-100" style="padding-left: 2.5rem;" placeholder="Khách hàng, nội dung..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="fw-bold text-xs text-muted mb-2 text-uppercase">Xếp hạng</label>
+                <select id="ratingFilter" name="rating" class="form-select-modern w-100">
+                    <option value="">Tất cả sao</option>
+                    <option value="5" @(ViewBag.Rating == 5 ? "selected" : "")>5 Sao</option>
+                    <option value="4" @(ViewBag.Rating == 4 ? "selected" : "")>4 Sao</option>
+                    <option value="3" @(ViewBag.Rating == 3 ? "selected" : "")>3 Sao</option>
+                    <option value="2" @(ViewBag.Rating == 2 ? "selected" : "")>2 Sao</option>
+                    <option value="1" @(ViewBag.Rating == 1 ? "selected" : "")>1 Sao</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="fw-bold text-xs text-muted mb-2 text-uppercase">Loại</label>
+                <select id="typeFilter" name="type" class="form-select-modern w-100">
+                    <option value="">Tất cả</option>
+                    <option value="MonAn" @(ViewBag.Type == "MonAn" ? "selected" : "")>Món ăn</option>
+                    <option value="NguyenLieu" @(ViewBag.Type == "NguyenLieu" ? "selected" : "")>Nguyên liệu</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="fw-bold text-xs text-muted mb-2 text-uppercase">Trạng thái phản hồi</label>
+                <select id="responseStatusFilter" name="responseStatus" class="form-select-modern w-100">
+                    <option value="">Tất cả</option>
+                    <option value="ChuaPhanHoi" @(ViewBag.ResponseStatus == "ChuaPhanHoi" ? "selected" : "")>Chưa phản hồi</option>
+                    <option value="DaPhanHoi" @(ViewBag.ResponseStatus == "DaPhanHoi" ? "selected" : "")>Đã phản hồi</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="button" id="btnApplyFilter" class="btn btn-gradient w-100 py-2">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container @animFadeUp">
+
+        <div class="d-none d-lg-flex text-muted fw-bold text-uppercase small mb-3" style="font-size: 0.75rem; letter-spacing: 1px; padding: 0.5rem 0.75rem;">
+            <div class="rc-check"></div>
+            <div class="rc-user">Khách hàng</div>
+            <div class="rc-product">Sản phẩm</div>
+            <div class="rc-rating">Rating</div>
+            <div class="rc-content">Nội dung</div>
+            <div class="rc-actions text-end">Hành động</div>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <div class="mb-3 text-muted opacity-25">
+                    <i class="bi bi-inbox-fill" style="font-size: 4rem;"></i>
+                </div>
+                <h5 class="fw-bold text-muted">Không có dữ liệu</h5>
+            </div>
+        }
+        else
+        {
+            foreach (var item in pagedModel)
+            {
+                <div class="review-card-item">
+                    <div class="rc-check">
+                        <input type="checkbox" class="review-checkbox form-check-input" style="cursor: pointer;" value="@item.DanhGiaID" />
+                    </div>
+
+                    <div class="rc-user">
+                        @{
+                            // Generate initials from user name
+                            string initials = "";
+                            if (!string.IsNullOrEmpty(item.User.HoTen))
+                            {
+                                var nameParts = item.User.HoTen.Trim().Split(' ');
+                                if (nameParts.Length >= 2)
+                                {
+                                    // First letter of first name + first letter of last name
+                                    initials = nameParts[0].Substring(0, 1) + nameParts[nameParts.Length - 1].Substring(0, 1);
+                                }
+                                else if (nameParts.Length == 1 && nameParts[0].Length > 0)
+                                {
+                                    // Just first letter if single name
+                                    initials = nameParts[0].Substring(0, Math.Min(2, nameParts[0].Length));
+                                }
+                            }
+                            
+                            // Generate gradient based on user ID for consistency
+                            string[] gradients = new string[]
+                            {
+                                "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", // Purple-Blue
+                                "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)", // Pink-Red
+                                "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)", // Blue-Cyan
+                                "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)", // Green-Teal
+                                "linear-gradient(135deg, #fa709a 0%, #fee140 100%)", // Pink-Yellow
+                                "linear-gradient(135deg, #30cfd0 0%, #330867 100%)", // Cyan-Purple
+                                "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)", // Mint-Pink
+                                "linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)", // Orange-Pink
+                                "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)", // Peach
+                                "linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%)"  // Red-Blue
+                            };
+                            var gradientIndex = (int)(item.User.UserID % gradients.Length);
+                            var userGradient = gradients[gradientIndex];
+                        }
+                        
+                        @* Check if this is a real uploaded avatar or seed data *@
+                        @{
+                            bool isSeedImage = string.IsNullOrEmpty(item.User.HinhAnh) 
+                                || item.User.HinhAnh == "employee.png";
+                        }
+                        
+                        @if (!isSeedImage)
+                        {
+                            @* Show real uploaded avatar *@
+                            var avatarPath = "/Images/Avatars/" + item.User.HinhAnh;
+                            <img src="@avatarPath?v=@DateTime.Now.Ticks" class="user-avatar-glow" alt="@item.User.HoTen" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                            <div class="user-avatar-initials" style="background: @userGradient; display: none;">
+                                @initials
+                            </div>
+                        }
+                        else
+                        {
+                            @* Show initials avatar for seed/default users *@
+                            <div class="user-avatar-initials" style="background: @userGradient;">
+                                @initials
+                            </div>
+                        }
+                        <div>
+                            <div class="fw-bold text-dark">@item.User.HoTen</div>
+                            <small class="text-muted">@((item.NgayDanhGia.HasValue) ? item.NgayDanhGia.Value.ToString("dd MMM, yyyy") : "")</small>
+                        </div>
+                    </div>
+
+                    <div class="rc-product">
+                        @if (item.MonAn != null)
+                        {
+                            // For dishes, check if filename contains path already
+                            var dishImage = item.MonAn.HinhAnh;
+                            var imagePath = "/Images/" + dishImage;
+                            
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@imagePath" class="product-img-wow" alt="@item.MonAn.TenMon"
+                                     onerror="this.src='https://via.placeholder.com/50?text=No+Image'" />
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">@item.MonAn.TenMon</div>
+                                    <span class="badge badge-soft badge-dish">Món ăn</span>
+                                </div>
+                            </div>
+                        }
+                        else if (item.NguyenLieu != null)
+                        {
+                            // For ingredients, prepend NguyenLieu subfolder if not already present
+                            var ingredientImage = item.NguyenLieu.HinhAnh;
+                            var imagePath = ingredientImage.Contains("/") || ingredientImage.Contains("\\")
+                                ? "/Images/" + ingredientImage
+                                : "/Images/NguyenLieu/" + ingredientImage;
+                            
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@imagePath" class="product-img-wow" alt="@item.NguyenLieu.TenNguyenLieu"
+                                     onerror="this.src='https://via.placeholder.com/50?text=No+Image'" />
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">@item.NguyenLieu.TenNguyenLieu</div>
+                                    <span class="badge badge-soft badge-ing">Nguyên liệu</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="rc-rating">
+                        <div class="d-flex align-items-center mb-1 gap-1">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= item.SoSao)
+                                {<i class="bi bi-star-fill text-warning small"></i> }
+                                else
+                                { <i class="bi bi-star text-muted small" style="opacity: 0.3;"></i>}
+                            }
+                        </div>
+                        @if (item.TrangThai == -1)
+                        {
+                            <span class="text-danger small fw-bold">● Vi phạm</span>
+                        }
+                    </div>
+
+                    <div class="rc-content">
+                        <div class="text-secondary" style="font-size: 0.95rem; line-height: 1.5;">
+                            @if (!string.IsNullOrEmpty(item.HinhAnhURL))
+                            {
+                                var reviewImagePath = Url.Content("~/Images/" + item.HinhAnhURL);
+                                <a href="@reviewImagePath" target="_blank" class="float-start me-2">
+                                    <img src="@reviewImagePath" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;" 
+                                         onerror="this.src='https://via.placeholder.com/40?text=No+Image'" />
+                                </a>
+                            }
+                            @(string.IsNullOrEmpty(item.NoiDung) ? "Không có nội dung" : item.NoiDung)
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.PhanHoiTuAdmin))
+                        {
+                            <div class="mt-2 p-2 bg-light rounded text-primary small fw-bold d-inline-block border border-primary-subtle">
+                                <i class="bi bi-reply-fill me-1"></i> @item.PhanHoiTuAdmin
+                            </div>
+                        }
+                    </div>
+
+                    <div class="rc-actions">
+                        @if (item.TrangThai == -1)
+                        {
+                            <button type="button" class="btn-icon-circle approve btn-approve" data-review-id="@item.DanhGiaID" data-bs-toggle="tooltip" title="Duyệt">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                        }
+                        <button type="button" class="btn-icon-circle reply btn-response-edit"
+                                data-reviewid="@item.DanhGiaID"
+                                data-stars="@item.SoSao"
+                                data-current-response="@item.PhanHoiTuAdmin" data-bs-toggle="tooltip" title="Trả lời">
+                            <i class="bi bi-chat-dots-fill"></i>
+                        </button>
+                        
+                        @* Only show delete button for violation reviews *@
+                        @if (item.TrangThai == -1)
+                        {
+                            <button type="button" class="btn-icon-circle delete btn-delete-review" data-reviewid="@item.DanhGiaID" data-bs-toggle="tooltip" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <div class="pagination-container @animFadeUp">
+            <div class="pagination-controls">
+                <a href="@generateUrl(1)" class="page-btn @(pageNumber == 1 ? "disabled" : "")" title="Trang đầu">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+
+                <a href="@generateUrl(pageNumber - 1)" class="page-btn @(pageNumber == 1 ? "disabled" : "")" title="Trang trước">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+
+                @{
+                    int startPage = Math.Max(1, pageNumber - 2);
+                    int endPage = Math.Min(totalPages, pageNumber + 2);
+
+                    if (startPage > 1)
+                    {
+                        <span class="text-muted mx-1">...</span>
+                    }
+
+                    for (int i = startPage; i <= endPage; i++)
+                    {
+                        <a href="@generateUrl(i)" class="page-btn @(i == pageNumber ? "active" : "")">
+                            @i
+                        </a>
+                    }
+
+                    if (endPage < totalPages)
+                    {
+                        <span class="text-muted mx-1">...</span>
+                    }
+                }
+
+                <a href="@generateUrl(pageNumber + 1)" class="page-btn @(pageNumber == totalPages ? "disabled" : "")" title="Trang sau">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="@generateUrl(totalPages)" class="page-btn @(pageNumber == totalPages ? "disabled" : "")" title="Trang cuối">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </div>
+
+            <div class="page-info">
+                Trang @pageNumber / @totalPages
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="responseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.5rem;">
+            <div class="modal-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Trả lời đánh giá</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <input type="hidden" id="reviewIdForResponse" />
+                <input type="hidden" id="starRatingForResponse" />
+
+                <div class="p-3 bg-light rounded-4 mb-4 d-flex align-items-center gap-3">
+                    <div class="bg-white p-2 rounded-circle shadow-sm">
+                        <i class="bi bi-star-fill text-warning fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-uppercase text-muted text-xs fw-bold">Khách đánh giá</div>
+                        <div id="displayStarRating" class="fw-bold fs-5"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <textarea id="responseContent" class="form-control form-control-modern w-100" rows="5" placeholder="Nhập nội dung phản hồi của bạn..." style="resize: none;"></textarea>
+                </div>
+
+                <div class="d-grid">
+                    <button type="button" class="btn btn-gradient py-2" id="btnSaveResponse">
+                        <i class="bi bi-send-fill me-2"></i>Gửi phản hồi ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl) })
+
+        $(document).ready(function () {
+            // Fix modal backdrop issue by moving modal to body
+            document.body.appendChild(document.getElementById('responseModal'));
+
+            $('#selectAll').click(function () { $('.review-checkbox').prop('checked', this.checked); updateBulkButton(); });
+            $('.review-checkbox').change(function () { updateBulkButton(); });
+            function updateBulkButton() {
+                var count = $('.review-checkbox:checked').length;
+                $('#selectedCount').text(count);
+                $('#bulkDeleteBtn').prop('disabled', count === 0);
+            }
+
+            $('#bulkDeleteBtn').click(function () {
+                var selectedIds = [];
+                $('.review-checkbox:checked').each(function () { selectedIds.push($(this).val()); });
+                if (selectedIds.length === 0) return;
+
+                Swal.fire({
+                    title: 'Xóa đánh giá?',
+                    text: `Bạn chắc chắn muốn xóa ${selectedIds.length} đánh giá này?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    confirmButtonText: 'Xóa',
+                    cancelButtonText: 'Hủy',
+                    customClass: { popup: 'rounded-4' }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("BulkDelete", "QuanLyDanhGia_65131708")',
+                            type: 'POST',
+                            data: JSON.stringify({ ids: selectedIds }),
+                            contentType: 'application/json',
+                            success: function (res) {
+                                if (res.success) Swal.fire('Đã xóa!', res.message, 'success').then(() => location.reload());
+                            }
+                        });
+                    }
+                });
+            });
+
+            $('.btn-response-edit').click(function() {
+                var reviewId = $(this).data('reviewid');
+                var stars = $(this).data('stars');
+                var currentResponse = $(this).data('current-response') || '';
+
+                $('#reviewIdForResponse').val(reviewId);
+                $('#starRatingForResponse').val(stars);
+
+                var starHtml = '';
+                for(var i=0; i<stars; i++) starHtml += '⭐';
+                $('#displayStarRating').html(starHtml);
+                $('#responseContent').val(currentResponse);
+
+                new bootstrap.Modal(document.getElementById('responseModal')).show();
+            });
+
+            $('#btnSaveResponse').click(function() {
+                var reviewId = $('#reviewIdForResponse').val();
+                var txt = $('#responseContent').val();
+
+                $.ajax({
+                    url: '@Url.Action("SaveResponse", "QuanLyDanhGia_65131708")',
+                    type: 'POST',
+                    data: { reviewId: reviewId, responseText: txt },
+                    success: function(res) {
+                        if(res.success) {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'Đã gửi phản hồi!',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+                            // Đóng modal
+                            $('.modal').modal('hide');
+                            // Update UI: hiển thị badge "Đã phản hồi"
+                            var card = $('.btn-response-edit[data-reviewid="' + reviewId + '"]').closest('.review-card-item');
+                            
+                            // Check if badge already exists, if not append
+                             if(card.find('.badge.bg-success').length === 0) {
+                                  card.find('.rc-content').append('<div class="mt-2 p-2 bg-light rounded text-primary small fw-bold d-inline-block border border-primary-subtle"><i class="bi bi-reply-fill me-1"></i> ' + txt + '</div>');
+                             } else {
+                                  // Update content
+                                  card.find('.rc-content div:last-child').html('<i class="bi bi-reply-fill me-1"></i> ' + txt);
+                             }
+                             setTimeout(function(){ location.reload(); }, 1000); // Reload to ensure clean state
+                        } else {
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: res.message, showConfirmButton: false, timer: 3000 });
+                        }
+                    }
+                });
+            });
+
+            $('.btn-approve').click(function() {
+                var reviewId = $(this).data('review-id');
+                $.ajax({
+                    url: '@Url.Action("ApproveReview", "QuanLyDanhGia_65131708")',
+                    type: 'POST',
+                    data: { reviewId: reviewId },
+                    success: function(res) {
+                        if(res.success) {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'Đã duyệt đánh giá!',
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+                            // Update UI: xóa badge vi phạm, disable nút duyệt
+                            var card = $('.btn-approve[data-review-id="' + reviewId + '"]').closest('.review-card-item');
+                            card.find('.text-danger.small.fw-bold').remove();
+                            $('.btn-approve[data-review-id="' + reviewId + '"]').fadeOut();
+                            
+                            // Also remove delete button if it was exclusive to violation (optional logic)
+                             $('.btn-delete-review[data-reviewid="' + reviewId + '"]').fadeOut(); 
+                        } else {
+                             Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: res.message, showConfirmButton: false, timer: 3000 });
+                        }
+                    }
+                });
+            });
+
+            // Delete review with confirmation
+            $('.btn-delete-review').click(function() {
+                var reviewId = $(this).data('reviewid');
+                console.log('Delete review ID:', reviewId);
+
+                Swal.fire({
+                    title: 'Xác nhận xóa?',
+                    text: 'Bạn có chắc chắn muốn xóa đánh giá này? Hành động này không thể hoàn tác.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Xóa ngay',
+                    cancelButtonText: 'Hủy',
+                    customClass: { popup: 'rounded-4' }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("AdminDeleteReview", "QuanLyDanhGia_65131708")',
+                            type: 'POST',
+                            data: { reviewId: reviewId },
+                            success: function(res) {
+                                console.log('Delete response:', res);
+                                if (res.success) {
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'Đã xóa đánh giá!',
+                                        showConfirmButton: false,
+                                        timer: 3000,
+                                        timerProgressBar: true
+                                    });
+                                    // Remove card khỏi DOM với animation
+                                    var card = $('.btn-delete-review[data-reviewid="' + reviewId + '"]').closest('.review-card-item');
+                                    card.slideUp(300, function() { $(this).remove(); });
+                                } else {
+                                    Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: res.message || 'Không thể xóa', showConfirmButton: false, timer: 3000 });
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.log('AJAX Error:', xhr, status, error);
+                                var errorMsg = 'Không thể xóa đánh giá';
+                                if (xhr.responseJSON && xhr.responseJSON.message) {
+                                    errorMsg = xhr.responseJSON.message;
+                                }
+                                Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: errorMsg, showConfirmButton: false, timer: 3000 });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+
+        // Simple Filter - Navigate to URL (reliable and simple)
+        function applyFilter() {
+            var search = $('#searchInput').val();
+            var rating = $('#ratingFilter').val();
+            var type = $('#typeFilter').val();
+            var responseStatus = $('#responseStatusFilter').val();
+
+            // Build query string
+            var params = [];
+            if (search) params.push('search=' + encodeURIComponent(search));
+            if (rating) params.push('rating=' + rating);
+            if (type) params.push('type=' + type);
+            if (responseStatus) params.push('responseStatus=' + responseStatus);
+
+            var queryString = params.length > 0 ? '?' + params.join('&') : '';
+
+            // Navigate to filtered URL
+            window.location.href = '@Url.Action("AdminIndex", "QuanLyDanhGia_65131708")' + queryString;
+        }
+
+        // Apply filter on button click
+        $('#btnApplyFilter').click(function() {
+            applyFilter();
+        });
+
+        // Apply filter on Enter key in search input
+        $('#searchInput').keypress(function(e) {
+            if (e.which == 13) {
+                e.preventDefault();
+                applyFilter();
+            }
+        });
+
+        // Bind Reply button for dynamically added elements (if any) or existing ones
+        // Note: The click handlers above inside document.ready are safer for initial load
+        // But if you re-render part of the DOM, use delegation like below:
+        $(document).on('click', '.btn-reply', function() {
+             var reviewId = $(this).data('review-id');
+            var stars = $(this).data('stars');
+            var currentResponse = $(this).data('current-response') || '';
+
+            $('#reviewIdForResponse').val(reviewId);
+            $('#starRatingForResponse').val(stars);
+
+            var starHtml = '';
+            for(var i=0; i<stars; i++) starHtml += '⭐';
+            $('#displayStarRating').html(starHtml);
+            $('#responseContent').val(currentResponse);
+
+            new bootstrap.Modal(document.getElementById('responseModal')).show();
+        });
+    </script>
+}

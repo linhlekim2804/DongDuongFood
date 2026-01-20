@@ -1,0 +1,325 @@
+﻿@model IEnumerable<Project_65131708.Models.PasswordResetToken>
+@{
+    ViewBag.Title = "Dịch Vụ Của Chúng Tôi";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+}
+
+@* --- MODERN SERVICE PAGE CSS --- *@
+<style>
+    /* HERO SECTION */
+    .services-hero {
+        position: relative;
+        padding: 6rem 0 4rem;
+        background: linear-gradient(135deg, #f8fcf9 0%, #e8ffef 100%);
+        overflow: hidden;
+        border-radius: 0 0 50px 50px;
+        margin-bottom: 4rem;
+    }
+    
+    .services-hero::after {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(63, 191, 22, 0.15) 0%, transparent 70%);
+        top: -50px;
+        right: -50px;
+        border-radius: 50%;
+    }
+
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 800;
+        font-size: 3.5rem;
+        color: #1a1a1a;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .hero-desc {
+        font-size: 1.2rem;
+        color: #666;
+        max-width: 700px;
+        line-height: 1.8;
+    }
+
+    /* CARD GRID SYSTEM */
+    .services-container {
+        padding-bottom: 5rem;
+    }
+
+    .service-card-modern {
+        background: white;
+        border-radius: 24px;
+        padding: 2.5rem;
+        height: 100%;
+        position: relative;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service-card-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: var(--card-color, #ccc);
+        transition: height 0.3s ease;
+    }
+
+    .service-card-modern:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: transparent;
+    }
+
+    .service-card-modern:hover::before {
+        height: 100%;
+        opacity: 0.03;
+    }
+
+    /* ICONS */
+    .icon-box {
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        background: var(--bg-soft);
+        color: var(--card-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .service-card-modern:hover .icon-box {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--card-color);
+        color: white;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    .card-title-modern {
+        font-weight: 700;
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+        color: #2c3e50;
+    }
+
+    .card-text-modern {
+        color: #666;
+        line-height: 1.6;
+        flex-grow: 1;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-list li {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        font-size: 0.95rem;
+        color: #555;
+    }
+
+    .feature-list i {
+        color: var(--card-color);
+        margin-right: 10px;
+        font-size: 1.1rem;
+    }
+
+    /* ACTION BUTTON */
+    .btn-service-link {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        color: var(--card-color);
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.2s;
+        position: relative; /* Ensure it sits above absolute elements */
+        z-index: 10;
+    }
+
+    .btn-service-link i {
+        margin-left: 5px;
+        transition: margin 0.2s;
+    }
+
+    .service-card-modern:hover .btn-service-link i {
+        margin-left: 10px;
+    }
+
+    /* --- DARK MODE --- */
+    [data-theme="dark"] .services-hero {
+        background: linear-gradient(135deg, #1f1f1f 0%, #121212 100%);
+    }
+
+    [data-theme="dark"] .hero-title {
+        color: #ecf0f1;
+    }
+
+    [data-theme="dark"] .hero-desc {
+        color: #b0b0b0;
+    }
+
+    [data-theme="dark"] .service-card-modern {
+        background: #1e1e1e;
+        border-color: #333;
+    }
+
+    [data-theme="dark"] .service-card-modern:hover {
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        background: #252525;
+    }
+
+    [data-theme="dark"] .card-title-modern {
+        color: #ecf0f1;
+    }
+
+    [data-theme="dark"] .card-text-modern,
+    [data-theme="dark"] .feature-list li {
+        color: #b0b0b0;
+    }
+
+    [data-theme="dark"] .service-card-modern:hover::before {
+        opacity: 0.1;
+    }
+</style>
+
+@* --- HERO SECTION --- *@
+<div class="services-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <span class="badge rounded-pill bg-success bg-opacity-10 text-success mb-3 px-3 py-2 fw-bold">DỊCH VỤ CỦA CHÚNG TÔI</span>
+                <h1 class="hero-title">Hệ Sinh Thái<br>Thực Phẩm Sạch</h1>
+                <p class="hero-desc">Không chỉ bán hàng, chúng tôi mang đến giải pháp toàn diện cho bữa ăn gia đình bạn. Từ nguyên liệu tươi ngon đến công thức nấu ăn chuẩn vị.</p>
+                <div class="mt-4">
+                    <a href="#services-grid" class="btn btn-success rounded-pill px-4 py-2 fw-bold">Khám phá ngay</a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <img src="https://cdn-icons-png.flaticon.com/512/706/706164.png" alt="Healthy Food" style="max-width: 400px; width: 100%; opacity: 1; filter: drop-shadow(0 20px 30px rgba(63, 191, 22, 0.2)); animation: floatImg 6s ease-in-out infinite;">
+                <style>
+                    @@keyframes floatImg {
+                        0% { transform: translateY(0px); }
+                        50% { transform: translateY(-20px); }
+                        100% { transform: translateY(0px); }
+                    }
+                </style>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- SERVICES GRID --- *@
+<div class="container services-container" id="services-grid">
+    <div class="row g-4">
+        
+        @* Card 1: Nguyên Liệu *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #3FBF16; --bg-soft: #e8f5e9;">
+                <div class="icon-box">
+                    <i class="bi bi-basket2-fill"></i>
+                </div>
+                <h3 class="card-title-modern">Cung Cấp Nguyên Liệu</h3>
+                <p class="card-text-modern">Nguồn thực phẩm tươi sống, rau củ hữu cơ và đặc sản vùng miền được tuyển chọn kỹ lưỡng mỗi ngày.</p>
+                <ul class="list-unstyled feature-list">
+                    <li><i class="bi bi-check-lg"></i> 100% VietGAP & Organic</li>
+                    <li><i class="bi bi-check-lg"></i> Bảo quản lạnh tiêu chuẩn</li>
+                    <li><i class="bi bi-check-lg"></i> Truy xuất nguồn gốc rõ ràng</li>
+                </ul>
+                <a href="@Url.Action("Index", "SanPham_65131708", new { area = "User_65131708" })" class="btn-service-link">
+                    Mua sắm ngay <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        @* Card 2: Công Thức *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #f39c12; --bg-soft: #fef5e6;">
+                <div class="icon-box">
+                    <i class="bi bi-journal-richtext"></i>
+                </div>
+                <h3 class="card-title-modern">Kho Tàng Công Thức</h3>
+                <p class="card-text-modern">Hàng ngàn công thức nấu ăn từ món Việt truyền thống đến món Âu hiện đại, dễ dàng thực hiện tại nhà.</p>
+                <ul class="list-unstyled feature-list">
+                    <li><i class="bi bi-check-lg"></i> Hướng dẫn từng bước (Step-by-step)</li>
+                    <li><i class="bi bi-check-lg"></i> Video minh họa trực quan</li>
+                    <li><i class="bi bi-check-lg"></i> Tính toán khẩu phần ăn</li>
+                </ul>
+                <a href="@Url.Action("Index", "CongThuc_65131708", new { area = "User_65131708" })" class="btn-service-link">
+                    Xem công thức <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        @* Card 3: Tư Vấn *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #3498db; --bg-soft: #eaf6fc;">
+                <div class="icon-box">
+                    <i class="bi bi-chat-dots-fill"></i>
+                </div>
+                <h3 class="card-title-modern">Tư Vấn & Hỗ Trợ</h3>
+                <p class="card-text-modern">Đội ngũ chuyên gia dinh dưỡng và chăm sóc khách hàng luôn sẵn sàng hỗ trợ bạn 24/7.</p>
+                <ul class="list-unstyled feature-list">
+                    <li><i class="bi bi-check-lg"></i> Tư vấn thực đơn theo tuần</li>
+                    <li><i class="bi bi-check-lg"></i> Giải đáp thắc mắc dinh dưỡng</li>
+                    <li><i class="bi bi-check-lg"></i> Hỗ trợ đổi trả nhanh chóng</li>
+                </ul>
+                <a href="@Url.Action("LienHe", "KhachHang_65131708", new { area = "" })" class="btn-service-link">
+                    Liên hệ ngay <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        @* Card 4: Giao Hàng *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #e74c3c; --bg-soft: #fdeaea;">
+                <div class="icon-box">
+                    <i class="bi bi-truck"></i>
+                </div>
+                <h3 class="card-title-modern">Giao Hàng Siêu Tốc</h3>
+                <p class="card-text-modern">Dịch vụ giao hàng nhanh trong 2h nội thành, đảm bảo thực phẩm vẫn giữ nguyên độ tươi ngon khi đến tay bạn.</p>
+                <a href="@Url.Action("LienHe", "KhachHang_65131708", new { area = "" })" class="btn-service-link">
+                    Liên hệ vận chuyển <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        @* Card 5: Tin Tức *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #9b59b6; --bg-soft: #f5eef8;">
+                <div class="icon-box">
+                    <i class="bi bi-newspaper"></i>
+                </div>
+                <h3 class="card-title-modern">Tin Tức Thị Trường</h3>
+                <p class="card-text-modern">Cập nhật giá cả thị trường, mẹo vặt nhà bếp và các xu hướng ẩm thực mới nhất trên thế giới.</p>
+                 <a href="@Url.Action("Index", "TinTuc_65131708", new { area = "User_65131708" })" class="btn-service-link">
+                    Xem Tin Tức <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        @* Card 6: Cộng Đồng *@
+        <div class="col-md-6 col-lg-4">
+            <div class="service-card-modern" style="--card-color: #2c3e50; --bg-soft: #eaecee;">
+                <div class="icon-box">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3 class="card-title-modern">Cộng Đồng Yêu Bếp</h3>
+                <p class="card-text-modern">Tham gia cộng đồng hơn 10.000 thành viên cùng chia sẻ niềm đam mê nấu nướng và sống xanh.</p>
+                <a href="https://www.facebook.com/" target="_blank" class="btn-service-link">
+                    Tham gia ngay <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

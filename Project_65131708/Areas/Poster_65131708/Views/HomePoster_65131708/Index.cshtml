@@ -1,0 +1,238 @@
+@{
+    ViewBag.Title = "Tổng quan";
+    Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml"; 
+    var userName = Session["HoTen"] ?? "Poster";
+    var today = DateTime.Now.ToString("dd/MM/yyyy");
+}
+
+<div class="dashboard-container fade-in-up">
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom border-light">
+        <div>
+            <p class="text-muted mb-1 small text-uppercase ls-1">Bảng điều khiển</p>
+            <h2 class="fw-bold text-dark mb-0">Xin chào, @userName! <span class="wave-emoji">👋</span></h2>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <span class="badge bg-alice text-primary px-3 py-2 rounded-pill fw-normal">
+                <i class="bi bi-calendar-event me-2"></i> @today
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 overflow-hidden stat-card">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-start z-1 position-relative">
+                        <div>
+                            <p class="text-muted mb-1 small">Tổng công thức</p>
+                            <h3 class="fw-bold text-dark mb-0">@ViewBag.TotalRecipes</h3>
+                            <small class="text-success"><i class="bi bi-arrow-up"></i> Tích cực</small>
+                        </div>
+                        <div class="icon-box bg-alice text-primary rounded-circle">
+                            <i class="bi bi-egg-fried"></i>
+                        </div>
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 h-25 bg-gradient-primary opacity-10"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 overflow-hidden stat-card">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-start z-1 position-relative">
+                        <div>
+                            <p class="text-muted mb-1 small">Đánh giá nhận được</p>
+                            <h3 class="fw-bold text-dark mb-0">@ViewBag.TotalReviews</h3>
+                            <small class="text-muted">Tổng phản hồi</small>
+                        </div>
+                        <div class="icon-box bg-warning-subtle text-warning rounded-circle">
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 overflow-hidden stat-card">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-start z-1 position-relative">
+                        <div>
+                            <p class="text-muted mb-1 small">Bài viết & Tin tức</p>
+                            <h3 class="fw-bold text-dark mb-0">@ViewBag.TotalNews</h3>
+                            <small class="text-info">Đã đăng tải</small>
+                        </div>
+                        <div class="icon-box bg-info-subtle text-info rounded-circle">
+                            <i class="bi bi-newspaper"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100 rounded-4">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Truy cập nhanh</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <a href="@Url.Action("Index", "QuanLyCongThucPoster_65131708", new { area = "Poster_65131708" })" class="action-card d-flex align-items-center p-3 rounded-3 text-decoration-none h-100">
+                                <div class="icon-square bg-alice text-primary me-3 rounded-3 flex-shrink-0">
+                                    <i class="bi bi-book fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Quản lý Công thức</h6>
+                                    <small class="text-muted">Danh sách & chỉnh sửa</small>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6">
+                            <a href="@Url.Action("Index", "QuanLyTinTucPoster_65131708", new { area = "Poster_65131708" })" class="action-card d-flex align-items-center p-3 rounded-3 text-decoration-none h-100">
+                                <div class="icon-square bg-success-subtle text-success me-3 rounded-3 flex-shrink-0">
+                                    <i class="bi bi-flower1 fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Tin tức Nông sản</h6>
+                                    <small class="text-muted">Blog & Chia sẻ</small>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6">
+                            <a href="@Url.Action("Inbox", "Chat_65131708", new { area = "" })" class="action-card d-flex align-items-center p-3 rounded-3 text-decoration-none h-100">
+                                <div class="icon-square bg-danger-subtle text-danger me-3 rounded-3 flex-shrink-0">
+                                    <i class="bi bi-chat-dots fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Tin nhắn</h6>
+                                    <small class="text-muted">Hỗ trợ khách hàng</small>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-sm-6">
+                            <a href="@Url.Action("Profile", "TaiKhoan_65131708", new { area = "" })" class="action-card d-flex align-items-center p-3 rounded-3 text-decoration-none h-100">
+                                <div class="icon-square bg-secondary-subtle text-secondary me-3 rounded-3 flex-shrink-0">
+                                    <i class="bi bi-person-gear fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Cài đặt Tài khoản</h6>
+                                    <small class="text-muted">Thông tin cá nhân</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100 rounded-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h6 class="fw-bold mb-0 text-muted text-uppercase small ls-1">Dòng thời gian</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="timeline-box px-3 pb-3">
+                        @if (ViewBag.Activities != null)
+                        {
+                            foreach (dynamic item in ViewBag.Activities)
+                            {
+                                <div class="timeline-item pb-3 border-start border-2 ps-3 position-relative border-light">
+                                    <div class="timeline-dot bg-white border border-2 border-@item.Color position-absolute rounded-circle"></div>
+                                    <small class="text-muted d-block mb-1">@item.TimeDisplay</small>
+                                    <p class="mb-1 text-dark">@item.Description <span class="fw-bold text-@item.Color">"@item.TargetName"</span></p>
+                                    <span class="badge bg-@item.StatusClass-subtle text-@item.StatusClass rounded-pill small">@item.Status</span>
+                                </div>
+                            }
+                        }
+                        
+                        @if (ViewBag.Activities == null || ((IEnumerable<dynamic>)ViewBag.Activities).Count() == 0)
+                        {
+                             <div class="text-center py-4 text-muted small">
+                                 Chưa có hoạt động nào gần đây.
+                             </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 text-center py-3">
+                    <a href="#" class="text-decoration-none small text-muted hover-link">Xem tất cả <i class="bi bi-chevron-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom Color Palette (Alice Blue Base) */
+    :root {
+        --alice-blue: #f0f8ff;
+        --alice-darker: #e0f0ff;
+        --primary-soft: #4a90e2;
+    }
+
+    .bg-alice { background-color: var(--alice-blue) !important; }
+    .bg-alice-darker { background-color: var(--alice-darker) !important; }
+
+    .ls-1 { letter-spacing: 1px; }
+
+    /* Animations */
+    .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wave-emoji { display: inline-block; animation: wave 2.5s infinite; transform-origin: 70% 70%; }
+    @@keyframes wave { 0% { transform: rotate(0deg); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } 30% { transform: rotate(14deg); } 40% { transform: rotate(-4deg); } 50% { transform: rotate(10deg); } 60% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+
+    /* Cards & Stats */
+    .stat-card { transition: all 0.3s ease; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; }
+
+    .icon-box {
+        width: 48px; height: 48px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    /* Quick Action Buttons */
+    .action-card {
+        background-color: #fff;
+        border: 1px solid #f0f0f0;
+        transition: all 0.2s ease;
+    }
+    .action-card:hover {
+        background-color: var(--alice-blue);
+        border-color: var(--alice-darker);
+        transform: translateX(5px);
+    }
+    .icon-square {
+        width: 50px; height: 50px;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Timeline */
+    .timeline-box {
+        max-height: 300px; /* Adjusted to show approx 3 items */
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+    /* Simple Scrollbar */
+    .timeline-box::-webkit-scrollbar { width: 5px; }
+    .timeline-box::-webkit-scrollbar-track { background: transparent; }
+    .timeline-box::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    .timeline-box::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+    .timeline-dot {
+        width: 12px; height: 12px;
+        left: -7px; top: 0;
+    }
+    .timeline-item:last-child { border-left-color: transparent !important; }
+
+    /* Utilities */
+    .hover-link:hover { color: var(--primary-soft) !important; text-decoration: underline !important; }
+</style>

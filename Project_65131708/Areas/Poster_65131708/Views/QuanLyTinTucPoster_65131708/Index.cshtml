@@ -1,0 +1,319 @@
+﻿@model PagedList.IPagedList<Project_65131708.Models.TinTuc>
+@using PagedList.Mvc;
+@using PagedList;
+
+@{
+    ViewBag.Title = "Quản lý Tin tức";
+    Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var searchInput = document.querySelector('input[name="search"]');
+        if (searchInput) {
+            searchInput.addEventListener("input", function () {
+                if (this.value === "") {
+                    this.form.submit();
+                }
+            });
+        }
+    });
+</script>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+    <div class="flex-grow-1 w-100">
+        @using (Html.BeginForm("Index", "QuanLyTinTucPoster_65131708", new { area = "Poster_65131708" }, FormMethod.Get, new { @class = "row g-2 align-items-end" }))
+        {
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input type="text" name="search" value="@Request.QueryString["search"]" class="alice-input form-control form-control-sm" placeholder="Nhập tiêu đề bài viết..." />
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="alice-input form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="0" @(Request.QueryString["status"] == "0" ? "selected" : "")>⏳ Chờ duyệt</option>
+                    <option value="1" @(Request.QueryString["status"] == "1" ? "selected" : "")>✅ Đã duyệt</option>
+                    <option value="2" @(Request.QueryString["status"] == "2" ? "selected" : "")>⛔ Từ chối</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-alice btn-sm w-100 h-100 py-2">
+                    <i class="bi bi-funnel"></i> Lọc
+                </button>
+            </div>
+        }
+    </div>
+    <div class="text-end">
+        <a href="@Url.Action("Create", "QuanLyTinTucPoster_65131708", new { area = "Poster_65131708" })" class="btn btn-alice shadow-sm text-nowrap">
+            <i class="bi bi-plus-lg me-1"></i> Viết Bài Mới
+        </a>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // Toast Configuration
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                customClass: {
+                    container: 'toast-high-z-index'
+                },
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            // Check for Success Message
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>
+                Toast.fire({
+                    icon: 'success',
+                    title: '@TempData["SuccessMessage"]'
+                });
+                </text>
+            }
+
+            // Check for Error Message (Optional)
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <text>
+                Toast.fire({
+                    icon: 'error',
+                    title: '@TempData["ErrorMessage"]'
+                });
+                </text>
+            }
+        });
+    </script>
+}
+
+<div class="alice-card p-0 overflow-hidden shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr style="border-bottom: 2px solid #e2e8f0;">
+                    <th class="py-3 ps-4 text-muted fw-bold text-uppercase small text-nowrap" style="width: 80px;">Hình ảnh</th>
+                    <th class="py-3 text-muted fw-bold text-uppercase small text-nowrap">Tiêu đề bài viết</th>
+                    <th class="py-3 text-muted fw-bold text-uppercase small text-nowrap">Thời gian</th>
+                    <th class="py-3 text-muted fw-bold text-uppercase small text-center text-nowrap">Trạng thái</th>
+                    <th class="py-3 pe-4 text-end text-muted fw-bold text-uppercase small text-nowrap">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-50"></i>
+                            Chưa có tin tức nào.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="ratio ratio-4x3 rounded-3 overflow-hidden shadow-sm" style="width: 80px;">
+                                    <img src="@Url.Content("~/Images/TinTuc/" + (string.IsNullOrEmpty(item.HinhAnh) ? "placeholder.png" : item.HinhAnh))"
+                                         alt="News" class="object-fit-cover" onerror="this.src='/Images/placeholder.png'">
+                                </div>
+                            </td>
+
+                            <td>
+                                <a href="@Url.Action("Edit", "QuanLyTinTucPoster_65131708", new { id = item.TinTucID, area = "Poster_65131708" })" class="text-decoration-none fw-bold text-dark d-block mb-1 text-truncate" style="max-width: 300px;">
+                                    @item.TieuDe
+                                </a>
+                                <small class="text-muted d-block text-truncate" style="max-width: 300px;">
+                                    <i class="bi bi-eye me-1"></i> @item.LuotXem lượt xem
+                                </small>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-column gap-1">
+                                    <small class="text-muted fw-bold">
+                                        <i class="bi bi-calendar3 me-1"></i> @item.NgayDang.ToString("dd/MM/yyyy")
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i> @item.NgayDang.ToString("HH:mm")
+                                    </small>
+
+                                    @if (item.NgayCapNhat.HasValue)
+                                    {
+                                        <div class="border-top my-1"></div>
+                                        <small class="text-muted text-xs">
+                                            <i class="bi bi-pencil-square me-1"></i> Cập nhật:
+                                        </small>
+                                        <small class="text-muted text-xs">
+                                            @item.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    }
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                @if (item.TrangThai == 0)
+                                {
+                                    <span class="badge bg-warning text-dark border border-warning rounded-pill px-3 py-2">
+                                        <i class="bi bi-hourglass-split me-1"></i> Chờ duyệt
+                                    </span>
+                                }
+                                else if (item.TrangThai == 1)
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle me-1"></i> Đã duyệt
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger rounded-pill px-3 py-2">
+                                        <i class="bi bi-x-circle me-1"></i> Từ chối
+                                    </span>
+                                }
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="dropdown">
+                                    <button class="btn btn-light btn-sm rounded-circle shadow-sm" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-4 p-2" style="min-width: 180px;">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 py-2" href="@Url.Action("Details", "QuanLyTinTucPoster_65131708", new { id = item.TinTucID, area = "Poster_65131708" })">
+                                                <i class="bi bi-eye me-2 text-info"></i> Xem chi tiết
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider my-1"></li>
+                                        <li>
+                                            <a class="dropdown-item rounded-3 py-2" href="@Url.Action("Edit", "QuanLyTinTucPoster_65131708", new { id = item.TinTucID, area = "Poster_65131708" })">
+                                                <i class="bi bi-pencil-square me-2 text-warning"></i> Chỉnh sửa
+                                            </a>
+                                        </li>
+                                        @if (item.TrangThai != 1)
+                                        {
+                                            <li><hr class="dropdown-divider my-1"></li>
+                                            <li>
+                                                <a class="dropdown-item rounded-3 py-2 text-danger" href="@Url.Action("Delete", "QuanLyTinTucPoster_65131708", new { id = item.TinTucID, area = "Poster_65131708" })">
+                                                    <i class="bi bi-trash me-2"></i> Xóa bài
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-4">
+    @Html.PagedListPager(Model, page => Url.Action("Index", "QuanLyTinTucPoster_65131708", new { area = "Poster_65131708", page, search = Request.QueryString["search"], status = Request.QueryString["status"] }),
+    new PagedListRenderOptions
+    {
+        DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+        DisplayLinkToLastPage = PagedListDisplayMode.Always,
+        DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+        DisplayLinkToNextPage = PagedListDisplayMode.Always,
+        MaximumPageNumbersToDisplay = 5,
+        /* Custom Classes handled by CSS below */
+    })
+</div>
+
+<style>
+    /* Fix toast being covered by sticky header */
+    .toast-high-z-index {
+        z-index: 99999 !important;
+    }
+
+    /* CSS Riêng cho Table để đẹp hơn */
+    .table > :not(caption) > * > * {
+        background-color: transparent; /* Để nền trắng của card hiện ra */
+        padding: 1rem 0.5rem;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: rgba(240, 248, 255, 0.6); /* Alice Blue nhạt khi hover */
+        transition: background-color 0.2s ease;
+    }
+
+    /* Chỉnh lại dropdown menu */
+    .dropdown-item:hover {
+        background-color: #f1f5f9;
+        transform: translateY(-1px);
+    }
+
+    .dropdown-item:active {
+        background-color: var(--accent-sky);
+        color: white !important;
+    }
+
+        .dropdown-item:active i {
+            color: white !important;
+        }
+
+    /* Custom Pagination (Green Circles) */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .pagination li {
+            display: inline-block;
+        }
+
+            .pagination li a, .pagination li span {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                border-radius: 50% !important; /* Circle */
+                border: 1px solid #f1f5f9;
+                color: #64748b;
+                text-decoration: none;
+                background-color: white;
+                transition: all 0.2s ease;
+                font-weight: 600;
+                font-size: 0.9rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            }
+
+            .pagination li.active span {
+                background-color: #22c55e !important; /* Green-500 */
+                color: white !important;
+                border-color: #22c55e !important;
+                box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);
+                z-index: 1;
+            }
+
+            .pagination li a:hover {
+                background-color: #f8fafc;
+                border-color: #cbd5e1;
+                color: #0f172a;
+                transform: translateY(-1px);
+            }
+
+            .pagination li.disabled span {
+                color: #cbd5e1;
+                background-color: #f8fafc;
+                border-color: #f1f5f9;
+            }
+</style>

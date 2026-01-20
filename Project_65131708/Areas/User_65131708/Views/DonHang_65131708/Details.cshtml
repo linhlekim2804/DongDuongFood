@@ -1,0 +1,825 @@
+﻿@model Project_65131708.Models.DonHang
+
+@{
+    string maHoaDon = string.Format("HD{0:D5}", Model.DonHangID);
+    ViewBag.Title = "Chi tiết Đơn hàng " + maHoaDon;
+
+    string currentUserRole = Session["UserRole"] as string;
+
+    if (currentUserRole == "Admin")
+    {
+        Layout = "~/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+
+    // ==============================================================
+    // 1. DANH SÁCH TRẠNG THÁI
+    // ==============================================================
+    string TT_CHO_XAC_NHAN = "Chờ xác nhận";
+    string TT_DANG_CHUAN_BI = "Đang chuẩn bị hàng";
+    string TT_VAN_CHUYEN = "Vận chuyển";
+    string TT_CHO_GIAO = "Chờ giao hàng";
+    string TT_DANG_GIAO = "Đang giao hàng";
+    string TT_HOAN_THANH = "Hoàn thành";
+    string TT_CHO_XAC_NHAN_HUY = "Chờ xác nhận hủy";
+    string TT_DON_HUY = "Đơn hủy";
+    string TT_DA_HUY = "Đã hủy";
+    string TT_DA_HUY_ADMIN = "Đã hủy bởi Admin";
+    string TT_TRA_HANG = "Trả hàng/Hoàn tiền";
+    string TT_CHO_THANH_TOAN = "Chờ thanh toán";
+    string TT_DA_THANH_TOAN = "Đã thanh toán";
+    string TT_CHO_HOAN_TIEN = "Chờ hoàn tiền"; // New: Waiting for refund
+    string TT_DA_HOAN_TIEN = "Đã hoàn tiền thành công"; // New: Refund completed
+
+    // ==============================================================
+    // 2. LOGIC STEPPER
+    // ==============================================================
+    int GetStatusStep(string status)
+    {
+        if (string.IsNullOrEmpty(status)) return 0;
+        string s = status.Trim();
+        if (s == TT_CHO_XAC_NHAN || s == TT_CHO_THANH_TOAN) return 1;
+        if (s == TT_DANG_CHUAN_BI || s == TT_DA_THANH_TOAN) return 2;
+        if (s == TT_VAN_CHUYEN || s == TT_CHO_GIAO || s == TT_DANG_GIAO) return 3;
+        if (s == TT_HOAN_THANH) return 4;
+        if (s == TT_DON_HUY || s == TT_DA_HUY || s == TT_DA_HUY_ADMIN || s == TT_CHO_XAC_NHAN_HUY) return -1;
+        if (s.Contains("Hoàn") || s == TT_TRA_HANG) return -1;
+        return 0;
+    }
+    int currentStep = GetStatusStep(Model.TrangThai);
+
+    // ==============================================================
+    // 3. LOGIC HIỂN THỊ NÚT
+    // ==============================================================
+
+    bool daDanhGiaHet = true;
+    if (Model.TrangThai == TT_HOAN_THANH && currentUserRole != "Admin")
+    {
+        var dbCheck = new Project_65131708.Models.QLKDNLTPDD_65131708Entities();
+        long uIDCheck = 0;
+        if (Session["UserID"] != null) { long.TryParse(Session["UserID"].ToString(), out uIDCheck); }
+        foreach (var item in Model.DonHang_ChiTiet)
+        {
+            if (!dbCheck.DanhGias.Any(dg => dg.NguyenLieuID == item.NguyenLieuID && dg.UserID == uIDCheck))
+            {
+                daDanhGiaHet = false;
+                break;
+            }
+        }
+    }
+
+    // [LOGIC THANH TOÁN]
+    string trangThaiHienTai = Model.TrangThai != null ? Model.TrangThai.Trim() : "";
+    string ptttHienTai = Model.PhuongThucTT != null ? Model.PhuongThucTT.Trim().ToLower() : "";
+
+    // 1. Kiểm tra trạng thái "Chưa thanh toán"
+    bool chuaThanhToan = (trangThaiHienTai == TT_CHO_XAC_NHAN || trangThaiHienTai == TT_CHO_THANH_TOAN);
+
+    // 2. Kiểm tra phương thức là Bank/CK/Ngân hàng
+    bool isBankTransfer = ptttHienTai.Contains("bank") ||
+                          ptttHienTai.Contains("ngân hàng") ||
+                          ptttHienTai.Contains("chuyển khoản") ||
+                          ptttHienTai.Contains("ck") ||
+                          ptttHienTai.Contains("transfer");
+}
+
+@Html.AntiForgeryToken()
+
+@* --- THƯ VIỆN BẮT BUỘC --- *@
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --emerald: #10b981; --ocean: #2563eb; --gold: #f59e0b;
+        --bg-gradient-move: linear-gradient(-45deg, #047857, #2563eb, #059669, #d97706);
+    }
+    body { font-family: 'Inter', sans-serif !important; }
+
+    /* Animation */
+    @@keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-up { animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+    /* Header Banner */
+    .header-card {
+        background: var(--bg-gradient-move); background-size: 400% 400%; animation: gradientBG 12s ease infinite;
+        border-radius: 16px; padding: 30px 35px; box-shadow: 0 15px 30px rgba(4, 120, 87, 0.25);
+        margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; color: white; position: relative; overflow: hidden;
+    }
+    .header-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(255,255,255,0.1), rgba(0,0,0,0.05)); pointer-events: none; }
+    .header-left { display: flex; align-items: center; gap: 20px; z-index: 2; }
+    .header-icon-box { width: 60px; height: 60px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .header-title-text { font-size: 24px; font-weight: 800; color: #fff; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .invoice-badge-pill { background: #fff; color: var(--ocean); font-weight: 800; font-family: 'Inter', sans-serif; padding: 6px 14px; border-radius: 30px; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .header-meta-row { color: rgba(255, 255, 255, 0.9); font-weight: 500; margin-top: 5px; }
+    .btn-back-link { color: #fff; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 50px; padding: 10px 25px; font-weight: 600; text-decoration: none; backdrop-filter: blur(4px); transition: all 0.3s; z-index: 2; }
+    .btn-back-link:hover { background: #fff; color: var(--emerald); transform: translateY(-2px); }
+
+    /* Stepper */
+    .stepper-container { width: 100%; padding: 20px 0; }
+    .stepper { display: flex; justify-content: space-between; padding: 0; margin: 0; list-style: none; position: relative; }
+    .stepper::before { content: ''; position: absolute; top: 25px; left: 0; width: 100%; height: 6px; background: #e2e8f0; border-radius: 10px; z-index: 1; transform: translateY(-50%); }
+    .stepper-progress-bar { position: absolute; top: 25px; left: 0; height: 6px; background: linear-gradient(to right, var(--emerald), var(--ocean)); z-index: 2; transform: translateY(-50%); border-radius: 10px; transition: width 1s ease-in-out; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    .step-item { flex: 1; text-align: center; position: relative; z-index: 3; }
+    .step-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #fff; border: 4px solid #f1f5f9; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-weight: bold; color: #94a3b8; font-size: 1.2rem; transition: all 0.4s ease; }
+    .step-title { font-size: 14px; color: #64748b; font-weight: 600; transition: color 0.3s ease; }
+    .step-item.completed .step-circle { border-color: var(--emerald); background: var(--emerald); color: #fff; }
+    .step-item.completed .step-title { color: var(--emerald); font-weight: 700; }
+    .step-item.active .step-circle { border-color: var(--ocean); background: #fff; color: var(--ocean); animation: pulse-ocean 2s infinite; }
+    .step-item.active .step-title { color: var(--ocean); font-weight: 800; }
+    @@keyframes pulse-ocean { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); transform: scale(1); } 70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); transform: scale(1.1); } 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); transform: scale(1); } }
+
+    /* Buttons */
+    .btn-shine { position: relative; overflow: hidden; transition: all 0.3s ease; z-index: 1; border: none; }
+    .btn-shine::after { content: ""; position: absolute; top: 0; left: -150%; width: 100%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent); transform: skewX(-20deg); transition: none; }
+    .btn-shine:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
+    .btn-shine:hover::after { left: 150%; transition: left 0.6s ease-in-out; }
+    .btn-gradient-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .btn-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: white; }
+    .btn-gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
+    .btn-gradient-straw { background: linear-gradient(135deg, #FFB75E 0%, #ED8F03 100%); color: white !important; font-weight: 700; border: none; }
+
+    /* CSS MỚI: Nút Hủy Đơn Hàng Nền Đỏ (Solid) */
+    .btn-solid-danger {
+        background-color: #ef4444;
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-solid-danger:hover {
+        background-color: #dc2626; /* Đỏ đậm hơn khi hover */
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Card & Price */
+    .info-card { border: none; border-radius: 16px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05); background: #fff; transition: transform 0.3s; overflow: hidden; }
+    .info-card:hover { transform: translateY(-5px); }
+    .card-header-custom { background: #fff; padding: 20px; border-bottom: 1px solid #f1f5f9; }
+    .card-header-title { color: var(--emerald); font-weight: 800; display: flex; align-items: center; }
+    .price-final { font-size: 28px; font-weight: 900; background: linear-gradient(to right, #d97706, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+
+<div class="container animate-up">
+    @* HEADER *@
+    <div class="header-card">
+        <div class="header-left">
+            <div class="header-icon-box"><i class="bi bi-box-seam-fill"></i></div>
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-1">
+                    <span class="header-title-text">CHI TIẾT ĐƠN HÀNG</span>
+                    <span class="invoice-badge-pill">@maHoaDon</span>
+                </div>
+                <div class="header-meta-row d-flex gap-3 small">
+                    <span class="d-flex align-items-center gap-1">
+                        <i class="bi bi-clock"></i> @(Model.NgayDatHang.HasValue ? Model.NgayDatHang.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")
+                    </span>
+                    <span style="opacity: 0.6">|</span>
+                    <span class="d-flex align-items-center gap-1">
+                        <i class="bi bi-person-circle"></i> @(Model.User != null ? Model.User.Username : "Khách vãng lai")
+                    </span>
+                </div>
+                <div class="mt-2 text-white-50">
+                    Trạng thái: <strong>@Model.TrangThai</strong>
+                </div>
+            </div>
+        </div>
+        <a href="@Url.Action("Index", "DonHang_65131708")" class="btn-back-link mt-3 mt-md-0"><i class="bi bi-arrow-left"></i> Quay lại</a>
+    </div>
+
+    @* STEPPER *@
+    @if (currentStep != -1)
+    {
+        <div class="card border-0 shadow-sm mb-4 animate-up" style="animation-delay: 0.1s; border-radius: 16px;">
+            <div class="card-body p-4">
+                <div class="stepper-container">
+                    <ul class="stepper">
+                        @{
+                            string progressWidth = "0%";
+                            if (currentStep == 1) { progressWidth = "12%"; }
+                            else if (currentStep == 2) { progressWidth = "38%"; }
+                            else if (currentStep == 3) { progressWidth = "63%"; }
+                            else if (currentStep >= 4) { progressWidth = "100%"; }
+                        }
+                        <div class="stepper-progress-bar" style="width: @progressWidth;"></div>
+
+                        <li class="step-item @(currentStep >= 1 ? "completed" : "") @(currentStep == 1 ? "active" : "")">
+                            <div class="step-circle">@if (currentStep > 1)
+                            {<i class="bi bi-check-lg"></i> }
+                            else
+                            { <i class="bi bi-cart2"></i>}</div>
+                            <div class="step-title">Đặt hàng</div>
+                        </li>
+                        <li class="step-item @(currentStep >= 2 ? "completed" : "") @(currentStep == 2 ? "active" : "")">
+                            <div class="step-circle">@if (currentStep > 2)
+                            {<i class="bi bi-check-lg"></i> }
+                            else
+                            { <i class="bi bi-box-seam"></i>}</div>
+                            <div class="step-title">Chuẩn bị</div>
+                        </li>
+                        <li class="step-item @(currentStep >= 3 ? "completed" : "") @(currentStep == 3 ? "active" : "")">
+                            <div class="step-circle">@if (currentStep > 3)
+                            {<i class="bi bi-check-lg"></i> }
+                            else
+                            { <i class="bi bi-truck"></i>}</div>
+                            <div class="step-title">Giao hàng</div>
+                        </li>
+                        <li class="step-item @(currentStep >= 4 ? "completed" : "") @(currentStep == 4 ? "active" : "")">
+                            <div class="step-circle"><i class="bi bi-star-fill"></i></div>
+                            <div class="step-title">Hoàn thành</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger text-center shadow-sm mb-4 border-0 rounded-3 animate-up">
+            <h4><i class="bi bi-x-circle-fill me-2"></i> Đơn hàng này đã bị hủy hoặc hoàn trả</h4>
+            <p class="mb-0 fw-bold">Trạng thái: @Model.TrangThai</p>
+        </div>
+        
+        @* Hiển thị alert cho yêu cầu hoàn tiền *@
+        if (Model.TrangThai == TT_CHO_HOAN_TIEN)
+        {
+            <div class="alert alert-warning text-center shadow-sm mb-4 border-0 rounded-3 animate-up">
+                <h5><i class="bi bi-clock-history me-2"></i> Yêu cầu hoàn tiền đang được xử lý</h5>
+                <p class="mb-0">Đơn hàng đã hủy thành công. Yêu cầu hoàn tiền của bạn đang được admin xử lý.</p>
+            </div>
+        }
+        if (Model.TrangThai == TT_DA_HOAN_TIEN)
+        {
+            <div class="alert alert-success text-center shadow-sm mb-4 border-0 rounded-3 animate-up">
+                <h5><i class="bi bi-check-circle-fill me-2"></i> Đã hoàn tiền thành công</h5>
+                <p class="mb-0">Số tiền đã được hoàn trả vào tài khoản của bạn.</p>
+            </div>
+        }
+    }
+
+    <div class="row">
+        @* CỘT TRÁI: DANH SÁCH SẢN PHẨM *@
+        <div class="col-lg-8 animate-up" style="animation-delay: 0.2s;">
+            <div class="card info-card mb-4">
+                <div class="card-header-custom">
+                    <h5 class="card-header-title mb-0"><i class="bi bi-bag-check-fill me-2"></i> Danh sách sản phẩm</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3 text-muted">Sản phẩm</th>
+                                    <th class="text-center py-3 text-muted">Số lượng</th>
+                                    <th class="text-end pe-4 py-3 text-muted">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.DonHang_ChiTiet)
+                                {
+                                    string tenDanhMucItem = (item.NguyenLieu != null && item.NguyenLieu.DanhMucNguyenLieu != null) ? item.NguyenLieu.DanhMucNguyenLieu.TenDanhMuc : "Khác";
+                                    string tenPhanLoaiHienThi = "";
+                                    decimal giaGocThamKhao = 0;
+                                    string rawImage = item.NguyenLieu.HinhAnh;
+
+                                    if (item.PhanLoai != null)
+                                    {
+                                        tenPhanLoaiHienThi = item.PhanLoai.TenPhanLoai;
+                                        giaGocThamKhao = item.PhanLoai.Gia;
+                                        if (!string.IsNullOrEmpty(item.PhanLoai.HinhAnh)) { rawImage = item.PhanLoai.HinhAnh; }
+                                    }
+                                    else
+                                    {
+                                        tenPhanLoaiHienThi = item.NguyenLieu.DonVi;
+                                        giaGocThamKhao = item.NguyenLieu.Gia ?? 0;
+                                    }
+
+                                    string finalImagePath = (!string.IsNullOrEmpty(rawImage) && rawImage.StartsWith("~/")) ? Url.Content(rawImage) : Url.Content("~/Images/NguyenLieu/" + (string.IsNullOrEmpty(rawImage) ? "placeholder.png" : rawImage));
+                                    bool coGiamGia = item.GiaBanLucDatHang < giaGocThamKhao;
+
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div style="position: relative;">
+                                                    <img src="@finalImagePath" class="rounded-3 border shadow-sm" style="width: 70px; height: 70px; object-fit: cover;" onerror="this.src='/Images/placeholder.png'">
+                                                </div>
+                                                <div class="ms-3">
+                                                    <span class="d-block fw-bold text-dark fs-6">@item.NguyenLieu.TenNguyenLieu</span>
+                                                    <small class="text-muted d-block mt-1">Phân loại: @tenPhanLoaiHienThi | Danh mục: @tenDanhMucItem</small>
+                                                    @if (Model.TrangThai == TT_HOAN_THANH)
+                                                    {
+                                                        var db = new Project_65131708.Models.QLKDNLTPDD_65131708Entities();
+                                                        long uid = 0;
+                                                        if (Session["UserID"] != null) { long.TryParse(Session["UserID"].ToString(), out uid); }
+                                                        bool daDanhGia = db.DanhGias.Any(dg => dg.NguyenLieuID == item.NguyenLieuID && dg.UserID == uid);
+                                                        if (daDanhGia)
+                                                        {<small class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Đã đánh giá</small> }
+                                                        else
+                                                        {
+                                                            <a href="@Url.Action("Details", "SanPham_65131708", new { id = item.NguyenLieuID })" class="text-warning text-decoration-none small fw-bold mt-1 d-inline-block btn-shine">
+                                                                <i class="bi bi-star-fill"></i> Viết đánh giá
+                                                            </a>
+                                                        }
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border">x @item.SoLuong</span>
+                                            @if (coGiamGia)
+                                            {<div class="text-muted small text-decoration-line-through mt-1">@giaGocThamKhao.ToString("N0") đ</div>}
+                                            <div class="fw-bold text-dark">@item.GiaBanLucDatHang.ToString("N0") đ</div>
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold text-dark">@((item.SoLuong * item.GiaBanLucDatHang).ToString("N0")) đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white py-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tổng tiền hàng:</span>
+                        <strong>@((Model.TongTien - Model.PhiShip).ToString("N0")) đ</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        @if (Model.PhiShip == 0)
+                        {<strong class="text-success"><i class="bi bi-gift-fill me-1"></i>Miễn phí</strong> }
+                        else
+                        { <strong>@Model.PhiShip.ToString("N0") đ</strong>}
+                    </div>
+                    <hr class="my-3 text-muted opacity-25">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold text-dark">Thành tiền:</span>
+                        <span class="price-final">@Model.TongTien.ToString("N0") đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* CỘT PHẢI: THÔNG TIN & ACTION *@
+        <div class="col-lg-4 animate-up" style="animation-delay: 0.3s;">
+            <div class="card info-card mb-4">
+                <div class="card-header-custom"><h5 class="card-header-title mb-0"><i class="bi bi-geo-alt-fill me-2"></i> Địa chỉ nhận hàng</h5></div>
+                <div class="card-body">
+                    <h6 class="fw-bold text-dark mb-1">@Model.TenNguoiNhan</h6>
+                    <p class="text-muted mb-2 small"><i class="bi bi-telephone-fill text-success me-2"></i>@Model.SoDienThoai</p>
+                    <p class="text-muted mb-3 small"><i class="bi bi-house-door-fill text-success me-2"></i>@Model.DiaChiGiao</p>
+                    @if ((Model.TrangThai == TT_CHO_XAC_NHAN || Model.TrangThai == TT_CHO_THANH_TOAN) && currentUserRole != "Admin")
+                    {
+                        <button class="btn btn-outline-success btn-sm w-100 rounded-pill btn-shine fw-bold" data-bs-toggle="modal" data-bs-target="#updateAddressModal">
+                            <i class="bi bi-pencil me-1"></i> Thay đổi địa chỉ
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MaVanDon) || !string.IsNullOrEmpty(Model.DonViVanChuyen))
+            {
+                <div class="card info-card mb-4">
+                    <div class="card-header-custom"><h5 class="card-header-title mb-0"><i class="bi bi-truck-front-fill me-2"></i> Vận chuyển</h5></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Đơn vị vận chuyển</small>
+                            <span class="fw-bold text-dark">@(string.IsNullOrEmpty(Model.DonViVanChuyen) ? "Đang cập nhật" : Model.DonViVanChuyen)</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.MaVanDon))
+                        {
+                            <div class="mb-1">
+                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Mã vận đơn</small>
+                                <div class="input-group mt-1">
+                                    <input type="text" class="form-control fw-bold text-primary bg-light" value="@Model.MaVanDon" id="maVanDonInput" readonly style="font-family: monospace; letter-spacing: 1px;">
+                                    <button class="btn btn-primary text-white" type="button" onclick="copyMaVanDon(this)" data-bs-toggle="tooltip" title="Sao chép"><i class="bi bi-clipboard"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="card info-card mb-4">
+                <div class="card-header-custom"><h5 class="card-header-title mb-0"><i class="bi bi-credit-card-2-front-fill me-2"></i> Thanh toán</h5></div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-2 me-3"><i class="bi bi-cash-coin fs-4 text-success"></i></div>
+                        <div>
+                            <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Phương thức</small>
+                            <span class="fw-bold">@Model.PhuongThucTT</span>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <div class="alert alert-warning p-2 mb-0 small border-0 bg-warning bg-opacity-10 text-dark">
+                            <i class="bi bi-sticky-fill me-1 text-warning"></i> <strong>Ghi chú:</strong> @Model.GhiChu
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* === ACTION BUTTONS === *@
+            @if (currentUserRole != "Admin")
+            {
+                if (Model.TrangThai == TT_HOAN_THANH)
+                {
+                    <button type="button" class="btn btn-gradient-straw w-100 py-2 rounded-pill shadow-sm mb-2 btn-shine" data-bs-toggle="modal" data-bs-target="#refundModal">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i> TRẢ HÀNG / HOÀN TIỀN
+                    </button>
+                    if (!daDanhGiaHet)
+                    {
+                        var firstItem = Model.DonHang_ChiTiet.FirstOrDefault();
+                        if (firstItem != null)
+                        {
+                            <a href="@Url.Action("Details", "SanPham_65131708", new { id = firstItem.NguyenLieuID })" class="btn btn-gradient-emerald w-100 py-3 rounded-pill mb-3 btn-shine text-uppercase fw-bolder fs-6 shadow-lg">
+                                <i class="bi bi-star-fill me-2 text-warning"></i> Đánh giá ngay
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("MuaLai", "GioHang_65131708", new { donHangID = Model.DonHangID })" class="btn btn-gradient-emerald w-100 py-3 rounded-pill mb-3 btn-shine text-uppercase fw-bolder fs-6 shadow-lg">
+                            <i class="bi bi-cart-plus-fill me-2"></i> Mua lại đơn này
+                        </a>
+                    }
+                }
+                else
+                {
+                    @* === NÚT THANH TOÁN NGAY === *@
+                    if (chuaThanhToan && isBankTransfer && Model.TrangThai != TT_DA_HUY && Model.TrangThai != TT_DON_HUY)
+                    {
+                        <button type="button" onclick="openPaymentModal()" class="btn btn-gradient-blue w-100 py-3 rounded-pill mb-3 btn-shine text-uppercase fw-bolder fs-6 shadow-lg animate-up">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="bi bi-qr-code-scan me-2 fs-5"></i>
+                                <div>
+                                    <div>THANH TOÁN NGAY</div>
+                                    <div style="font-size: 0.7rem; font-weight: normal; opacity: 0.9;">(Chuyển khoản ngân hàng)</div>
+                                </div>
+                            </div>
+                        </button>
+                    }
+
+                    <a href="@Url.Action("MuaLai", "GioHang_65131708", new { donHangID = Model.DonHangID })" class="btn btn-gradient-emerald w-100 py-3 rounded-pill mb-3 btn-shine text-uppercase fw-bolder fs-6 shadow-lg">
+                        <i class="bi bi-cart-plus-fill me-2"></i> Mua lại đơn này
+                    </a>
+                }
+
+                
+                // NÚT HỦY ĐƠN HÀNG (BAO GỒM CẢ ĐÃ THANH TOÁN)
+                if (Model.TrangThai == TT_CHO_XAC_NHAN || Model.TrangThai == TT_CHO_THANH_TOAN || Model.TrangThai == TT_DA_THANH_TOAN)
+                {
+                    <button type="button" class="btn btn-solid-danger w-100 py-2 rounded-pill fw-bold btn-huy-don-details" data-id="@Model.DonHangID">
+                        <i class="bi bi-trash3-fill me-2"></i> Hủy Đơn Hàng
+                    </button>
+                    if (Model.TrangThai == TT_DA_THANH_TOAN)
+                    {
+                        <small class="text-muted d-block mt-2 text-center"><i class="bi bi-info-circle"></i> Đơn hàng đã thanh toán sẽ được yêu cầu hoàn tiền</small>
+                    }
+                }
+            }
+
+            @if (currentUserRole == "Admin")
+            {
+                <a href="@Url.Action("Edit", "DonHang_65131708", new { id = Model.DonHangID })" class="btn btn-gradient-gold w-100 py-3 rounded-pill fw-bold shadow-lg btn-shine">
+                    <i class="bi bi-gear-wide-connected me-2"></i> QUẢN LÝ ĐƠN HÀNG
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@* ============================================================== *@
+@* ✅ MODAL THANH TOÁN DẠNG DROPDOWN *@
+@* ============================================================== *@
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-credit-card-2-back"></i> Xác nhận Thanh toán Ngân hàng
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <p class="text-muted mb-1">Tổng thanh toán</p>
+                    <h2 class="text-danger fw-bold">@Model.TongTien.ToString("N0") đ</h2>
+                </div>
+
+                <div class="mb-3">
+                    <label for="bankSelect" class="form-label fw-bold">Chọn tài khoản thanh toán của bạn:</label>
+                    <select class="form-select form-select-lg" id="bankSelect">
+                        <option value="">-- Đang tải danh sách... --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success w-100" id="confirm-bank-payment" disabled>
+                    <i class="bi bi-check-circle"></i> Xác nhận & Thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal Hoàn tiền *@
+<div class="modal fade" id="refundModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-white border-bottom-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-arrow-left me-2" id="btnBackToStep1" style="display:none; cursor:pointer;" onclick="showStep1()"></i> Yêu cầu Trả hàng/Hoàn tiền</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 pt-0">
+                <div id="refundStep1">
+                    <p class="text-muted mb-4">Vui lòng chọn tình huống bạn đang gặp phải:</p>
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-light refund-option-btn rounded-3 border-0 shadow-sm" onclick="showStep2('received_bad')">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-box-seam fs-3 text-warning me-3"></i>
+                                <div>
+                                    <div class="fw-bold text-dark">1. Tôi đã nhận hàng nhưng hàng có vấn đề</div>
+                                    <div class="small text-muted">(Hư hỏng, sai hàng, khác mô tả...) - <span class="text-success fw-bold">Miễn phí trả hàng</span></div>
+                                </div>
+                                <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                            </div>
+                        </button>
+                        <button class="btn btn-light refund-option-btn rounded-3 border-0 shadow-sm" onclick="showStep2('not_received')">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-truck fs-3 text-secondary me-3"></i>
+                                <div>
+                                    <div class="fw-bold text-dark">2. Tôi chưa nhận hàng / nhận thiếu hàng</div>
+                                    <div class="small text-muted">(Chưa nhận được kiện hàng hoặc nhận thiếu sản phẩm)</div>
+                                </div>
+                                <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="refundStep2" style="display:none;">
+                    <hr class="my-3">
+                    <div class="bg-light p-3 rounded-3 mb-3">
+                        @foreach (var item in Model.DonHang_ChiTiet)
+                        {
+                            <div class="d-flex align-items-center mb-2 last-mb-0">
+                                <img src="~/Images/NguyenLieu/@item.NguyenLieu.HinhAnh" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                                <div class="ms-3 flex-grow-1">
+                                    <div class="text-truncate fw-bold" style="max-width: 300px;">@item.NguyenLieu.TenNguyenLieu</div>
+                                    <div class="small text-muted">x @item.SoLuong</div>
+                                </div>
+                                <div class="text-end fw-bold text-success">@item.GiaBanLucDatHang.ToString("N0")đ</div>
+                            </div>
+                        }
+                    </div>
+                    <form id="refundForm" onsubmit="submitRefund(event)">
+                        <input type="hidden" id="refundSituation" name="situation" />
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lý do <span class="text-danger">*</span></label>
+                            <select class="form-select" required>
+                                <option value="" selected disabled>Chọn lý do</option>
+                                <option value="hu_hong">Hàng bị hư hỏng / Bể vỡ</option>
+                                <option value="sai_hang">Giao sai hàng</option>
+                                <option value="thieu_hang">Thiếu hàng</option>
+                                <option value="khac_mota">Hàng không giống mô tả</option>
+                            </select>
+                        </div>
+                        <div class="mb-3 bg-light p-3 rounded border border-success border-opacity-25">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-dark fw-bold">Tổng tiền hoàn</span>
+                                <span class="refund-amount-text fs-5 text-success">@Model.TongTien.ToString("N0") đ</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email liên hệ</label>
+                            <input type="email" class="form-control" value="@(Session["UserEmail"] ?? "example@email.com")" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mô tả chi tiết</label>
+                            <textarea class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gradient-emerald w-100 py-2 rounded-pill fw-bold shadow-lg btn-shine">GỬI YÊU CẦU</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // --- LOGIC THANH TOÁN (DROPDOWN MODAL) ---
+        function openPaymentModal() {
+            var modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            modal.show();
+
+            var selectBox = $('#bankSelect');
+            selectBox.empty().append('<option value="">-- Đang tải danh sách... --</option>');
+
+            // Gọi AJAX lấy danh sách ngân hàng USER từ TaiKhoan Controller
+            $.ajax({
+                url: '@Url.Action("LayDanhSachNganHangJson", "TaiKhoan_65131708")',
+                type: 'GET',
+                success: function(res) {
+                    selectBox.empty();
+                    if (res.success && res.data && res.data.length > 0) {
+                        selectBox.append('<option value="">-- Chọn tài khoản thanh toán --</option>');
+                        $.each(res.data, function(index, item) {
+                            var accNum = item.AccountNumber || item.SoTaiKhoan;
+                            var lastDigits = accNum.length > 3 ? accNum.substring(accNum.length - 3) : accNum;
+                            // Format: "TenNganHang [*123]"
+                            var displayText = `${item.BankName || item.TenNganHang} [*${lastDigits}]`;
+
+                            // Value sẽ chứa chuỗi này để gửi về server lưu vào ghi chú
+                            selectBox.append($('<option>', {
+                                value: displayText, // Gửi text về server luôn
+                                text: displayText
+                            }));
+                        });
+                    } else {
+                        selectBox.append('<option value="">Không tìm thấy tài khoản ngân hàng</option>');
+                    }
+                },
+                error: function() {
+                    selectBox.empty().append('<option value="">Lỗi tải dữ liệu</option>');
+                }
+            });
+        }
+
+        // Bật nút Xác nhận khi chọn ngân hàng
+        $(document).on('change', '#bankSelect', function() {
+            if($(this).val()) {
+                $('#confirm-bank-payment').prop('disabled', false);
+            } else {
+                $('#confirm-bank-payment').prop('disabled', true);
+            }
+        });
+
+        // Xử lý nút Xác nhận thanh toán (UPDATE TRẠNG THÁI + THÔNG BÁO)
+        $(document).on('click', '#confirm-bank-payment', function() {
+            var bankInfoText = $('#bankSelect').val(); // Lấy text đã format "Bank [*123]"
+            var donHangId = '@Model.DonHangID';
+
+            // Disable nút để tránh spam
+            $(this).prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...');
+
+            $.ajax({
+                url: '@Url.Action("XacNhanThanhToan", "DonHang_65131708")',
+                type: 'POST',
+                data: { id: donHangId, bankInfo: bankInfoText }, // Gửi bankInfo thay vì ID
+                success: function(res) {
+                    if (res.success) {
+                        // FIX LỖI MODAL HIDE
+                        var modalEl = document.getElementById('paymentModal');
+                        var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                        if (modalInstance) modalInstance.hide();
+                        else $(modalEl).hide();
+
+                        Swal.fire({
+                            title: 'Thanh toán thành công!',
+                            text: 'Đơn hàng đã được xác nhận. Email thông báo đã được gửi.',
+                            icon: 'success',
+                            confirmButtonText: 'Tuyệt vời'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Lỗi', res.message || 'Có lỗi xảy ra', 'error');
+                        $('#confirm-bank-payment').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Xác nhận & Thanh toán');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Lỗi kết nối', 'Không thể kết nối đến server.', 'error');
+                    $('#confirm-bank-payment').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Xác nhận & Thanh toán');
+                }
+            });
+        });
+
+        function copyToClipboard(text) {
+            var tempInput = document.createElement("input");
+            tempInput.style = "position: absolute; left: -1000px; top: -1000px";
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            if(typeof toastr !== 'undefined') { toastr.success('Đã sao chép: ' + text); }
+            else { alert('Đã sao chép: ' + text); }
+        }
+
+        // --- SCRIPTS CŨ (HOÀN TIỀN, HỦY ĐƠN) ---
+        function showStep2(situation) {
+            var situationText = "";
+            if (situation === 'received_bad') situationText = "Đã nhận hàng nhưng có vấn đề";
+            if (situation === 'not_received') situationText = "Chưa nhận được hàng";
+            document.getElementById('refundSituation').value = situationText;
+            document.getElementById('refundStep1').style.display = 'none';
+            document.getElementById('refundStep2').style.display = 'block';
+            document.getElementById('btnBackToStep1').style.display = 'inline-block';
+        }
+        function showStep1() {
+            document.getElementById('refundStep1').style.display = 'block';
+            document.getElementById('refundStep2').style.display = 'none';
+            document.getElementById('btnBackToStep1').style.display = 'none';
+        }
+        function submitRefund(e) {
+            e.preventDefault();
+            var donHangId = '@Model.DonHangID';
+            var tinhHuong = $('#refundSituation').val();
+            var lyDo = $('#refundForm select').val();
+            var moTa = $('#refundForm textarea').val();
+            var email = $('#refundForm input[type="email"]').val();
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            if (!lyDo) { Swal.fire('Lỗi', 'Vui lòng chọn lý do hoàn tiền.', 'warning'); return; }
+            if (!email) { Swal.fire('Lỗi', 'Vui lòng nhập email liên hệ.', 'warning'); return; }
+
+            $.ajax({
+                url: '@Url.Action("YeuCauHoanTien", "DonHang_65131708")',
+                type: 'POST',
+                data: { id: donHangId, lyDo: lyDo, moTa: moTa, email: email, tinhHuong: tinhHuong, __RequestVerificationToken: token },
+                success: function (res) {
+                    if (res.success) {
+                        // FIX LỖI MODAL HIDE
+                        var refundModalEl = document.getElementById('refundModal');
+                        var modalInstance = bootstrap.Modal.getInstance(refundModalEl);
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        } else {
+                            $(refundModalEl).hide();
+                            $('.modal-backdrop').remove();
+                            $('body').removeClass('modal-open');
+                        }
+
+                        Swal.fire({ title: 'Gửi yêu cầu thành công!', text: res.message, icon: 'success', confirmButtonText: 'Đã hiểu' }).then(() => { location.reload(); });
+                    } else { Swal.fire('Lỗi', res.message, 'error'); }
+                },
+                error: function () { Swal.fire('Lỗi', 'Không thể kết nối đến server. Vui lòng thử lại.', 'error'); }
+            });
+        }
+
+        function copyMaVanDon(btnElement) {
+            var copyText = document.getElementById("maVanDonInput");
+            var tempInput = document.createElement("input");
+            tempInput.style = "position: absolute; left: -1000px; top: -1000px";
+            tempInput.value = copyText.value;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            var icon = btnElement.querySelector("i");
+            var originalClass = icon.className;
+            icon.className = "bi bi-check-lg";
+            btnElement.classList.remove("btn-primary");
+            btnElement.classList.add("btn-success");
+            setTimeout(function () {
+                icon.className = originalClass;
+                btnElement.classList.remove("btn-success");
+                btnElement.classList.add("btn-primary");
+            }, 2000);
+        }
+
+        $(document).ready(function () {
+            $('.btn-huy-don-details').click(function () {
+                var donHangId = $(this).data('id');
+                Swal.fire({
+                    title: 'Xác nhận hủy đơn hàng?',
+                    text: 'Vui lòng cho chúng tôi biết lý do:',
+                    input: 'select',
+                    inputOptions: { 'doiy': 'Đổi ý, không muốn mua nữa', 'timthayrehon': 'Tìm thấy nơi khác rẻ hơn', 'shipcao': 'Phí vận chuyển quá cao', 'nhamlan': 'Đặt nhầm món/số lượng', 'khac': 'Lý do khác' },
+                    inputPlaceholder: '--- Chọn lý do ---',
+                    showCancelButton: true,
+                    confirmButtonText: 'Xác nhận hủy',
+                    confirmButtonColor: '#d33',
+                    cancelButtonText: 'Không hủy',
+                    inputValidator: (value) => { if (!value) { return 'Bạn cần chọn lý do để tiếp tục!' } }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var reasonText = "";
+                        switch (result.value) {
+                            case 'doiy': reasonText = "Đổi ý, không muốn mua nữa"; break;
+                            case 'timthayrehon': reasonText = "Tìm thấy nơi khác rẻ hơn"; break;
+                            case 'shipcao': reasonText = "Phí vận chuyển quá cao"; break;
+                            case 'nhamlan': reasonText = "Đặt nhầm món/số lượng"; break;
+                            case 'khac': reasonText = "Lý do khác"; break;
+                            default: reasonText = result.value;
+                        }
+                        $.ajax({
+                            url: '@Url.Action("HuyDonHang", "DonHang_65131708")',
+                            type: 'POST',
+                            data: { id: donHangId, lyDo: reasonText, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
+                            success: function (res) {
+                                if (res.success) { Swal.fire({ title: 'Đã hủy!', text: res.message, icon: 'success' }).then(() => { location.reload(); }); }
+                                else { Swal.fire('Lỗi', res.message, 'error'); }
+                            },
+                            error: function () { Swal.fire('Lỗi', 'Không thể kết nối đến server.', 'error'); }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,1097 @@
+﻿@using Project_65131708.Models
+@model IEnumerable<Project_65131708.Models.GioHang_ChiTiet>
+
+@{
+    ViewBag.Title = "Giỏ Hàng";
+    string currentUserRole = Session["UserRole"] as string;
+
+    if (ViewBag.IsAdmin == true || currentUserRole == "Admin")
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+
+    var db = new Project_65131708.Models.QLKDNLTPDD_65131708Entities();
+    var user = db.Users.Find(Session["UserID"]);
+    string userAddress = user?.DiaChi ?? "";
+
+    // Sử dụng dynamic thay vì ItemDetails để tránh lỗi namespace
+    var itemDetailsDict = (ViewBag.ItemDetails as Dictionary<string, dynamic>) ??
+                           new Dictionary<string, dynamic>();
+
+    Func<Project_65131708.Models.GioHang_ChiTiet, string> GetItemKey = (item) =>
+    {
+        return item.NguyenLieuID.ToString() + (item.PhanLoaiID.HasValue ? ("-" + item.PhanLoaiID.Value.ToString()) : "");
+    };
+
+    Func<Project_65131708.Models.GioHang_ChiTiet, dynamic> GetDetails = (item) =>
+    {
+        string key = GetItemKey(item);
+        if (itemDetailsDict.ContainsKey(key))
+        {
+            return itemDetailsDict[key];
+        }
+        return new { Price = item.NguyenLieu?.Gia ?? 0, DisplayName = item.NguyenLieu?.TenNguyenLieu ?? "Lỗi", ImageName = item.NguyenLieu?.HinhAnh ?? "default-image.png", Stock = item.NguyenLieu?.SoLuong ?? 0, OriginalPrice = item.NguyenLieu?.Gia ?? 0, IsDiscounted = false };
+    };
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<style>
+    /* --- CUSTOM STYLE CHO SWEETALERT --- */
+    .swal2-popup { border-radius: 20px !important; padding: 2em !important; font-family: 'Manrope', sans-serif !important; }
+    .swal2-title { font-weight: 800 !important; color: #2c3e50 !important; letter-spacing: -0.5px; }
+    .swal2-confirm { background: linear-gradient(135deg, #ff416c, #ff4b2b) !important; box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4) !important; border-radius: 50px !important; padding: 12px 30px !important; font-weight: 700 !important; }
+    .swal2-cancel { background: #f0f2f5 !important; color: #333 !important; border-radius: 50px !important; padding: 12px 30px !important; font-weight: 600 !important; }
+    .swal2-cancel:hover { background: #e4e6eb !important; }
+
+    /* --- GLOBAL VARS --- */
+    :root {
+        --primary-color: #0d6efd;
+        --success-color: #198754;
+        --danger-color: #ff4757;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+        --card-radius: 16px;
+    }
+
+    body {
+        background-color: #f1f5f9;
+        font-family: 'Manrope', sans-serif;
+        color: var(--text-dark);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .cart-page-container {
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+
+    .page-title {
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: linear-gradient(to right, #1e293b, #3b82f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+
+    .page-title i {
+        color: #3b82f6;
+        -webkit-text-fill-color: #3b82f6;
+    }
+
+    /* --- 2 COLUMN LAYOUT --- */
+    .cart-layout-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    @@media (max-width: 992px) {
+        .cart-layout-wrapper {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* LEFT COLUMN - PRODUCT LIST */
+    .cart-products-column {
+        flex: 1;
+    }
+
+    /* RIGHT COLUMN - CHECKOUT SIDEBAR */
+    .cart-checkout-sidebar {
+        position: sticky;
+        top: 100px;
+        background: #fff;
+        border-radius: var(--card-radius);
+        padding: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    @@media (max-width: 992px) {
+        .cart-checkout-sidebar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: auto;
+            border-radius: 20px 20px 0 0;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+    }
+
+    .checkout-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .checkout-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .checkout-row:last-child {
+        border-bottom: none;
+    }
+
+    .checkout-label {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .checkout-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .checkout-total-row {
+        padding: 20px 0 0 0;
+        margin-top: 12px;
+        border-top: 2px solid var(--border-color);
+    }
+
+    .checkout-total-label {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .checkout-total-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--danger-color);
+        letter-spacing: -1px;
+    }
+
+    .btn-checkout {
+        background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        color: #fff;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        width: 100%;
+        margin-top: 20px;
+        box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 75, 43, 0.4);
+        color: #fff;
+    }
+
+    .btn-checkout.disabled {
+        background: #cbd5e1;
+        box-shadow: none;
+        pointer-events: none;
+    }
+
+    .checkout-shipping-note {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 12px;
+        padding: 12px;
+        background-color: #f0fdf4;
+        border-left: 3px solid #15803d;
+        border-radius: 6px;
+        line-height: 1.6;
+    }
+
+    /* CARD STYLES */
+    .cart-card {
+        background-color: #fff;
+        border-radius: var(--card-radius);
+        border: none;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .cart-shop-header {
+        display: flex;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: #fff;
+    }
+
+    .shop-name {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .promo-block {
+        background-color: #f0fdf4;
+        border-bottom: 1px dashed #bbf7d0;
+        color: #15803d;
+        padding: 12px 24px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .cart-item-row {
+        padding: 24px;
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .cart-item-row:last-child { border-bottom: none; }
+    .cart-item-row:hover { background-color: #f8fafc; }
+
+    .cart-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--primary-color);
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .product-image {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+    }
+
+    .product-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .product-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        text-decoration: none;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 6px;
+        transition: color 0.2s;
+    }
+    .product-name:hover { color: var(--primary-color); }
+
+    .category-badge {
+        font-size: 0.75rem;
+        background-color: #f1f5f9;
+        color: var(--text-muted);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        display: inline-block;
+        letter-spacing: 0.3px;
+    }
+
+    .quantity-control {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: #fff;
+    }
+
+    .btn-qty {
+        width: 32px;
+        height: 32px;
+        background: #fff;
+        border: none;
+        font-weight: 700;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        font-size: 1.1rem;
+    }
+    .btn-qty:hover { background-color: #f1f5f9; color: var(--primary-color); }
+
+    .quantity-input {
+        width: 40px;
+        height: 32px;
+        text-align: center;
+        border: none;
+        border-left: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        outline: none;
+        background: transparent;
+    }
+
+    .price-original {
+        text-decoration: line-through;
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-right: 8px;
+        font-weight: 500;
+    }
+
+    .price-current {
+        color: var(--text-dark);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .item-total-price {
+        color: var(--danger-color);
+        font-weight: 800;
+        font-size: 1.15rem;
+        letter-spacing: -0.5px;
+        white-space: nowrap;
+    }
+
+    .btn-delete {
+        color: #94a3b8;
+        background: none;
+        border: none;
+        transition: all 0.2s;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    .btn-delete:hover {
+        color: var(--danger-color);
+        transform: scale(1.1);
+    }
+
+    .select-all-section {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f8fafc;
+    }
+
+    .select-all-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: var(--text-dark);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .delete-selected-link {
+        color: var(--danger-color);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+    }
+    .delete-selected-link:hover {
+        color: #dc2626;
+        text-decoration: underline;
+    }
+
+    /* EMPTY CART */
+    .empty-cart-state {
+        padding: 80px 20px;
+        text-align: center;
+        background: #fff;
+        border-radius: 20px;
+    }
+
+    .empty-cart-img {
+        width: 100%;
+        max-width: 320px;
+        height: auto;
+        margin-bottom: 25px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .empty-cart-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 10px;
+    }
+
+    /* --- SIMILAR PRODUCTS --- */
+    .similar-products-container {
+        background-color: #f8fafc;
+        padding: 20px;
+        border-top: 1px dashed var(--border-color);
+        display: none;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .similar-product-card {
+        background: #fff;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        height: 100%;
+    }
+
+    .similar-product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-color);
+    }
+
+    .similar-product-img-wrapper {
+        height: 140px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+    }
+
+    .similar-product-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .similar-product-card:hover .similar-product-img-wrapper img {
+        transform: scale(1.05);
+    }
+
+    .similar-product-link {
+        text-decoration: none;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+    .similar-product-link:hover {
+        background-color: #e0f2fe;
+        color: #0284c7;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @@media (max-width: 768px) {
+        .cart-item-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .product-image {
+            width: 70px;
+            height: 70px;
+        }
+
+        .checkout-sidebar-desktop {
+            display: none;
+        }
+
+        .cart-page-container {
+            padding-bottom: 200px;
+        }
+    }
+
+    @@media (min-width: 769px) {
+        .checkout-sidebar-mobile {
+            display: none;
+        }
+    }
+</style>
+
+<div class="container cart-page-container">
+    <h3 class="page-title"><i class="bi bi-basket2-fill"></i> Giỏ Hàng Của Bạn</h3>
+
+    <input type="hidden" id="userAddressHidden" value="@userAddress" />
+
+    <div id="empty-cart-container" class="cart-card empty-cart-state" style="display: @(Model != null && Model.Any() ? "none" : "block")">
+        <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" class="empty-cart-img" alt="Empty Cart">
+
+        <h4 class="empty-cart-title">Giỏ hàng của bạn còn trống!</h4>
+        <p class="text-muted mb-4" style="font-weight: 500;">Hãy lướt dạo và chọn cho mình những nguyên liệu tươi ngon nhất nhé!</p>
+        <a href="@Url.Action("Index", "SanPham_65131708", new { area = "User_65131708" })" class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow-sm">
+            <i class="bi bi-arrow-left me-2"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div id="cart-content-wrapper" class="cart-layout-wrapper">
+            <!-- LEFT COLUMN: PRODUCT LIST -->
+            <div class="cart-products-column">
+                <div id="cart-item-list">
+                    @{
+                        var groupedItems = Model.GroupBy(item =>
+                            (item.NguyenLieu != null && item.NguyenLieu.DanhMucNguyenLieu != null)
+                            ? item.NguyenLieu.DanhMucNguyenLieu.TenDanhMuc
+                            : "Sản phẩm khác");
+                    }
+
+                    @foreach (var group in groupedItems)
+                    {
+                        <div class="cart-card cart-group-card">
+                            <div class="cart-shop-header">
+                                <input type="checkbox" class="cart-checkbox shop-check me-3" checked data-shop="@group.Key">
+                                <span class="shop-name"><i class="bi bi-shop me-2 text-primary"></i> @group.Key</span>
+                            </div>
+
+                            <div class="promo-block mx-0 border-start-0 border-end-0">
+                                <i class="bi bi-truck-front-fill"></i>
+                                <span>Freeship đơn từ 300k! Giảm phí vận chuyển cho khu vực Đà Lạt & lân cận.</span>
+                            </div>
+
+                            <div class="select-all-section">
+                                <label class="select-all-label">
+                                    <input type="checkbox" class="cart-checkbox select-group-check" checked data-shop="@group.Key">
+                                    <span>Chọn tất cả</span>
+                                </label>
+                                <a href="#" class="delete-selected-link delete-group-selected" data-shop="@group.Key">
+                                    <i class="bi bi-trash me-1"></i> Xóa mục đã chọn
+                                </a>
+                            </div>
+
+                            @foreach (var item in group)
+                            {
+                                var nl = item.NguyenLieu;
+                                var details = GetDetails(item);
+                                decimal itemPrice = details.Price;
+                                string displayImage = details.ImageName;
+                                decimal originalPrice = details.OriginalPrice;
+                                bool isFlashSale = details.IsDiscounted;
+                                int itemQuantity = (int)(item.SoLuong ?? 0);
+                                decimal itemTotal = itemPrice * itemQuantity;
+                                string itemKey = GetItemKey(item);
+                                string rowId = $"item-{itemKey}";
+                                string similarContainerId = $"similar-container-{itemKey}";
+                                string tenHienThi = item.NguyenLieu.TenNguyenLieu;
+                                string tenPhanLoai = "";
+                                if (item.PhanLoaiID.HasValue && item.PhanLoai != null) { tenPhanLoai = item.PhanLoai.TenPhanLoai; }
+                                if (string.IsNullOrEmpty(displayImage)) { displayImage = "default-image.png"; }
+                                string finalImagePath = displayImage.StartsWith("~/") ? Url.Content(displayImage) : Url.Content("~/Images/NguyenLieu/" + displayImage);
+
+                                <div id="@rowId" class="cart-item-row-wrapper">
+                                    <div class="cart-item-row"
+                                         data-id="@item.NguyenLieuID"
+                                         data-phan-loai-id="@item.PhanLoaiID"
+                                         data-shop="@group.Key"
+                                         data-price="@itemPrice"
+                                         data-category-id="@nl.DanhMucID"
+                                         data-item-name="@nl.TenNguyenLieu">
+
+                                        <input type="checkbox" class="cart-checkbox cart-item-check" checked data-shop="@group.Key">
+
+                                        <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = nl.NguyenLieuID })">
+                                            <img src="@finalImagePath" class="product-image" alt="@tenHienThi" />
+                                        </a>
+
+                                        <div class="product-info">
+                                            <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = nl.NguyenLieuID })" class="product-name" title="@tenHienThi">@tenHienThi</a>
+                                            @if (!string.IsNullOrEmpty(tenPhanLoai))
+                                            {<span class="category-badge mt-1">Phân loại: @tenPhanLoai</span> }
+                                            else
+                                            { <span class="text-muted small d-block mt-1" style="font-weight: 500;">Đơn vị: @nl.DonVi</span>}
+
+                                            <div class="mt-2">
+                                                <a href="javascript:void(0)" class="similar-product-link text-primary"
+                                                   data-category-id="@nl.DanhMucID"
+                                                   data-item-id="@nl.NguyenLieuID"
+                                                   data-similar-container="#@similarContainerId">
+                                                    <i class="bi bi-magic me-1"></i> Tìm sản phẩm tương tự
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div class="text-center d-none d-md-block">
+                                            @if (isFlashSale)
+                                            {<div class="price-original">@originalPrice.ToString("N0") đ</div>}
+                                            <span class="price-current">@itemPrice.ToString("N0") đ</span>
+                                        </div>
+
+                                        <div class="quantity-control">
+                                            <button type="button" class="btn-qty btn-qty-minus" data-id="@item.NguyenLieuID" data-phan-loai-id="@item.PhanLoaiID"><i class="bi bi-dash"></i></button>
+                                            <input type="text" class="quantity-input" value="@itemQuantity" data-id="@item.NguyenLieuID" data-phan-loai-id="@item.PhanLoaiID" readonly />
+                                            <button type="button" class="btn-qty btn-qty-plus" data-id="@item.NguyenLieuID" data-phan-loai-id="@item.PhanLoaiID"><i class="bi bi-plus"></i></button>
+                                        </div>
+
+                                        <span class="item-total-price">@itemTotal.ToString("N0") đ</span>
+
+                                        <button type="button" class="btn-delete delete-item-btn" data-id="@item.NguyenLieuID" data-phan-loai-id="@item.PhanLoaiID" title="Xóa sản phẩm"><i class="bi bi-trash3-fill"></i></button>
+                                    </div>
+
+                                    <div id="@similarContainerId" class="similar-products-container">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <h6 class="m-0 text-primary fw-bold"><i class="bi bi-stars me-1"></i> Có thể bạn cũng thích</h6>
+                                        </div>
+                                        <div class="row similar-products-content g-2">
+                                            <div class="col-12 text-center text-muted py-3">Đang tải...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: CHECKOUT SIDEBAR (DESKTOP) -->
+            <div class="cart-checkout-sidebar checkout-sidebar-desktop">
+                <div class="checkout-title">
+                    <i class="bi bi-receipt"></i> Thông Tin Thanh Toán
+                </div>
+
+                <div class="checkout-row">
+                    <span class="checkout-label">Tạm tính (<span id="sidebar-item-count">0</span> sản phẩm)</span>
+                    <span class="checkout-value" id="sidebar-subtotal">0 đ</span>
+                </div>
+
+                <div class="checkout-row">
+                    <span class="checkout-label">Phí vận chuyển</span>
+                    <span class="checkout-value" id="sidebar-shipping">0 đ</span>
+                </div>
+
+                <div class="checkout-row checkout-total-row">
+                    <span class="checkout-total-label">Tổng cộng</span>
+                    <span class="checkout-total-value" id="sidebar-total">0 đ</span>
+                </div>
+
+                <a href="@Url.Action("Checkout", "GioHang_65131708")" class="btn-checkout btn-checkout-main">
+                    <i class="bi bi-credit-card me-2"></i> THANH TOÁN NGAY
+                </a>
+
+                <div class="checkout-shipping-note">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Lưu ý:</strong> Freeship cho đơn hàng từ 300.000đ trong khu vực Đà Lạt & lân cận
+                </div>
+            </div>
+
+            <!-- MOBILE CHECKOUT BAR -->
+            <div class="cart-checkout-sidebar checkout-sidebar-mobile">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <div class="checkout-label">Tổng thanh toán</div>
+                        <div class="checkout-total-value" id="sidebar-total-mobile">0 đ</div>
+                    </div>
+                    <a href="@Url.Action("Checkout", "GioHang_65131708")" class="btn-checkout btn-checkout-main" style="width: auto; margin-top: 0; padding: 12px 32px; font-size: 1rem;">
+                        THANH TOÁN
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function formatCurrency(number) {
+            return number.toLocaleString('vi-VN') + ' đ';
+        }
+
+        $(document).ready(function () {
+            if (typeof toastr === 'undefined') {
+                window.toastr = { success: function(msg) { console.log(msg); }, error: function(msg) { alert(msg); } };
+            }
+
+            function getBaseShippingFee() {
+                var addr = $("#userAddressHidden").val().toLowerCase();
+                if (addr.includes("đồi chè") || addr.includes("cầu đất")) return 0;
+                if (addr.includes("phường 1") || addr.includes("phường 2") || addr.includes("hòa bình")) return 15000;
+                if (addr.includes("lâm đồng") || addr.includes("đà lạt") || addr.includes("đức trọng") || addr.includes("lạc dương") || addr.includes("bảo lộc") || addr.includes("di linh") || addr.includes("đơn dương") || addr.includes("lâm hà")) return 25000;
+                return 30000;
+            }
+            var baseFee = getBaseShippingFee();
+
+            function updateCartTotal() {
+                var totalTypes = 0;
+                var subTotal = 0;
+                var totalItemsInCart = $(".cart-item-row").length;
+                
+                if (totalItemsInCart === 0) {
+                    $("#cart-content-wrapper").hide();
+                    $("#empty-cart-container").fadeIn();
+                    return;
+                }
+                
+                $(".cart-item-check").each(function () {
+                    var $chk = $(this);
+                    if ($chk.is(":checked") && !$chk.hasClass("shop-check") && !$chk.hasClass("select-group-check")) {
+                        var $row = $chk.closest(".cart-item-row-wrapper").find(".cart-item-row");
+                        var price = parseFloat($row.data("price"));
+                        var qty = parseInt($row.find(".quantity-input").val());
+                        subTotal += (price * qty);
+                        totalTypes++;
+                        $row.find(".item-total-price").text(formatCurrency(price * qty));
+                    }
+                });
+                
+                var shipFee = 0;
+                if (totalTypes > 0) { 
+                    if (subTotal >= 300000) { 
+                        shipFee = 0; 
+                    } else { 
+                        shipFee = baseFee; 
+                    } 
+                }
+                
+                var finalTotal = subTotal + shipFee;
+                
+                $("#sidebar-item-count").text(totalTypes);
+                $("#sidebar-subtotal").text(formatCurrency(subTotal));
+                $("#sidebar-shipping").text(formatCurrency(shipFee));
+                $("#sidebar-total").text(formatCurrency(finalTotal));
+                $("#sidebar-total-mobile").text(formatCurrency(finalTotal));
+                
+                if (totalTypes === 0) { 
+                    $(".btn-checkout-main").addClass("disabled"); 
+                } else { 
+                    $(".btn-checkout-main").removeClass("disabled"); 
+                }
+            }
+
+            function checkEmptyCart() {
+                $(".cart-group-card").each(function() {
+                    if ($(this).find(".cart-item-row-wrapper").length === 0) { 
+                        $(this).remove(); 
+                    }
+                });
+                
+                if ($(".cart-item-row-wrapper").length === 0) {
+                    $("#cart-content-wrapper").fadeOut(300, function() {
+                        $("#empty-cart-container").fadeIn(300);
+                    });
+                }
+            }
+
+            var timer;
+            function ajaxUpdate(id, qty, $input) {
+                var $row = $input.closest(".cart-item-row");
+                var phanLoaiId = $input.data("phan-loai-id") || null;
+                
+                if (qty <= 0) {
+                    Swal.fire({
+                        title: 'Bạn chắc chứ?', 
+                        text: "Sản phẩm này sẽ 'bay màu' khỏi giỏ hàng!", 
+                        icon: 'warning', 
+                        showCancelButton: true, 
+                        confirmButtonColor: '#ff416c', 
+                        cancelButtonColor: '#6c757d', 
+                        confirmButtonText: 'Xóa ngay', 
+                        cancelButtonText: 'Giữ lại'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            var $wrapper = $input.closest(".cart-item-row-wrapper");
+                            $.post("@Url.Action("XoaKhoiGio", "GioHang_65131708")", { nguyenLieuID: id, phanLoaiID: phanLoaiId }, function(res) {
+                                if(res.success) {
+                                    Swal.fire({ title: 'Đã xóa!', text: 'Giỏ hàng đã nhẹ đi một chút.', icon: 'success', timer: 1500, showConfirmButton: false });
+                                    if ($wrapper.length) { 
+                                        $wrapper.slideUp(300, function() { 
+                                            $(this).remove(); 
+                                            checkEmptyCart(); 
+                                            updateCartTotal(); 
+                                        }); 
+                                    }
+                                    if (res.totalItems !== undefined && res.totalItems !== null) { 
+                                        $(document).trigger('cart:updated', [res.totalItems]); 
+                                    }
+                                } else { 
+                                    toastr.error(res.message); 
+                                    $input.val(1); 
+                                    updateCartTotal(); 
+                                }
+                            });
+                        } else { 
+                            $input.val(1); 
+                            updateCartTotal(); 
+                        }
+                    });
+                    return;
+                }
+                
+                updateCartTotal();
+                clearTimeout(timer);
+                timer = setTimeout(function() {
+                    $.post("@Url.Action("CapNhatSoLuong", "GioHang_65131708")", { nguyenLieuID: id, soLuong: qty, phanLoaiID: phanLoaiId }, function(res) {
+                        if(res.success) {
+                            $row.find(".item-total-price").text(res.itemTotal + " đ");
+                            if (res.totalItems !== undefined && res.totalItems !== null) { 
+                                $(document).trigger('cart:updated', [res.totalItems]); 
+                            }
+                            updateCartTotal();
+                        } else { 
+                            toastr.error(res.message); 
+                            var oldQty = parseInt($input.val()) - 1; 
+                            $input.val(oldQty > 0 ? oldQty : 1); 
+                            updateCartTotal(); 
+                        }
+                    });
+                }, 500);
+            }
+
+            $(document).on("click", ".btn-qty-plus", function() { 
+                var $input = $(this).siblings(".quantity-input"); 
+                var id = $(this).data("id"); 
+                var val = parseInt($input.val()) + 1; 
+                $input.val(val); 
+                ajaxUpdate(id, val, $input); 
+            });
+            
+            $(document).on("click", ".btn-qty-minus", function() { 
+                var $input = $(this).siblings(".quantity-input"); 
+                var id = $(this).data("id"); 
+                var val = parseInt($input.val()) - 1; 
+                $input.val(val); 
+                ajaxUpdate(id, val, $input); 
+            });
+            
+            $(".cart-item-check").change(function() { 
+                var shopKey = $(this).data("shop"); 
+                var allShopItems = $(`.cart-item-check[data-shop='${shopKey}']`).length; 
+                var allChecked = $(`.cart-item-check[data-shop='${shopKey}']:checked`).length; 
+                $(`.shop-check[data-shop='${shopKey}']`).prop("checked", allShopItems === allChecked); 
+                $(`.select-group-check[data-shop='${shopKey}']`).prop("checked", allShopItems === allChecked); 
+                updateCartTotal(); 
+            });
+            
+            $(".shop-check, .select-group-check").change(function() { 
+                var isChecked = $(this).is(":checked"); 
+                var shopKey = $(this).data("shop"); 
+                $(`.cart-item-check[data-shop='${shopKey}']`).prop("checked", isChecked); 
+                $(`.shop-check[data-shop='${shopKey}']`).prop("checked", isChecked); 
+                $(`.select-group-check[data-shop='${shopKey}']`).prop("checked", isChecked); 
+                updateCartTotal(); 
+            });
+
+            $(".delete-item-btn").click(function() {
+                var id = $(this).data("id"); 
+                var phanLoaiId = $(this).data("phan-loai-id") || null; 
+                var $row = $(this).closest(".cart-item-row-wrapper");
+                
+                Swal.fire({ 
+                    title: 'Xóa sản phẩm?', 
+                    text: "Bạn có chắc chắn muốn xóa sản phẩm này?", 
+                    icon: 'warning', 
+                    showCancelButton: true, 
+                    confirmButtonColor: '#ff416c', 
+                    cancelButtonColor: '#6c757d', 
+                    confirmButtonText: 'Đồng ý xóa', 
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) { 
+                        $.post("@Url.Action("XoaKhoiGio", "GioHang_65131708")", { nguyenLieuID: id, phanLoaiID: phanLoaiId }).done(function(res) { 
+                            Swal.fire({ title: 'Đã xóa!', text: 'Sản phẩm đã biến mất.', icon: 'success', timer: 1500, showConfirmButton: false }); 
+                            $row.slideUp(300, function() { 
+                                $(this).remove(); 
+                                checkEmptyCart(); 
+                                updateCartTotal(); 
+                            }); 
+                            if (res && res.totalItems !== undefined && res.totalItems !== null) { 
+                                $(document).trigger('cart:updated', [res.totalItems]); 
+                            } 
+                        }).fail(function() { 
+                            Swal.fire('Lỗi!', 'Không thể xóa sản phẩm.', 'error'); 
+                            setTimeout(function(){ window.location.reload(); }, 1500); 
+                        }); 
+                    }
+                });
+            });
+
+            $(".delete-group-selected").click(function(e) {
+                e.preventDefault(); 
+                var shopKey = $(this).data("shop");
+                var itemsToDelete = []; 
+                
+                $(`.cart-item-check[data-shop='${shopKey}']:checked`).each(function() { 
+                    var $rowWrapper = $(this).closest(".cart-item-row-wrapper"); 
+                    var $row = $rowWrapper.find(".cart-item-row"); 
+                    itemsToDelete.push({ 
+                        id: $row.data("id"), 
+                        phanLoaiId: $row.data("phan-loai-id") || null, 
+                        row: $rowWrapper 
+                    }); 
+                });
+                
+                if (itemsToDelete.length > 0) { 
+                    Swal.fire({ 
+                        title: 'Xóa ' + itemsToDelete.length + ' sản phẩm?', 
+                        text: "Hành động này không thể hoàn tác!", 
+                        icon: 'warning', 
+                        showCancelButton: true, 
+                        confirmButtonColor: '#ff416c', 
+                        cancelButtonColor: '#6c757d', 
+                        confirmButtonText: 'Xóa tất cả', 
+                        cancelButtonText: 'Hủy'
+                    }).then((result) => { 
+                        if (result.isConfirmed) { 
+                            var deletePromises = []; 
+                            itemsToDelete.forEach(function(item) { 
+                                deletePromises.push($.post("@Url.Action("XoaKhoiGio", "GioHang_65131708")", { nguyenLieuID: item.id, phanLoaiID: item.phanLoaiId })); 
+                                item.row.remove(); 
+                            }); 
+                            
+                            $.when.apply($, deletePromises).done(function() { 
+                                Swal.fire({ title: 'Sạch sẽ!', text: 'Đã xóa các sản phẩm đã chọn.', icon: 'success' }); 
+                                checkEmptyCart(); 
+                                updateCartTotal(); 
+                            }).fail(function() { 
+                                Swal.fire('Có lỗi!', 'Một số sản phẩm không thể xóa.', 'error'); 
+                                setTimeout(function(){ window.location.reload(); }, 1500); 
+                            }); 
+                        } 
+                    }); 
+                } else { 
+                    Swal.fire({ title: 'Chưa chọn gì cả', text: 'Vui lòng chọn ít nhất một sản phẩm để xóa.', icon: 'info' }); 
+                }
+            });
+
+            // SIMILAR PRODUCTS
+            var similarCache = {};
+            $(document).on('click', '.similar-product-link', function (e) {
+                e.preventDefault();
+                var $link = $(this);
+                var categoryID = $link.data('category-id');
+                var currentItemID = $link.data('item-id');
+                var similarContainerSelector = $link.data('similar-container');
+                var $container = $(similarContainerSelector);
+                var $content = $container.find('.similar-products-content');
+                var cacheKey = categoryID + '-' + currentItemID;
+
+                if ($container.is(':visible')) {
+                    $container.slideUp(200);
+                    return;
+                }
+                $('.similar-products-container:visible').slideUp(200);
+
+                if (!similarCache[cacheKey]) {
+                    $container.slideDown(200);
+                    $content.html('<div class="col-12 text-center text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div> Đang tải gợi ý...</div>');
+
+                    $.ajax({
+                        url: '@Url.Action("LaySanPhamTuongTu", "GioHang_65131708")',
+                        type: 'GET',
+                        data: { danhMucID: categoryID, currentItemID: currentItemID },
+                        dataType: 'json',
+                        success: function (res) {
+                            var html = '';
+                            if (res.success && res.items.length > 0) {
+                                $.each(res.items, function (index, item) {
+                                    var imgName = item.HinhAnh ? item.HinhAnh : "default-image.png";
+                                    var imageUrl = '@Url.Content("~/Images/NguyenLieu/")' + imgName;
+                                    var detailUrl = '@Url.Action("Details", "SanPham_65131708")' + '/' + item.NguyenLieuID;
+
+                                    html += `
+                                        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                            <div class="similar-product-card h-100">
+                                                <div class="similar-product-img-wrapper">
+                                                    <img src="${imageUrl}" alt="${item.TenNguyenLieu}"
+                                                         onerror="this.onerror=null;this.src='@Url.Content("~/Images/default-image.png")';" />
+                                                </div>
+                                                <div class="p-2">
+                                                    <a href="${detailUrl}" target="_blank" class="d-block text-dark text-decoration-none fw-bold small text-truncate mb-1" title="${item.TenNguyenLieu}">${item.TenNguyenLieu}</a>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="text-danger fw-bold small">${formatCurrency(item.Gia)}</span>
+                                                        <button type="button" class="btn btn-sm btn-outline-primary btn-add-similar border-0" data-id="${item.NguyenLieuID}" title="Thêm vào giỏ">
+                                                            <i class="bi bi-plus-lg"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                                similarCache[cacheKey] = html;
+                            } else {
+                                html = '<div class="col-12 text-center text-muted small py-3">Chưa có sản phẩm tương tự nào.</div>';
+                            }
+                            $content.html(html);
+                        },
+                        error: function () {
+                            $content.html('<div class="col-12 text-center text-danger small">Không tải được dữ liệu.</div>');
+                        }
+                    });
+                } else {
+                    $content.html(similarCache[cacheKey]);
+                    $container.slideDown(200);
+                }
+            });
+
+            $(document).on('click', '.btn-add-similar', function () {
+                var id = $(this).data('id');
+                var $button = $(this);
+                $button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" style="width: 0.8rem; height: 0.8rem;"></span>');
+                $.post("@Url.Action("ThemVaoGio", "GioHang_65131708")", { nguyenLieuID: id, soLuong: 1, phanLoaiID: null }, function (res) {
+                    if (res.success) {
+                        toastr.success(res.message);
+                        $button.removeClass('btn-outline-primary').addClass('btn-success').html('<i class="bi bi-check"></i>');
+                        if (res.totalItems !== undefined && res.totalItems !== null) {
+                            $(document).trigger('cart:updated', [res.totalItems]);
+                        }
+                        setTimeout(function(){ window.location.reload(); }, 1000);
+                    } else {
+                        toastr.error(res.message);
+                        $button.prop('disabled', false).html('<i class="bi bi-plus-lg"></i>');
+                    }
+                });
+            });
+
+            updateCartTotal();
+        });
+    </script>
+}

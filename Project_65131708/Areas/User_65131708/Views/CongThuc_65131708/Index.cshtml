@@ -1,0 +1,1139 @@
+﻿@model IEnumerable<Project_65131708.Models.MonAn>
+@using Project_65131708.Models
+
+@{
+    ViewBag.Title = "Thực Đơn Hôm Nay";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    const int ItemsPerPage = 9;
+    ViewBag.ItemsPerPage = ItemsPerPage;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    /* === CẤU HÌNH BIẾN MÀU SẮC === */
+    :root {
+        /* ĐÃ ĐỔI: Màu chủ đạo sang #3FBF16 */
+        --primary-color: #3FBF16;
+        --secondary-color: #4ecdc4;
+        --dark-text: #2d3436;
+        --light-text: #636e72;
+        --bg-color: #f7f9fc;
+        --card-radius: 20px;
+        --card-bg: #ffffff; /* Default light mode card background */
+        /* ĐÃ ĐỔI: Màu nền nút phân trang active */
+        --pagination-active-bg: #3FBF16;
+        --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    [data-theme="dark"] {
+        --dark-text: #f1f1f1;
+        --light-text: #b0b0b0;
+        --bg-color: #121212;
+        --card-bg: #1e1e1e; /* Dark mode card background */
+    }
+
+    body {
+        background-color: var(--bg-color);
+        font-family: 'Inter', sans-serif;
+        color: var(--dark-text);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= HERO SECTION (VUÔNG GÓC) ================= */
+    .hero-section {
+        position: relative;
+        border-radius: 0;
+        overflow: hidden;
+        margin-bottom: 3rem;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        transform: translateZ(0);
+    }
+
+    .carousel-item { height: 500px; }
+    .carousel-item img {
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.7);
+        transition: transform 3s ease;
+    }
+
+    .carousel-item.active img {
+        transform: scale(1.05);
+    }
+
+    .hero-caption {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        width: 100%;
+        z-index: 2;
+    }
+
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        color: white;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        opacity: 0;
+        transform: translateY(30px);
+        animation: heroFadeUp 0.8s ease forwards 0.3s;
+    }
+
+    .hero-desc {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: heroFadeUp 0.8s ease forwards 0.5s;
+    }
+
+    .hero-btn-group {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: heroFadeUp 0.8s ease forwards 0.7s;
+    }
+
+    @@keyframes heroFadeUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-btn {
+        padding: 12px 35px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: var(--transition);
+        border: none;
+        margin: 0 10px;
+        text-decoration: none;
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: 0.5s;
+    }
+    .hero-btn:hover::after { left: 100%; }
+
+    /* Nút Carousel Tròn */
+    .carousel-control-prev, .carousel-control-next {
+        width: 50px; height: 50px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        top: 50%; transform: translateY(-50%);
+        opacity: 0.8; z-index: 10; margin: 0 20px;
+        border: 1px solid rgba(255,255,255,0.4);
+        backdrop-filter: blur(4px);
+        transition: var(--transition);
+    }
+
+    .carousel-control-prev:hover, .carousel-control-next:hover {
+        background-color: rgba(255, 255, 255, 0.8);
+        color: var(--primary-color);
+        transform: translateY(-50%) scale(1.1);
+        opacity: 1;
+    }
+
+    .btn-primary-custom { background: var(--primary-color); color: white; }
+    /* Cập nhật màu hover và shadow cho nút chính */
+    .btn-primary-custom:hover {
+        background: #32a813; /* Màu xanh đậm hơn một chút khi hover */
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(63, 191, 22, 0.4);
+    }
+
+    .btn-outline-custom { background: transparent; border: 2px solid white; color: white; }
+    .btn-outline-custom:hover { background: white; color: var(--dark-text); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 255, 255, 0.3); }
+
+    /* ================= FILTERS ================= */
+    .filter-container {
+        background: var(--card-bg);
+        padding: 1.5rem;
+        border-radius: var(--card-radius);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        position: sticky; top: 20px; z-index: 5;
+    }
+
+    .filter-header {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #f1f1f1;
+        padding-bottom: 0.5rem;
+    }
+
+    .filter-group-title {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .filter-scroll-box {
+        max-height: 200px; overflow-y: auto; padding-right: 5px;
+        border: 1px solid #f0f0f0; border-radius: 8px; padding: 10px;
+    }
+
+    .filter-scroll-box::-webkit-scrollbar { width: 5px; }
+    .filter-scroll-box::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+    .filter-scroll-box::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+    .filter-item {
+        display: flex; align-items: center; margin-bottom: 8px;
+        cursor: pointer; padding: 4px 0;
+        transition: transform 0.2s ease;
+    }
+    .filter-item:hover { transform: translateX(5px); }
+    .filter-item:hover .filter-text { color: var(--primary-color); }
+    .filter-item input[type="checkbox"] { display: none; }
+
+    .checkmark {
+        width: 18px; height: 18px; border: 2px solid #ced6e0; border-radius: 4px;
+        margin-right: 10px; position: relative; background: white;
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        flex-shrink: 0;
+    }
+
+    .filter-item input:checked + .checkmark {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        transform: scale(1.1);
+    }
+
+    .checkmark::after {
+        content: ""; position: absolute; display: none; left: 5px; top: 1px;
+        width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    .filter-item input:checked + .checkmark::after { display: block; }
+
+    .filter-text { font-size: 0.9rem; color: var(--light-text); font-weight: 500; transition: color 0.2s; }
+    .filter-item input:checked ~ .filter-text { color: var(--dark-text); font-weight: 600; }
+
+    .btn-apply-filter {
+        width: 100%; padding: 10px; margin-top: 15px; border: none;
+        background: var(--primary-color); color: white; border-radius: 8px;
+        font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease;
+        cursor: pointer; box-shadow: 0 2px 8px rgba(63, 191, 22, 0.3);
+    }
+    .btn-apply-filter:hover { 
+        background: #32a813; 
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(63, 191, 22, 0.4);
+    }
+
+    .btn-clear-filter {
+        width: 100%; padding: 8px; margin-top: 10px; border: 1px solid #eee;
+        background: #f8f9fa; color: var(--light-text); border-radius: 8px;
+        font-size: 0.9rem; transition: all 0.2s ease;
+    }
+    .btn-clear-filter:hover { background: #e9ecef; color: var(--dark-text); }
+
+    /* ================= RECIPE CARDS ================= */
+    .recipe-card-wrapper {
+        margin-bottom: 30px; opacity: 0;
+        animation: fadeInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .recipe-card {
+        background: var(--card-bg); border-radius: var(--card-radius); overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: var(--transition);
+        height: 100%; position: relative; border: 1px solid rgba(0,0,0,0.03);
+        display: flex; flex-direction: column; will-change: transform; transform: translateZ(0);
+    }
+
+    .recipe-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255,255,255, 0.3), transparent);
+        transition: 0.6s;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .recipe-card:hover::before { left: 100%; }
+
+    .recipe-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .img-container { position: relative; overflow: hidden; height: 220px; background-color: #eee; }
+
+    .card-img-top {
+        height: 100%; width: 100%; object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        -webkit-backface-visibility: hidden;
+    }
+
+    .recipe-card:hover .card-img-top { transform: scale(1.1); }
+
+    .badge-overlay { position: absolute; top: 15px; left: 15px; z-index: 2; display: flex; gap: 5px; }
+
+    .badge-custom {
+        padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+        text-transform: uppercase; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        /* Badge Hot vẫn giữ màu đỏ cho đúng ý nghĩa, nếu muốn xanh luôn thì đổi thành var(--primary-color) */
+        background: rgba(255, 71, 87, 0.95);
+        animation: pulseBadge 2s infinite;
+    }
+
+    @@keyframes pulseBadge {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .badge-new { background: rgba(55, 66, 250, 0.95); }
+
+    .level-badge {
+        position: absolute; bottom: 15px; right: 15px;
+        background: rgba(255,255,255,0.95); color: var(--dark-text);
+        padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 600;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .card-body-custom { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+
+    .recipe-name {
+        font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700;
+        margin-bottom: 0.5rem; color: var(--dark-text); transition: color 0.2s;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .recipe-card:hover .recipe-name { color: var(--primary-color); }
+
+    .recipe-desc {
+        font-size: 0.9rem; color: var(--light-text); line-height: 1.6; margin-bottom: 1.5rem;
+        flex-grow: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .card-footer-custom {
+        display: flex; justify-content: space-between; align-items: center;
+        padding-top: 1rem; border-top: 1px solid #f1f1f1;
+    }
+
+    .time-info {
+        display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--light-text); font-weight: 500;
+    }
+    .time-info i { color: var(--primary-color); }
+
+    .view-btn {
+        width: 35px; height: 35px; border-radius: 50%; background: #f1f2f6;
+        display: flex; align-items: center; justify-content: center; color: var(--dark-text);
+        transition: all 0.3s ease;
+    }
+
+    .recipe-card:hover .view-btn {
+        background: var(--primary-color);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    /* ================= PAGINATION STYLE (COLOR UPDATED #3FBF16) ================= */
+    .pagination-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        gap: 8px; /* Khoảng cách giữa các nút */
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pagination .page-item {
+        margin: 0;
+    }
+
+    .pagination .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%; /* Nút tròn */
+        border: 1px solid #eee; /* Viền mờ */
+        background-color: white;
+        color: #999;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .pagination .page-link:hover {
+        background-color: #f5f5f5;
+        color: var(--dark-text);
+        border-color: #ddd;
+    }
+
+    /* Nút Active (Màu xanh #3FBF16) */
+    .pagination .page-item.active .page-link {
+        background-color: var(--pagination-active-bg);
+        color: white;
+        border-color: var(--pagination-active-bg);
+        /* Bóng đổ màu xanh lá nhẹ tương ứng */
+        box-shadow: 0 4px 10px rgba(63, 191, 22, 0.4);
+    }
+
+    /* Nút Disabled */
+    .pagination .page-item.disabled .page-link {
+        color: #ddd;
+        background-color: #fcfcfc;
+        pointer-events: none;
+        border-color: #f0f0f0;
+    }
+
+    .pagination-info {
+        font-size: 0.95rem;
+        color: var(--light-text);
+        font-weight: 500;
+    }
+
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @@media (max-width: 991px) { .filter-container { margin-bottom: 2rem; } .hero-title { font-size: 2.5rem; } }
+
+    /* ================= EMPTY STATE / NO RESULTS ================= */
+    .empty-state-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        margin: 3rem 0;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        animation: floatIcon 3s ease-in-out infinite;
+        opacity: 0.9;
+    }
+
+    @@keyframes floatIcon {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .empty-state-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-description {
+        font-size: 1rem;
+        color: var(--light-text);
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+    }
+
+    .empty-state-btn {
+        background: var(--primary-color);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(63, 191, 22, 0.3);
+    }
+
+    .empty-state-btn:hover {
+        background: #32a813;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(63, 191, 22, 0.4);
+    }
+
+    /* ================= RESPONSIVE DESIGN ================= */
+    
+    /* Tablet & Below (iPad & Mobile) */
+    @@media (max-width: 991px) {
+        .hero-section { margin-bottom: 2rem; }
+        .filter-container { margin-bottom: 2rem; position: static; }
+        .hero-title { font-size: 2.5rem; }
+        .hero-desc { font-size: 1rem; }
+        .carousel-item { height: 450px; }
+    }
+
+    /* Tablet (iPad) */
+    @@media (min-width: 768px) and (max-width: 991px) {
+        .hero-caption {
+            left: 5%;
+            max-width: 480px;
+            padding: 2rem 2.5rem;
+        }
+        
+        .hero-title { font-size: 2.8rem; }
+        
+        .recipe-card { margin-bottom: 20px; }
+        
+        .filter-container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+    }
+
+    /* Mobile */
+    @@media (max-width: 767px) {
+        /* Carousel Mobile */
+        .hero-section {
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .carousel-item { height: 400px; }
+        
+        .hero-caption {
+            position: relative;
+            left: 0;
+            top: auto;
+            transform: none;
+            width: 100%;
+            max-width: 100%;
+            margin-top: -80px;
+            padding: 1.5rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            border-left: none;
+            border-radius: 0 0 16px 16px;
+            animation: none;
+        }
+        
+        .hero-title {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+        
+        .hero-desc {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero-btn-group {
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .hero-btn {
+            width: 100%;
+            padding: 12px 30px;
+            font-size: 0.85rem;
+        }
+        
+        /* Navigation Buttons */
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 45px;
+            height: 45px;
+            margin: 0 10px;
+        }
+        
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Indicators */
+        .carousel-indicators {
+            bottom: 15px;
+        }
+        
+        .carousel-indicators [data-bs-target] {
+            width: 10px;
+            height: 10px;
+            margin: 0 5px;
+        }
+        
+        .carousel-indicators .active {
+            width: 30px;
+        }
+        
+        /* Filter Section */
+        .filter-container {
+            margin-bottom: 0;
+            padding: 1.25rem;
+        }
+        
+        #sidebarMainWrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: white;
+            z-index: 10000;
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideRight 0.3s ease-out;
+        }
+        
+        #sidebarMainWrapper.open {
+            display: block;
+        }
+        
+        @@keyframes slideRight {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .filter-header {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-scroll-box {
+            max-height: 150px;
+        }
+        
+        /* Recipe Cards - Full Width on Small Mobile */
+        .recipe-card-wrapper {
+            margin-bottom: 20px;
+        }
+        
+        .img-container { height: 200px; }
+        
+        .recipe-name { font-size: 1.1rem; }
+        
+        .recipe-desc { font-size: 0.85rem; }
+        
+        /* Pagination */
+        .pagination .page-link {
+            width: 35px;
+            height: 35px;
+            font-size: 0.85rem;
+        }
+        
+        .pagination-info { font-size: 0.85rem; }
+        
+        /* Empty State */
+        .empty-state-icon { font-size: 3.5rem; }
+        
+        .empty-state-title { font-size: 1.4rem; }
+        
+        .empty-state-description { font-size: 0.9rem; }
+    }
+
+    /* Extra Small Mobile */
+    @@media (max-width: 575px) {
+        .carousel-item { height: 280px; } /* Reduced height for better visibility */
+        
+        .hero-caption {
+            padding: 1rem;
+            margin-top: -50px;
+        }
+        
+        .hero-title {
+            font-size: 1.75rem;
+        }
+        
+        .hero-desc {
+            font-size: 0.85rem;
+        }
+        
+        .hero-btn {
+            padding: 10px 25px;
+            font-size: 0.8rem;
+        }
+        
+        /* Recipe Cards - 1 column for very small screens */
+        .col-md-6 {
+            -ms-flex: 0 0 100%;
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        
+        .img-container { height: 180px; }
+        
+        .filter-group-title { font-size: 0.85rem; }
+        
+        .btn-apply-filter,
+        .btn-clear-filter {
+            font-size: 0.85rem;
+            padding: 8px;
+        }
+    }
+
+    /* Landscape Mobile */
+    @@media (max-width: 767px) and (orientation: landscape) {
+        .carousel-item { height: 300px; }
+        
+        .hero-caption {
+            margin-top: -50px;
+            padding: 1rem;
+        }
+        
+        .hero-title { font-size: 1.5rem; }
+        .hero-desc { font-size: 0.8rem; }
+        .hero-btn { padding: 8px 20px; }
+    }
+</style>
+
+
+@section Hero {
+    <div id="heroCarousel" class="carousel slide hero-section" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="~/Images/chickent.jpg" class="d-block w-100" alt="Hotpot" loading="lazy">
+                <div class="hero-caption">
+                    <h1 class="hero-title">Đánh thức vị giác của bạn</h1>
+                    <p class="hero-desc text-white mb-4 fs-5" style="opacity: 0.9">Khám phá hàng trăm công thức nấu ăn độc đáo</p>
+                    <div class="hero-btn-group">
+                        <a href="@Url.Action("Index", "SanPham_65131708", new { area = "User_65131708" })" class="hero-btn btn-primary-custom">Mua Nguyên Liệu</a>
+                        <a href="#foodContainer" class="hero-btn btn-outline-custom">Xem Công Thức</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="~/Images/tes.jpg" class="d-block w-100" alt="Seafood" loading="lazy">
+                <div class="hero-caption">
+                    <h1 class="hero-title">Tươi ngon mỗi ngày</h1>
+                    <p class="hero-desc text-white mb-4 fs-5" style="opacity: 0.9">Nguyên liệu sạch, bữa ăn an toàn cho gia đình</p>
+                    <div class="hero-btn-group">
+                        <a href="@Url.Action("Index", "SanPham_65131708", new { area = "User_65131708" })" class="hero-btn btn-primary-custom">Mua Nguyên Liệu</a>
+                        <a href="#foodContainer" class="hero-btn btn-outline-custom">Xem Công Thức</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+}
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-3">
+            <div id="sidebarMainWrapper">
+                <!-- Mobile Close Button -->
+                <div class="d-lg-none text-end mb-3">
+                    <button class="btn btn-outline-secondary rounded-circle" onclick="toggleMobileSidebar()"><i class="bi bi-x-lg"></i></button>
+                </div>
+            
+                <div class="filter-container">
+                <div class="filter-header">
+                    <i class="bi bi-funnel"></i> Bộ Lọc
+                </div>
+
+                <div class="mb-4">
+                    <div class="filter-group-title">Loại Món Ăn</div>
+                    <div id="categoryFilters" class="filter-scroll-box">
+                        <label class="filter-item">
+                            <input type="checkbox" id="category-all" class="category-filter" value="" checked>
+                            <span class="checkmark"></span>
+                            <span class="filter-text">Tất cả</span>
+                        </label>
+                        @{
+                            var categories = ViewBag.LoaiMons as IEnumerable<Project_65131708.Models.LoaiMon>;
+                            if (categories != null)
+                            {
+                                foreach (var item in categories)
+                                {
+                                    <label class="filter-item">
+                                        <input type="checkbox" id="cat-@item.LoaiMonID" class="category-filter" value="@item.LoaiMonID">
+                                        <span class="checkmark"></span>
+                                        <span class="filter-text">@item.TenLoai</span>
+                                    </label>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="filter-group-title">Độ Khó</div>
+                    <div id="difficultyFilters" class="filter-scroll-box">
+                        <label class="filter-item">
+                            <input type="checkbox" id="dif-all" class="difficulty-filter" value="" checked>
+                            <span class="checkmark"></span>
+                            <span class="filter-text">Tất cả</span>
+                        </label>
+                        @{
+                            var levels = ViewBag.MucDos as IEnumerable<Project_65131708.Models.MucDo>;
+                            if (levels != null)
+                            {
+                                foreach (var item in levels)
+                                {
+                                    <label class="filter-item">
+                                        <input type="checkbox" id="dif-@item.MucDoID" class="difficulty-filter" value="@item.MucDoID">
+                                        <span class="checkmark"></span>
+                                        <span class="filter-text">@item.TenMucDo</span>
+                                    </label>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+
+                <button class="btn-apply-filter" onclick="applyFiltersManually()">
+                    <i class="bi bi-check-circle me-2"></i>Áp dụng
+                </button>
+
+                <button class="btn-clear-filter" onclick="clearAllFilters()">
+                    <i class="bi bi-arrow-counterclockwise"></i> Đặt lại bộ lọc
+                </button>
+            </div>
+            </div> <!-- End sidebarMainWrapper -->
+        </div>
+
+        <div class="col-lg-9">
+            <div class="text-center mb-5">
+                <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; margin-bottom: 0.5rem; color: var(--dark-text);">Danh Sách Món Ăn</h2>
+                <span style="color: var(--light-text);">Hiển thị các công thức ngon nhất</span>
+                
+                <!-- Mobile Filter Button -->
+                <button class="btn btn-success d-lg-none mt-3 rounded-pill" onclick="toggleMobileSidebar()">
+                    <i class="bi bi-funnel-fill me-2"></i> Bộ Lọc & Tìm Kiếm
+                </button>
+            </div>
+
+            <div class="row" id="foodContainer">
+                @{ 
+                    int index = 0; 
+                    int? hotMucDoId = null;
+                    var mucDos = ViewBag.MucDos as IEnumerable<Project_65131708.Models.MucDo>;
+                    if (mucDos != null) {
+                        var hot = mucDos.FirstOrDefault(m => m.TenMucDo != null && m.TenMucDo.ToLower().Contains("hot"));
+                        if (hot != null) { hotMucDoId = hot.MucDoID; }
+                    }
+                }
+                @foreach (var item in Model)
+                {
+                    var isNewItem = (DateTime.Now - item.NgayTao).TotalDays <= 7;
+                    var isHotItem = item.LuotXem.HasValue && item.LuotXem.Value >= 100;
+                    
+                    string difIds = (item.MucDoID ?? 0).ToString();
+                    if (isHotItem && hotMucDoId.HasValue) {
+                        difIds += " " + hotMucDoId.Value;
+                    }
+
+                    <div class="col-lg-4 col-md-6 mb-4 food-card recipe-card-wrapper"
+                         data-index="@index"
+                         data-category="@(item.LoaiMonID ?? 0)"
+                         data-difficulty="@difIds"
+                         style="animation-delay: @(index * 0.08)s;">
+
+                        <a href="@Url.Action("Details", "CongThuc_65131708", new { id = item.MonAnID, area = "User_65131708" })" class="text-decoration-none h-100 d-block">
+                            <div class="recipe-card">
+                                <div class="img-container">
+                                    <img src="~/Images/@item.HinhAnh" class="card-img-top" alt="@item.TenMon"
+                                         loading="lazy"
+                                         onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
+
+                                    <div class="badge-overlay">
+                                        @{
+                                            var isNew = (DateTime.Now - item.NgayTao).TotalDays <= 7;
+                                            var isHot = item.LuotXem.HasValue && item.LuotXem.Value >= 100;
+                                        }
+                                        @if (isHot)
+                                        {<span class="badge-custom badge-hot"><i class="bi bi-fire"></i> Hot</span>}
+                                        @if (isNew)
+                                        {<span class="badge-custom badge-new">New</span>}
+                                    </div>
+
+                                    <div class="level-badge d-flex gap-2">
+                                        @if (item.MucDo != null)
+                                        {
+                                            <span><i class="bi bi-bar-chart-fill text-warning"></i> @item.MucDo.TenMucDo</span>
+                                        }
+                                        @if (item.LoaiMon != null)
+                                        {
+                                            <span><i class="bi bi-tag-fill text-primary"></i> @item.LoaiMon.TenLoai</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="card-body-custom">
+                                    <h5 class="recipe-name">@item.TenMon</h5>
+                                    <p class="recipe-desc">@(string.IsNullOrEmpty(item.MoTa) ? "Một món ăn tuyệt vời cho gia đình..." : item.MoTa)</p>
+
+                                    <div class="card-footer-custom">
+                                        <div class="time-info">
+                                            <i class="bi bi-stopwatch-fill"></i> @item.ThoiGianNau phút
+                                        </div>
+                                        <div class="view-btn">
+                                            <i class="bi bi-arrow-right"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    { index++; }
+                }
+            </div>
+
+            <div id="noResults" class="empty-state-container" style="display:none;">
+                <div class="empty-state-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="empty-state-title">Không tìm thấy món ăn nào phù hợp</h3>
+                <p class="empty-state-description">
+                    Thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác để khám phá các công thức nấu ăn tuyệt vời của chúng tôi.
+                </p>
+                <button class="empty-state-btn" onclick="clearAllFilters()">
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>Đặt lại bộ lọc
+                </button>
+            </div>
+
+            <div class="pagination-wrapper">
+                <ul class="pagination" id="paginationControls">
+                </ul>
+                <div class="pagination-info" id="paginationInfo">Trang 1 / 1</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        function toggleMobileSidebar() {
+            document.getElementById('sidebarMainWrapper').classList.toggle('open');
+            if (document.getElementById('sidebarMainWrapper').classList.contains('open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // CẤU HÌNH
+            const itemsPerPage = @ViewBag.ItemsPerPage;
+            const foodCards = Array.from(document.querySelectorAll('.food-card'));
+            const paginationControls = document.getElementById('paginationControls');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const noResults = document.getElementById('noResults');
+            let currentPage = 1;
+
+            function init() {
+                applyFilters();
+            }
+
+            // --- LOGIC FILTER ---
+            document.querySelectorAll('.category-filter').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    handleSingleSelect(this, '.category-filter', 'category-all');
+                    // Removed auto-apply - user must click Apply button
+                });
+            });
+
+            document.querySelectorAll('.difficulty-filter').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    handleSingleSelect(this, '.difficulty-filter', 'dif-all');
+                    // Removed auto-apply - user must click Apply button
+                });
+            });
+
+            function handleSingleSelect(clickedInput, selector, allId) {
+                if (clickedInput.id === allId) {
+                    if (clickedInput.checked) {
+                        document.querySelectorAll(selector).forEach(el => {
+                            if (el.id !== allId) el.checked = false;
+                        });
+                    }
+                } else {
+                    document.getElementById(allId).checked = false;
+                    const anyChecked = Array.from(document.querySelectorAll(selector)).some(el => el.id !== allId && el.checked);
+                    if (!anyChecked) document.getElementById(allId).checked = true;
+                }
+            }
+
+            function applyFilters() {
+                const cats = Array.from(document.querySelectorAll('.category-filter:checked')).map(el => el.value).filter(v => v !== "");
+                const difs = Array.from(document.querySelectorAll('.difficulty-filter:checked')).map(el => el.value).filter(v => v !== "");
+
+                let visibleCards = [];
+
+                foodCards.forEach(card => {
+                    const cCat = card.getAttribute('data-category');
+                    const cDifStr = card.getAttribute('data-difficulty'); // "2 5"
+                    const cDifs = cDifStr.split(' ');
+
+                    const matchCat = cats.length === 0 || cats.includes(cCat);
+                    
+                    // Match if NO difficulty filter selected, OR if ANY selected filter matches ANY of the card's difficulties
+                    const matchDif = difs.length === 0 || difs.some(d => cDifs.includes(d));
+
+                    if (matchCat && matchDif) {
+                        visibleCards.push(card);
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if(visibleCards.length === 0) {
+                    noResults.style.display = 'block';
+                } else {
+                    noResults.style.display = 'none';
+                }
+
+                currentPage = 1;
+                renderPagination(visibleCards.length);
+                displayPage(1, visibleCards);
+            }
+
+            // --- LOGIC PAGINATION ---
+            function displayPage(page, visibleCards) {
+                const start = (page - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+
+                visibleCards.forEach(c => c.style.display = 'none');
+
+                for (let i = start; i < end && i < visibleCards.length; i++) {
+                    const card = visibleCards[i];
+                    card.style.display = 'block';
+                    card.style.animation = 'none';
+                    card.offsetHeight;
+                    card.style.animation = `fadeInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards ${ (i - start) * 0.08 }s`;
+                }
+
+                updateActivePage(page);
+            }
+
+            function renderPagination(totalVisibleItems) {
+                paginationControls.innerHTML = '';
+                const totalPages = Math.ceil(totalVisibleItems / itemsPerPage);
+
+                paginationInfo.textContent = `Trang ${currentPage} / ${totalPages > 0 ? totalPages : 1}`;
+
+                if (totalPages <= 1) return;
+
+                let html = '';
+
+                html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(1, ${totalPages}, event)"><i class="bi bi-chevron-double-left"></i></a>
+                    </li>`;
+
+                html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${currentPage - 1}, ${totalPages}, event)"><i class="bi bi-chevron-left"></i></a>
+                    </li>`;
+
+                const maxVisibleButtons = 5;
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, startPage + maxVisibleButtons - 1);
+
+                if (endPage - startPage < maxVisibleButtons - 1) {
+                    startPage = Math.max(1, endPage - maxVisibleButtons + 1);
+                }
+
+                if (startPage > 1) {
+                     html += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(1, ${totalPages}, event)">1</a></li>`;
+                     if (startPage > 2) {
+                         html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                     }
+                }
+
+                for (let i = startPage; i <= endPage; i++) {
+                    html += `<li class="page-item ${i === currentPage ? 'active' : ''}" id="page-${i}">
+                        <a class="page-link" href="#" onclick="changePage(${i}, ${totalPages}, event)">${i}</a>
+                    </li>`;
+                }
+
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                    }
+                    html += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(${totalPages}, ${totalPages}, event)">${totalPages}</a></li>`;
+                }
+
+                html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${currentPage + 1}, ${totalPages}, event)"><i class="bi bi-chevron-right"></i></a>
+                    </li>`;
+
+                html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${totalPages}, ${totalPages}, event)"><i class="bi bi-chevron-double-right"></i></a>
+                    </li>`;
+
+                paginationControls.innerHTML = html;
+            }
+
+            window.changePage = function(newPage, totalPages, e) {
+                e.preventDefault();
+                if (newPage < 1 || newPage > totalPages) return;
+
+                currentPage = newPage;
+
+                const cats = Array.from(document.querySelectorAll('.category-filter:checked')).map(el => el.value).filter(v => v !== "");
+                const difs = Array.from(document.querySelectorAll('.difficulty-filter:checked')).map(el => el.value).filter(v => v !== "");
+
+                const visibleCards = foodCards.filter(card => {
+                     const cCat = card.getAttribute('data-category');
+                     const cDif = card.getAttribute('data-difficulty');
+                     const matchCat = cats.length === 0 || cats.includes(cCat);
+                     const matchDif = difs.length === 0 || difs.includes(cDif);
+                     return matchCat && matchDif;
+                });
+
+                displayPage(newPage, visibleCards);
+                renderPagination(visibleCards.length);
+
+                const container = document.getElementById('foodContainer');
+                const offset = container.getBoundingClientRect().top + window.scrollY - 100;
+                window.scrollTo({top: offset, behavior: 'smooth'});
+            };
+
+            function updateActivePage(page) {
+                document.querySelectorAll('.pagination .page-item').forEach(li => li.classList.remove('active'));
+                const activeLi = document.getElementById(`page-${page}`);
+                if(activeLi) activeLi.classList.add('active');
+            }
+
+            window.applyFiltersManually = function() {
+                applyFilters();
+            }
+
+            window.clearAllFilters = function() {
+                document.querySelectorAll('.category-filter').forEach(cb => cb.checked = false);
+                document.querySelectorAll('.difficulty-filter').forEach(cb => cb.checked = false);
+                document.getElementById('category-all').checked = true;
+                document.getElementById('dif-all').checked = true;
+                applyFilters();
+            }
+
+            init();
+        });
+    </script>
+}

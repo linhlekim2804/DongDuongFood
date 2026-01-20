@@ -1,0 +1,517 @@
+/* ===============================================
+   GLOBAL RESPONSIVE STYLES
+   For all pages across Desktop, Tablet, iPad, Mobile
+   =============================================== */
+
+/* Base Reset for Responsive */
+* {
+    box-sizing: border-box;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ===============================================
+   TABLET & BELOW (iPad & Mobile)
+   =============================================== */
+@media (max-width: 991px) {
+
+    /* Container padding */
+    .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    /* Typography */
+    h1 {
+        font-size: 2rem;
+    }
+
+    h2 {
+        font-size: 1.75rem;
+    }
+
+    h3 {
+        font-size: 1.5rem;
+    }
+
+    h4 {
+        font-size: 1.25rem;
+    }
+
+    /* Spacing */
+    .mb-5,
+    .my-5 {
+        margin-bottom: 2rem !important;
+    }
+
+    .mt-5,
+    .my-5 {
+        margin-top: 2rem !important;
+    }
+
+    .pb-5,
+    .py-5 {
+        padding-bottom: 2rem !important;
+    }
+
+    .pt-5,
+    .py-5 {
+        padding-top: 2rem !important;
+    }
+
+    /* Sidebar behavior on Tablet (Collapsible or Full width) */
+    .sidebar-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ===============================================
+   TABLET SPECIFIC (iPad)
+   =============================================== */
+@media (min-width: 768px) and (max-width: 991px) {
+
+    /* 3-column grid for tablets in product lists if container is full width */
+    .col-md-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+
+    /* Ensure cards look good */
+    .card {
+        height: 100%;
+    }
+}
+
+/* ===============================================
+   MOBILE (Phones)
+   =============================================== */
+@media (max-width: 767px) {
+
+    /* Full width sections */
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* Typography Mobile */
+    h1 {
+        font-size: 1.75rem;
+    }
+
+    h2 {
+        font-size: 1.5rem !important;
+    }
+
+    h3 {
+        font-size: 1.25rem;
+    }
+
+    h4 {
+        font-size: 1.1rem;
+    }
+
+    .display-5 {
+        font-size: 2rem !important;
+    }
+
+    body {
+        font-size: 0.95rem;
+    }
+
+    /* Spacing Mobile */
+    .mb-5,
+    .my-5 {
+        margin-bottom: 1.5rem !important;
+    }
+
+    .mt-5,
+    .my-5 {
+        margin-top: 1.5rem !important;
+    }
+
+    .pb-5,
+    .py-5 {
+        padding-bottom: 1.5rem !important;
+    }
+
+    .pt-5,
+    .py-5 {
+        padding-top: 1.5rem !important;
+    }
+
+    .mb-4,
+    .my-4 {
+        margin-bottom: 1.25rem !important;
+    }
+
+    .mt-4,
+    .my-4 {
+        margin-top: 1.25rem !important;
+    }
+
+    /* PRODUCT GRID MOBILE FIX - 2 Items per row */
+    .product-grid-mobile-2 .col-6 {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .product-card-3d .card-body {
+        padding: 0.75rem !important;
+    }
+
+    .product-card-3d .card-title {
+        font-size: 0.9rem !important;
+        min-height: 3em;
+        /* Prevent uneven heights */
+        line-height: 1.3;
+        margin-bottom: 5px !important;
+    }
+
+    .product-card-3d .product-image-wrapper {
+        height: 160px;
+        /* Smaller image on mobile */
+    }
+
+    .product-card-3d .price-current {
+        font-size: 0.95rem !important;
+    }
+
+    .product-card-3d .price-old {
+        font-size: 0.8rem !important;
+        display: block;
+        /* Stack prices on mobile */
+    }
+
+    /* Mobile Filter Toggle */
+    #mobileFilterToggle {
+        display: block !important;
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        width: auto;
+    }
+
+    .sidebar-card.mobile-hidden {
+        display: none;
+    }
+
+    .sidebar-card.mobile-visible {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        overflow-y: auto;
+        border-radius: 0;
+        margin: 0;
+        padding: 20px;
+        background: white;
+        animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(100%);
+        }
+
+        to {
+            transform: translateY(0);
+        }
+    }
+
+    .filter-close-btn {
+        display: block !important;
+        /* Show close button */
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #f0f0f0;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+    }
+
+    /* Cards Mobile */
+    .card {
+        margin-bottom: 15px;
+    }
+
+    /* Buttons Mobile - Touch Friendly */
+    .btn {
+        padding: 10px 16px;
+        font-size: 0.95rem;
+        min-height: 44px;
+        /* Apple touch target size */
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        min-height: 38px;
+    }
+
+    .btn-lg {
+        padding: 14px 28px;
+        font-size: 1.1rem;
+    }
+
+    /* Tables - Scroll horizontal on mobile */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Forms Mobile */
+    .form-control,
+    .form-select {
+        font-size: 16px;
+        /* Prevent zoom on iOS */
+        min-height: 44px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Modal Mobile */
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+    }
+
+    /* Hide desktop-only elements */
+    .d-md-block {
+        display: none !important;
+    }
+
+    /* Show mobile-only elements */
+    .d-md-none {
+        display: block !important;
+    }
+
+    /* Navbar specific adjustments */
+    #header-container {
+        position: relative !important;
+    }
+
+    body {
+        padding-top: 0 !important;
+    }
+}
+
+/* ===============================================
+   EXTRA SMALL MOBILE (iPhone SE, small Android)
+   =============================================== */
+@media (max-width: 380px) {
+    .container {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .product-grid-mobile-2 .col-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* ===============================================
+   LANDSCAPE MOBILE
+   =============================================== */
+@media (max-width: 767px) and (orientation: landscape) {
+
+    /* Reduce vertical spacing in landscape */
+    .mb-5,
+    .my-5 {
+        margin-bottom: 1rem !important;
+    }
+
+    .product-grid-mobile-2 .col-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* ===============================================
+   NAVBAR RESPONSIVE
+   =============================================== */
+@media (max-width: 991px) {
+
+    /* Navbar collapse */
+    .navbar-collapse {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .navbar-nav {
+        padding: 0;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .navbar-nav .nav-link:last-child {
+        border-bottom: none;
+    }
+
+    .navbar-toggler {
+        border: none;
+        padding: 8px;
+    }
+
+    .navbar-toggler:focus {
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+
+    .navbar-brand img {
+        max-height: 35px;
+    }
+}
+
+/* ===============================================
+   UTILITY CLASSES
+   =============================================== */
+
+/* Text alignment responsive */
+@media (max-width: 767px) {
+    .text-md-center {
+        text-align: center !important;
+    }
+
+    .text-md-left {
+        text-align: left !important;
+    }
+
+    .text-md-right {
+        text-align: right !important;
+    }
+}
+
+/* Touch-friendly spacing */
+.touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Landscape Mobile Fix: Adjusted container width but KEEP background pattern as requested */
+@media (max-width: 991px) and (orientation: landscape) {
+
+    .container,
+    .container-fluid {
+        max-width: 100% !important;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+/* --- MOBILE HEADER REFINEMENTS --- */
+@media (max-width: 991px) {
+    .navbar-brand img {
+        height: 40px !important;
+        width: 40px !important;
+    }
+
+    /* Top icon group next to hamburger */
+    .mobile-top-icons .nav-link {
+        padding: 0.5rem;
+        color: rgba(255, 255, 255, 0.9) !important;
+        transition: transform 0.2s;
+    }
+
+    .mobile-top-icons .nav-link:active {
+        transform: scale(0.9);
+    }
+
+    .mobile-top-icons .icon-badge {
+        top: 0;
+        right: 0;
+        transform: scale(0.8);
+    }
+
+    /* Hide desktop version of these icons inside collapse if needed */
+    .navbar-collapse .mobile-hidden-in-menu {
+        display: none !important;
+    }
+}
+
+/* Landscape Specific Refinements */
+@media (max-width: 991px) and (orientation: landscape) {
+    .navbar {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+
+    .navbar-brand img {
+        height: 32px !important;
+        width: 32px !important;
+    }
+
+    .navbar-brand span {
+        font-size: 1.25rem !important;
+    }
+
+    /* Hide second nav or reduce size here if needed */
+    #second-nav .nav-link {
+        font-size: 1rem !important;
+        padding: 0.25rem 0.5rem !important;
+    }
+}
+
+/* Footer & Scroll-to-top Fix */
+@media (max-width: 575px) {
+    .footer-copyright-animated {
+        font-size: 0.85rem;
+        padding-left: 15px;
+        padding-right: 60px;
+        /* Space for scroll-to-top button */
+        text-align: center;
+    }
+
+    #scrollToTopBtn {
+        bottom: 20px;
+        right: 15px;
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+        padding: 0 !important;
+        /* Ensure centered icon */
+    }
+}

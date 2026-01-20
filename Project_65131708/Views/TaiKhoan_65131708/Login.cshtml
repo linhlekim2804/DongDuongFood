@@ -1,0 +1,866 @@
+﻿@* 
+    LAYOUT = NULL IS IMPORTANT FOR AJAX LOADING 
+    DO NOT INCLUDE JQUERY/BOOTSTRAP HERE (IT BREAKS THE PARENT PAGE)
+*@
+@{
+    Layout = null;
+}
+@* --- CSS ĐÃ ĐƯỢC NÂNG CẤP THANH CUỘN & FIX LỖI VIỀN MODAL --- *@
+<style>
+    /* Scope biến màu cục bộ */
+    .login-modal-context {
+        --primary-green: #3CB815;
+        --soft-green: #e0f2e9;
+        --dark-green: #006400;
+        --light-bg: #f5fcf8;
+        --text-gray: #6c757d;
+    }
+
+    .login-modal-context {
+        font-family: 'Inter', sans-serif;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        min-height: auto;
+    }
+
+    /* --- ANIMATION KEYFRAMES --- */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 40px, 0);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @@keyframes shineRun {
+        0% {
+            left: -100%;
+            opacity: 0;
+        }
+
+        20% {
+            opacity: 1;
+        }
+
+        100% {
+            left: 200%;
+            opacity: 0;
+        }
+    }
+
+    /* --- RESPONSIVE --- */
+    @@media (max-width: 576px) {
+        .login-card-wrapper {
+            max-height: 100vh;
+            border-radius: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .login-body {
+            padding: 15px; 
+            max-height: none; /* Mobile scroll full page */
+        }
+    }
+
+    /* --- DARK MODE SUPPORT --- */
+    [data-theme="dark"] .login-card-wrapper {
+        background-color: #1e1e1e !important;
+        color: #fff !important;
+        border: 1px solid #333;
+    }
+    
+    [data-theme="dark"] .login-header {
+        background-color: #1e1e1e !important;
+    }
+
+    [data-theme="dark"] .login-form-container {
+        background-color: #1e1e1e !important; /* Fix white body */
+    }
+
+    [data-theme="dark"] .custom-input-group {
+        background-color: #2d2d2d !important;
+        border-color: #404040;
+    }
+
+    [data-theme="dark"] .custom-input-group input {
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] .custom-input-group i.input-icon {
+        color: #adb5bd;
+    }
+
+    [data-theme="dark"] .custom-input-group:focus-within {
+        background-color: #333 !important;
+        border-color: var(--primary-green);
+    }
+
+    [data-theme="dark"] .form-label-custom {
+        color: #e0e0e0 !important;
+    }
+    
+    [data-theme="dark"] .login-slogan {
+        color: #adb5bd !important;
+    }
+
+    [data-theme="dark"] .login-title {
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] .app-brand-text {
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] .text-muted {
+        color: #adb5bd !important;
+    }
+
+    [data-theme="dark"] .form-label {
+        color: #e0e0e0 !important;
+    }
+
+    [data-theme="dark"] .form-control {
+        background-color: #2d2d2d;
+        border-color: #404040;
+        color: #fff;
+    }
+
+    [data-theme="dark"] .form-control:focus {
+        background-color: #2d2d2d;
+        border-color: var(--primary-green);
+        color: #fff;
+    }
+
+    [data-theme="dark"] .divider-text span {
+        background-color: #1e1e1e;
+        color: #adb5bd;
+    }
+
+    [data-theme="dark"] .divider-text::before {
+        border-color: #404040;
+    }
+
+    /* --- AUTOFILL FIX (Yellow Background) --- */
+    /* Light Mode Autofill */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus, 
+    input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 30px #f5fcf8 inset !important; /* Matches --light-bg */
+        -webkit-text-fill-color: #000 !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Dark Mode Autofill */
+    [data-theme="dark"] input:-webkit-autofill,
+    [data-theme="dark"] input:-webkit-autofill:hover, 
+    [data-theme="dark"] input:-webkit-autofill:focus, 
+    [data-theme="dark"] input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 30px #2d2d2d inset !important; /* Matches dark input bg */
+        -webkit-text-fill-color: #fff !important;
+        caret-color: #fff;
+    }
+
+    [data-theme="dark"] .social-btn {
+        background-color: #2d2d2d;
+        border-color: #404040;
+        color: #fff;
+    }
+
+    [data-theme="dark"] .social-btn:hover {
+        background-color: #3d3d3d;
+    }
+
+    /* ẨN CÁC PHẦN KHÔNG CẦN CHỈ TRONG MODAL ADMIN (KHÔNG ẢNH HƯỞNG TRANG LOGIN THƯỜNG) */
+    .admin-modal-context .hide-in-modal {
+        display: none !important;
+    }
+
+    /* --- CARD & LAYOUT STYLES --- */
+    .login-card-wrapper {
+        width: 100%;
+        max-width: 400px;  /* Giảm từ 450px xuống 400px */
+        background-color: #fff;
+        border-radius: 1rem;
+        overflow: hidden;
+        position: relative;
+        animation-name: fadeInUp;
+        animation-duration: 0.8s;
+        animation-fill-mode: both;
+        display: flex;
+        flex-direction: column;
+        max-height: 90vh;
+        /* XÓA BOX-SHADOW VÌ ĐÃ CÓ MODAL BACKDROP */
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .login-header {
+        padding: 20px 15px 8px 15px;  /* Giảm padding: 25→20, 20→15, 10→8 */
+        text-align: center;
+        background-color: #fff;
+        flex-shrink: 0;
+        z-index: 10;
+        position: relative;
+    }
+
+    /* --- PHẦN NỘI DUNG CÓ THANH CUỘN --- */
+    .modal-body-content {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-bottom: 20px;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE/Edge */
+    }
+
+    /* ẨN SCROLLBAR CHO CHROME/SAFARI */
+    .modal-body-content::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .login-logo {
+        width: 50px;          /* Giảm từ 80px xuống 70px */
+        height: 50px;
+        margin: 0 auto 12px; /* Giảm margin bottom từ 15px xuống 12px */
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 4px 15px rgba(57, 185, 21, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .login-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Title - cân đối hơn */
+    .login-title {
+        text-align: center;
+        font-size: 1.3rem;       
+        font-weight: 700;
+        color: var(--dark-green);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .login-subtitle {
+        text-align: center;
+        font-size: 0.95rem;      
+        color: var(--text-gray);
+        margin-bottom: 5px;
+    }
+
+    .login-subtitle .shop-name {
+        color: var(--primary-green);
+        font-weight: 600;
+    }
+
+    .login-description {
+        text-align: center;
+        font-size: 0.85rem;     
+        color: var(--text-gray);
+        margin-bottom: 20px;     
+    }
+
+    .login-form-container {
+        background-color: #fff;
+        padding: 0 20px 20px 20px;  
+        flex-shrink: 0;
+    }
+
+    .custom-input-group {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .custom-input-group:focus-within {
+            border-color: #3CB815;
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(60, 184, 21, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .custom-input-group i.input-icon {
+            color: #adb5bd;
+            font-size: 1.1rem;
+            margin-right: 12px;
+            transition: color 0.3s;
+            flex-shrink: 0;
+        }
+
+        .custom-input-group:focus-within i.input-icon {
+            color: #3CB815;
+        }
+
+        .custom-input-group input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0;
+            font-size: 0.95rem;
+            color: #495057;
+            flex: 1; /* Thay vì width 100% để tránh đè icon */
+            width: auto;
+            min-width: 0; /* Cho phép co lại nếu cần */
+            font-weight: 400;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .custom-input-group::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: #3CB815;
+            transition: width 0.4s ease;
+        }
+
+        .custom-input-group:focus-within::after {
+            width: 100%;
+        }
+
+    .form-label-custom {
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: #495057;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .custom-input-group.input-error-border {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        transform: none;
+    }
+
+        .custom-input-group.input-error-border::after {
+            width: 0% !important;
+        }
+
+        .custom-input-group.input-error-border i {
+            color: #dc3545 !important;
+        }
+
+    .input-error-message {
+        color: #dc3545;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-top: 5px;
+        padding-left: 5px;
+        display: none;
+        animation: fadeInUp 0.3s ease-out;
+    }
+
+    .login-error-alert {
+        margin-bottom: 20px;
+        font-weight: 500;
+        border-radius: 10px;
+        animation: fadeInUp 0.5s ease-out;
+        font-size: 0.9rem;
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        padding: 12px;
+        display: block;
+    }
+
+    .btn-submit-custom {
+        background: linear-gradient(135deg, #3CB815 0%, #2da80f 100%);
+        color: white;
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        border-radius: 12px;
+        padding: 14px;
+        width: 100%;
+        border: none;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(60, 184, 21, 0.2);
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 1rem;
+        z-index: 1;
+    }
+
+        .btn-submit-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transform: skewX(-20deg);
+            pointer-events: none;
+            transition: none;
+            z-index: 2;
+        }
+
+        .btn-submit-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(60, 184, 21, 0.3);
+            background: linear-gradient(135deg, #44cc18 0%, #339e12 100%);
+        }
+
+            .btn-submit-custom:hover::before {
+                animation: shineRun 0.75s ease-in-out;
+            }
+
+        .btn-submit-custom:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-submit-custom.is-loading {
+            pointer-events: none;
+            opacity: 0.7;
+            background: #adb5bd;
+            box-shadow: none;
+        }
+
+    .password-toggle-icon {
+        cursor: pointer;
+        margin-right: 15px;
+        margin-left: auto;
+        display: none; /* Ẩn mặc định, JS sẽ hiện khi có nội dung */
+        font-size: 1.2rem;
+        color: #adb5bd;
+        transition: all 0.2s;
+        z-index: 10;
+    }
+
+        .password-toggle-icon:hover {
+            color: #495057 !important;
+        }
+
+        .password-toggle-icon.is-visible {
+            color: #3CB815 !important;
+        }
+
+    .hover-underline {
+        position: relative;
+        color: #3CB815;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+        .hover-underline:hover {
+            color: var(--dark-green);
+        }
+
+    .form-check-input:checked {
+        background-color: #3CB815;
+        border-color: #3CB815;
+    }
+
+    .modal-close-custom {
+        display: none !important;
+    }
+</style>
+
+<div class="login-modal-context">
+    <div class="login-card-wrapper">
+        <div class="login-header">
+            <img src="@Url.Content("~/Images/logoanuong.png")" alt="Logo" class="login-logo">
+            <h1 class="login-title">ĐĂNG NHẬP TÀI KHOẢN</h1>
+            <p class="login-slogan">
+                ✨ Chào mừng trở lại <span>Đông Dương Shop!</span> <br>
+                Nơi khởi nguồn của những bữa ăn hạnh phúc 🏡❤️
+            </p>
+        </div>
+
+        <div class="modal-body-content">
+            <div class="login-form-container">
+                @* Logic Google Login gửi đến TaiKhoan_65131708 *@
+                @using (Html.BeginForm("LoginGoogleJS", "TaiKhoan_65131708", new { area = "" }, FormMethod.Post, new { id = "googleLoginForm", style = "display:none;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="idToken" id="idTokenGoogle" />
+                }
+
+                @* Form đăng nhập chính *@
+                @using (Html.BeginForm("Login", "TaiKhoan_65131708", new { area = "" }, FormMethod.Post, new { id = "mainLoginForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger login-error-alert" role="alert">
+                            <i class="fa fa-exclamation-triangle mr-2"></i> @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Email / Tên đăng nhập</label>
+                        <div class="custom-input-group" id="usernameGroup">
+                            <i class="bi bi-person input-icon"></i>
+                            <input type="text" name="ten_dang_nhap" id="usernameInput" placeholder="Ví dụ: user@example.com" required autocomplete="off" value="@ViewBag.Username">
+                        </div>
+                        <small id="usernameError" class="input-error-message">Tên đăng nhập không đúng.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Mật khẩu</label>
+                        <div class="custom-input-group" id="passwordGroup">
+                            <i class="bi bi-lock input-icon"></i>
+                            <input type="password" name="mat_khau" id="passwordInput" placeholder="Nhập mật khẩu..." required oninput="checkLoginPassInput(this)">
+                            <i class="bi bi-eye-slash-fill password-toggle-icon" id="toggleIcon" onclick="toggleLoginPass(this)"></i>
+                        </div>
+                        <small id="passwordError" class="input-error-message">Mật khẩu không chính xác.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" value="true">
+                            <label class="form-check-label text-muted small" for="rememberMe" style="cursor: pointer;">Ghi nhớ</label>
+                        </div>
+                        @* Quên mật khẩu trỏ về User_65131708 *@
+                        <a href="@Url.Action("QuenMatKhau", "KhachHang_65131708", new { area = "" })" class="small fw-bold hover-underline">Quên mật khẩu?</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit-custom" id="btnSubmitLogin">ĐĂNG NHẬP</button>
+
+                    @* ẨN PHẦN ĐĂNG KÝ KHI TRONG MODAL ADMIN *@
+                    <div class="text-center mt-3 small hide-in-modal">
+                        <span class="text-muted">Chưa có tài khoản?</span>
+                        @* Link Đăng ký trỏ về TaiKhoan_65131708 (Nơi có RoleID = 3) *@
+                        <a href="javascript:void(0);"
+                           class="fw-bold hover-underline ms-1 js-auth-modal"
+                           data-url="@Url.Action("DangKy", "TaiKhoan_65131708", new { area = "" })"
+                           data-modal-target="#registerModal">Đăng ký ngay</a>
+                    </div>
+                }
+
+                @* ẨN PHẦN GOOGLE LOGIN KHI TRONG MODAL ADMIN *@
+                <div class="d-flex align-items-center my-4 hide-in-modal">
+                    <div class="flex-grow-1 border-bottom"></div>
+                    <span class="px-3 text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Hoặc đăng nhập với</span>
+                    <div class="flex-grow-1 border-bottom"></div>
+                </div>
+
+                @* GOOGLE SIGN-IN *@
+                <div class="d-flex justify-content-center hide-in-modal">
+                    <script src="https://accounts.google.com/gsi/client" async defer></script>
+                    
+                    <div id="g_id_onload"
+                         data-client_id="457560552340-8rt84iilnl02fa5qh9891jva80s15vpj.apps.googleusercontent.com"
+                         data-callback="handleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+                    
+                    <div class="g_id_signin"
+                         data-type="icon"
+                         data-size="large"
+                         data-theme="outline"
+                         data-shape="circle">
+                    </div>
+                    
+                    @* Form ẩn để submit Google token *@
+                    <form id="googleLoginForm" action="@Url.Action("LoginGoogleJS", "TaiKhoan_65131708", new { area = "" })" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="idTokenGoogle" name="idToken" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- SCRIPT LOGIC --- *@
+<script>
+    // Google Login Handler - AJAX Version
+    window.handleCredentialResponse = function(response) {
+        console.log('Google login credential received');
+        
+        var loginUrl = '@Url.Action("LoginGoogleJS", "TaiKhoan_65131708", new { area = "" })';
+        if (!loginUrl || loginUrl === '/') loginUrl = '/TaiKhoan_65131708/LoginGoogleJS';
+        
+        // Update form action just in case
+        $('#googleLoginForm').attr('action', loginUrl);
+
+        $.ajax({
+            url: loginUrl,
+            type: 'POST',
+            data: { idToken: response.credential },
+            success: function(result) {
+                if (result.success) {
+                    // Success - redirect
+                    Swal.fire({
+                        icon: 'success',
+                        title: result.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = result.redirectUrl;
+                    });
+                } else {
+                    // Error
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi đăng nhập',
+                        text: result.message
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Google login error:', error);
+                console.error('Response:', xhr.responseText);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi đăng nhập (' + xhr.status + ')',
+                    text: 'Chi tiết: ' + (xhr.responseText ? xhr.responseText.substring(0, 200) : 'Lỗi không xác định')
+                });
+            }
+        });
+    }
+
+    // --- ROBUST PASSWORD TOGGLE (Fixes duplicate ID issues) ---
+    // Show icon only if input has content
+    window.checkLoginPassInput = function(input) {
+        var icon = input.parentElement.querySelector('.password-toggle-icon');
+        if (icon) {
+            icon.style.display = input.value.length > 0 ? "block" : "none";
+        }
+    };
+
+    window.toggleLoginPass = function(icon) {
+        var input = icon.parentElement.querySelector('input');
+        if (!input) return;
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+            icon.classList.add("is-visible");
+        } else {
+            input.type = "password";
+            icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+            icon.classList.remove("is-visible");
+        }
+    };
+    
+    // Auto-trigger for autofill support (find all password inputs and check)
+    setTimeout(function() {
+        document.querySelectorAll('input[type="password"]').forEach(function(inp) {
+            checkLoginPassInput(inp);
+        });
+    }, 500);
+
+    window.initLoginModalLogic = function() {
+        var usernameInput = document.getElementById("usernameInput");
+        var usernameGroup = document.getElementById("usernameGroup");
+        var usernameError = document.getElementById("usernameError");
+        var passInput = document.getElementById("passwordInput");
+        var icon = document.getElementById("toggleIcon");
+        var passGroup = document.getElementById("passwordGroup");
+        var passError = document.getElementById("passwordError");
+        var loginForm = document.getElementById("mainLoginForm");
+        var btnSubmit = document.getElementById("btnSubmitLogin");
+
+        if (!usernameInput || !passInput) return;
+
+        // --- AUTO-DETECT MODAL CONTEXT ---
+        // Checks if the form is inside a modal structure
+        if (loginForm && (loginForm.closest('.modal-content') || loginForm.closest('.modal-body'))) {
+            console.log('Detected inside modal via DOM - setting skip handler flag');
+            window.loginModalSkipFormHandler = true;
+        }
+
+        // ⚠️ QUAN TRỌNG: Nếu có flag skipFormHandler = true, 
+        // nghĩa là đang trong modal và _LayoutQL sẽ xử lý submit
+        if (window.loginModalSkipFormHandler === true) {
+            console.log('🟢 IN MODAL - Skipping ALL submit handlers (controlled by _LayoutQL)');
+            
+            // FIX: Ensure form action is correct for AJAX handler in Layout
+            var normalLoginUrl = '@Url.Action("Login", "TaiKhoan_65131708", new { area = "" })';
+            if (!normalLoginUrl || normalLoginUrl === '/') normalLoginUrl = '/TaiKhoan_65131708/Login';
+            if(loginForm) loginForm.setAttribute('action', normalLoginUrl);
+
+            // Chỉ setup validation và password toggle, KHÔNG setup submit handler
+            setupValidationOnly();
+            return;
+        }
+
+        console.log('Login.cshtml init - NOT in modal, using normal submit');
+        
+        // Setup submit handler cho trang login thông thường (không phải modal)
+        if(loginForm) {
+            console.log('Attaching vanilla submit handler (not in modal)');
+            loginForm.addEventListener("submit", function(e) {
+                // Check valid 
+                if (!loginForm.checkValidity()) {
+                     // let browser handle validation UI
+                     return;
+                }
+                
+                if (btnSubmit.classList.contains("is-loading")) {
+                    e.preventDefault(); return false;
+                }
+                btnSubmit.classList.add("is-loading");
+                btnSubmit.innerText = "ĐANG XỬ LÝ...";
+            });
+        }
+
+        setupValidationOnly();
+
+        function setupValidationOnly() {
+            function clearErrorStyles() {
+                usernameGroup.classList.remove("input-error-border");
+                usernameError.style.display = "none";
+                passGroup.classList.remove("input-error-border");
+                passError.style.display = "none";
+            }
+
+            function validatePassword() {
+                var passwordLength = passInput.value.length;
+                icon.style.display = (passwordLength > 0) ? "block" : "none";
+                return true;
+            }
+
+            usernameInput.addEventListener("input", clearErrorStyles);
+            passInput.addEventListener("input", validatePassword);
+            
+            // Trigger immediately to show icon if autofilled
+            validatePassword();
+
+            // HIỂN THỊ LỖI TỪ SERVER
+            var serverError = '@Html.Raw(ViewBag.ErrorMessage)';
+            if (serverError && serverError.length > 0) {
+                var lowerError = serverError.toLowerCase();
+                var mainAlert = document.querySelector('.login-error-alert');
+
+                if (lowerError.includes("vô hiệu hóa") || lowerError.includes("khóa")) {
+                    if (mainAlert) {
+                        mainAlert.style.display = 'block';
+                        mainAlert.innerHTML = '<i class="fa fa-ban mr-2"></i> ' + serverError;
+                    }
+                } else {
+                    // Only show server error if we haven't typed anything new yet
+                    // But here we just show it initially
+                    usernameGroup.classList.add("input-error-border");
+                    passGroup.classList.add("input-error-border");
+                    usernameError.innerHTML = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+                    usernameError.style.display = "block";
+                }
+            }
+
+            // --- REAL-TIME VALIDATION FOR LOGIN ---
+            function validateUsernameRealtime() {
+                var val = usernameInput.value.trim();
+                
+                // Regex definitions
+                var usernameRegex = /^[a-zA-Z0-9._-]+$/;
+                
+                // Email validation - allow gmail.com, edu.vn, and .edu domains
+                // Block special characters: !\u003e#$%^\u0026*()/|?\u003e\u003c\":{}[]+-~`
+                var validEmailRegex = /^[a-zA-Z0-9]+(\\.[a-zA-Z0-9]+)*@@(gmail\\.com|[a-zA-Z0-9.-]+\\.edu\\.vn|[a-zA-Z0-9.-]+\\.edu)$/;
+                
+                // Check for invalid special characters in email
+                var invalidCharsRegex = /[!\u003e#$%^\u0026*()/|?\u003e\u003c\":{}[\\]\\+\\-~`]/;
+
+                if (val.length === 0) {
+                    // Empty is handled by 'required' attribute on submit
+                    usernameError.style.display = 'none';
+                    usernameGroup.classList.remove("input-error-border");
+                    return;
+                }
+
+                var isValid = false;
+                var errorMsg = "";
+
+                if (val.includes('@@')) {
+                    // It's an email - validate format and domain
+                    
+                    // First check for invalid characters
+                    if (invalidCharsRegex.test(val)) {
+                        isValid = false;
+                        errorMsg = "Email không được chứa các ký tự đặc biệt !>#$%^&*()/|?><\":{}[]+-~`";
+                    }
+                    else if ((val.match(/@@/g) || []).length > 1) {
+                        isValid = false;
+                        errorMsg = "Email chỉ được có một ký tự @@";
+                    }
+                    // Validate against allowed domains
+                    else if (validEmailRegex.test(val)) {
+                        isValid = true;
+                    } else {
+                        isValid = false;
+                        errorMsg = "Email phải có đuôi .gmail.com, .edu.vn hoặc .edu";
+                    }
+                } else {
+                    if (usernameRegex.test(val)) {
+                        isValid = true;
+                    } else {
+                        isValid = false;
+                        errorMsg = "Tên đăng nhập chứa ký tự không hợp lệ.";
+                    }
+                }
+
+                if (!isValid) {
+                    usernameError.style.display = 'block';
+                    usernameError.innerText = errorMsg;
+                    usernameGroup.classList.add("input-error-border");
+                    if(btnSubmit) btnSubmit.disabled = true;
+                } else {
+                    usernameError.style.display = 'none';
+                    usernameGroup.classList.remove("input-error-border");
+                    if(btnSubmit) btnSubmit.disabled = false;
+                }
+            }
+
+            // Replacing the simple clearErrorStyles with robust one for username
+            usernameInput.addEventListener("input", function() {
+                // Clear server errors first
+                passGroup.classList.remove("input-error-border");
+                passError.style.display = "none";
+                
+                validateUsernameRealtime(); 
+            });
+            window.togglePassword = function() {
+                var passInput = document.getElementById("passwordInput");
+                var icon = document.getElementById("toggleIcon");
+                if (!passInput || !icon) return;
+
+                if (passInput.type === "password") {
+                    passInput.type = "text";
+                    icon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+                    icon.classList.add("is-visible");
+                } else {
+                    passInput.type = "password";
+                    icon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+                    icon.classList.remove("is-visible");
+                }
+            };
+    }; // End setupValidationOnly
+    }; // End initLoginModalLogic
+    
+    // Chỉ tự động init nếu KHÔNG có flag (tức là trang login thông thường)
+    if (typeof window.loginModalSkipFormHandler === 'undefined') {
+        initLoginModalLogic();
+    }
+</script>

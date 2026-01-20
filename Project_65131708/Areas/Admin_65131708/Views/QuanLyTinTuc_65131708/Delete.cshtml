@@ -1,0 +1,68 @@
+@model Project_65131708.Models.TinTuc
+@{
+    ViewBag.Title = "Xác nhận xóa bài viết";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+}
+
+<div class="min-h-screen p-6 md:p-10 flex justify-center items-center">
+    <div class="alice-card p-8 md:p-12 w-full max-w-2xl relative shadow-2xl skew-y-0 transition-transform hover:scale-[1.01]">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <i class="bi bi-trash3-fill text-4xl animate-pulse"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Xóa bài viết?</h2>
+            <p class="text-slate-500">Hành động này <span class="text-rose-600 font-bold">không thể hoàn tác</span>. Bạn có chắc chắn muốn tiếp tục?</p>
+        </div>
+
+        <!-- Article Details Card -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-8 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity pointer-events-none">
+                <i class="bi bi-file-earmark-text text-9xl text-slate-800"></i>
+            </div>
+            
+            <h3 class="text-xl font-bold text-slate-800 mb-4 line-clamp-2">@Model.TieuDe</h3>
+            
+            <div class="space-y-3 text-sm text-slate-600 relative z-10">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-slate-200 shadow-sm text-indigo-500">
+                        <i class="bi bi-calendar3"></i>
+                    </span>
+                    <span>Đăng ngày: <span class="font-semibold text-slate-800">@Model.NgayDang.ToString("dd/MM/yyyy HH:mm")</span></span>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-slate-200 shadow-sm text-blue-500">
+                        <i class="bi bi-eye"></i>
+                    </span>
+                    <span>Lượt xem: <span class="font-semibold text-slate-800">@Model.LuotXem.ToString("N0")</span></span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-slate-200 shadow-sm text-emerald-500">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+                    <span>Trạng thái: 
+                        @if (Model.TrangThai == 1) { <span class="text-emerald-600 font-bold">Đã duyệt</span>; }
+                        else if (Model.TrangThai == 0) { <span class="text-blue-600 font-bold">Chờ duyệt</span>; }
+                        else { <span class="text-rose-600 font-bold">Từ chối</span>; }
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        @using (Html.BeginForm()) {
+            @Html.AntiForgeryToken()
+            <div class="grid grid-cols-2 gap-4">
+                <a href="@Url.Action("Index")" class="btn-alice bg-slate-100 text-slate-600 hover:bg-slate-200 border-0 flex items-center justify-center gap-2 transform hover:scale-[1.02] shadow-none">
+                    <i class="bi bi-x-lg"></i> Hủy bỏ
+                </a>
+                <button type="submit" class="btn-alice bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white flex items-center justify-center gap-2 transform hover:scale-[1.02] shadow-lg shadow-rose-200">
+                    <i class="bi bi-trash"></i> Xác nhận xóa
+                </button>
+            </div>
+        }
+    </div>
+</div>

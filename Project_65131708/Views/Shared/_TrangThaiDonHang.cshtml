@@ -1,0 +1,34 @@
+﻿@model string
+
+@{
+    string trangThai = Model ?? string.Empty;
+    string badgeClass = "bg-secondary";
+
+    switch (trangThai)
+    {
+        case "Hoàn thành":
+            badgeClass = "bg-success";
+            break;
+        case "Đang chuẩn bị hàng":
+            badgeClass = "bg-info text-dark";
+            break;
+        case "Vận chuyển":
+        case "Chờ giao hàng":
+            badgeClass = "bg-primary";
+            break;
+        case "Chờ xác nhận":
+            badgeClass = "bg-warning text-dark";
+            break;
+        case "Đã hủy":
+        case "Trả hàng/Hoàn tiền":
+            badgeClass = "bg-danger";
+            break;
+        default:
+            badgeClass = "bg-dark";
+            break;
+    }
+}
+
+<span class="badge @badgeClass" style="font-size: 0.9rem; padding: 0.4em 0.7em;">
+    @trangThai
+</span>

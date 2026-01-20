@@ -1,0 +1,224 @@
+﻿@model Project_65131708.Models.NguyenLieu
+
+@{
+    Layout = null;
+    // Lấy đường dẫn ảnh chuẩn
+    string fileName = string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh;
+    string imagePath = Url.Content("~/Images/NguyenLieu/" + fileName) + "?v=" + DateTime.Now.Ticks;
+
+    // Lấy thông tin Sale từ Controller
+    bool isSale = ViewBag.IsSale ?? false;
+    decimal salePrice = ViewBag.SalePrice ?? 0;
+    int discount = ViewBag.Discount ?? 0;
+    string campaignName = ViewBag.CampaignName ?? "";
+}
+
+<style>
+    /* 1. VÒNG TRÒN CHỨA ẢNH  */
+    .delete-image-wrapper {
+        width: 120px; /* Tăng kích thước lên chút cho rõ ảnh */
+        height: 120px;
+        border-radius: 50%; /* Bo tròn hoàn toàn */
+        margin: 0 auto 25px auto;
+        /* Hiệu ứng nhịp tim đỏ */
+        animation: pulse-red 1.5s infinite;
+        /* Để cắt ảnh thành hình tròn */
+        overflow: hidden;
+        border: 4px solid #fff; /* Viền trắng cho nổi */
+        box-shadow: 0 10px 25px rgba(220, 38, 38, 0.15);
+    }
+
+    @@keyframes pulse-red {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+            transform: scale(1);
+        }
+
+        70% {
+            box-shadow: 0 0 0 15px rgba(220, 38, 38, 0);
+            transform: scale(1.05);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+            transform: scale(1);
+        }
+    }
+
+    .btn-3d-danger {
+        background: linear-gradient(145deg, #ef4444 0%, #b91c1c 100%);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 0 #991b1b;
+        transition: all 0.2s;
+        border-radius: 8px;
+        padding: 10px 30px;
+        font-weight: bold;
+    }
+
+        .btn-3d-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #991b1b;
+            color: white;
+        }
+
+        .btn-3d-danger:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #991b1b;
+        }
+
+    .btn-3d-secondary {
+        background: #e5e7eb;
+        color: #374151;
+        border: none;
+        box-shadow: 0 4px 0 #9ca3af;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-3d-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #9ca3af;
+            background: #d1d5db;
+        }
+
+        .btn-3d-secondary:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #9ca3af;
+        }
+
+    /* CSS CHO PHẦN CẢNH BÁO FLASH SALE */
+    .flash-sale-warning {
+        background: #fff7ed;
+        border: 2px dashed #f97316;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        text-align: left;
+        position: relative;
+    }
+
+    .fs-badge {
+        background: linear-gradient(135deg, #ff9966, #ff5e62);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        display: inline-block;
+        margin-bottom: 5px;
+    }
+
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - MODAL XÓA ⭐🌙 */
+    /* ========================================================= */
+
+    /* 1. Đổi màu chữ tiêu đề (đang là text-dark) thành trắng */
+    [data-theme="dark"] .text-dark {
+        color: #f3f4f6 !important; /* Trắng sáng */
+    }
+
+    /* 2. Đổi màu chữ mô tả (text-muted) cho sáng hơn */
+    [data-theme="dark"] .text-muted {
+        color: #d1d5db !important; /* Xám bạc */
+    }
+
+    /* 3. Xử lý hộp thông tin (bg-light) */
+    [data-theme="dark"] .bg-light {
+        background-color: #374151 !important; /* Xám đen */
+        color: #ffffff !important;
+        border: 1px solid #4b5563; /* Thêm viền nhẹ */
+    }
+
+    /* 4. Xử lý viền ảnh */
+    [data-theme="dark"] .delete-image-wrapper {
+        border-color: #374151; /* Đổi viền trắng thành màu nền tối */
+    }
+
+    /* 5. Nút Hủy bỏ trong chế độ tối */
+    [data-theme="dark"] .btn-3d-secondary {
+        background: #4b5563;
+        color: #ffffff;
+        box-shadow: 0 4px 0 #1f2937;
+    }
+
+        [data-theme="dark"] .btn-3d-secondary:hover {
+            background: #6b7280;
+        }
+
+    /* 6. Flash Sale Warning Dark Mode */
+    [data-theme="dark"] .flash-sale-warning {
+        background: #431407; /* Nền cam đậm tối */
+        border-color: #fb923c;
+        color: #fdba74;
+    }
+</style>
+
+<div class="text-center px-4 pt-4 pb-2">
+
+    <div class="delete-image-wrapper">
+        <img src="@imagePath"
+             onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=No+Image';"
+             alt="@Model.TenNguyenLieu"
+             style="width: 100%; height: 100%; object-fit: cover;" />
+    </div>
+
+    <h4 class="font-weight-bold text-dark mb-2">Xóa @Model.TenNguyenLieu?</h4>
+
+    <p class="text-muted mb-4">
+        Hành động này sẽ xóa vĩnh viễn nguyên liệu này.<br>
+        <b>Không thể hoàn tác</b> sau khi xóa.
+    </p>
+
+    @if (isSale)
+    {
+        <div class="flash-sale-warning">
+            <div class="d-flex align-items-start">
+                <i class="fa fa-bolt text-warning fa-2x mr-3 mt-1"></i>
+                <div>
+                    <span class="fs-badge">Đang chạy Flash Sale!</span>
+                    <h6 class="font-weight-bold text-dark mb-1">Chiến dịch: @campaignName</h6>
+                    <div class="small">
+                        Đang giảm <b class="text-danger">-@discount%</b><br>
+                        Giá Sale: <b class="text-success" style="font-size: 1.1rem;">@string.Format("{0:N0}", salePrice) đ</b>
+                        <span class="text-muted" style="text-decoration: line-through; font-size: 0.9rem;">@string.Format("{0:N0}", Model.Gia) đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="bg-light rounded p-2 mb-4 d-inline-block px-4">
+            <small class="text-muted fw-bold">Mã ID: #@Model.NguyenLieuID</small> <span class="mx-2">|</span>
+            <small class="text-danger fw-bold">Giá: @string.Format("{0:N0}", Model.Gia) đ</small>
+        </div>
+    }
+    <div class="d-flex justify-content-center mb-2">
+        @if (ViewBag.IsAdmin == true)
+        {
+            using (Html.BeginForm("Delete", "QuanLySanPham_65131708", new { id = Model.NguyenLieuID}, FormMethod.Post, new { @class = "w-100 d-flex justify-content-center gap-3" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <button type="button" class="btn btn-3d-secondary mr-3" data-dismiss="modal">
+                    Hủy bỏ
+                </button>
+
+                <button type="submit" class="btn btn-3d-danger">
+                    <i class="fa fa-trash mr-1"></i> Xóa ngay
+                </button>
+            }
+        }
+        else
+        {
+            <div class="alert alert-warning w-100">
+                <i class="fa fa-exclamation-circle"></i> Bạn không có quyền thực hiện hành động này.
+            </div>
+            <button type="button" class="btn btn-secondary rounded-pill" data-dismiss="modal">Đóng</button>
+        }
+    </div>
+</div>

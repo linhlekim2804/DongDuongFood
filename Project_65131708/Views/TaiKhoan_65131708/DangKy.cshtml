@@ -1,0 +1,1118 @@
+﻿@{
+    Layout = null;
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+@* ================================================================
+    PHẦN 1: CSS (GIỮ NGUYÊN TOÀN BỘ)
+    ================================================================ *@
+<style>
+    /* --- CSS GỐC --- */
+    .register-modal-context {
+        --primary-green: #3CB815;
+        --neon-green: #64dd17;
+        --soft-bg: #e0f2e9;
+        --error-red: #dc3545;
+        --gray-bar: #e9ecef;
+        font-family: 'Poppins', sans-serif;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 0;
+        border-radius: 1rem;
+        height: 100%;
+        align-items: center; /* Căn giữa modal theo chiều dọc */
+    }
+
+    .login-card-wrapper {
+        width: 100%;
+        max-width: 800px;
+        background-color: #fff;
+        border-radius: 1rem;
+        overflow: hidden;
+        position: relative;
+        animation: fadeInUp 0.5s both;
+        display: flex;
+        flex-direction: column;
+        max-height: 85vh;
+    }
+
+    .login-header {
+        padding: 25px 20px 10px;
+        text-align: center;
+        background: #fff;
+        flex-shrink: 0;
+        border-bottom: 1px solid #f0f0f0;
+        z-index: 10;
+    }
+
+    .modal-scrollable-content {
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 10px;
+        /* ẨN THANH CUỘN NHƯNG VẪN SCROLL ĐƯỢC */
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE/Edge */
+    }
+
+    /* ẨN SCROLLBAR CHO CHROME/SAFARI */
+    .modal-scrollable-content::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .login-logo {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 3px solid var(--primary-green);
+        object-fit: cover;
+        margin-bottom: 10px;
+    }
+
+    .register-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #006400;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        letter-spacing: 0.5px;
+    }
+
+    .login-form-container {
+        padding: 10px 50px;
+    }
+
+    .form-row-spacing {
+        margin-bottom: 20px;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #333;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .custom-input-group {
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+        .custom-input-group:focus-within {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(60, 184, 21, 0.15);
+        }
+
+        .custom-input-group input {
+            border: none;
+            background: transparent;
+            flex: 1;
+            outline: none;
+            font-size: 1rem;
+            color: #333;
+            padding: 0;
+            min-width: 0;
+        }
+
+            .custom-input-group input::-ms-reveal, .custom-input-group input::-ms-clear {
+                display: none;
+            }
+
+    .input-icon {
+        color: #adb5bd;
+        font-size: 1.1rem;
+        margin-right: 12px;
+    }
+
+    .password-toggle-icon {
+        cursor: pointer;
+        color: #adb5bd;
+        font-size: 1.25rem;
+        margin-left: 10px;
+        display: none;
+        transition: color 0.2s;
+        padding: 5px;
+        z-index: 10;
+    }
+
+        .password-toggle-icon:hover, .password-toggle-icon.is-visible {
+            color: var(--primary-green);
+        }
+
+    .gender-simple-group {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        height: 45px;
+    }
+
+    .gender-option {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+        .gender-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #0d6efd;
+        }
+
+    .password-strength-bars {
+        display: flex;
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .strength-bar {
+        height: 4px;
+        flex-grow: 1;
+        background-color: var(--gray-bar);
+        border-radius: 2px;
+        transition: background-color 0.3s ease;
+    }
+
+        .strength-bar.active {
+            background-color: var(--neon-green);
+            box-shadow: 0 0 5px var(--neon-green);
+        }
+
+    .error-msg {
+        color: var(--error-red);
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .server-error {
+        color: var(--error-red);
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: block;
+        font-weight: bold;
+    }
+
+    .input-error {
+        border-color: var(--error-red) !important;
+        background-color: #fff8f8;
+    }
+
+    .btn-submit-custom {
+        width: 100%;
+        padding: 14px;
+        margin-top: 20px;
+        background-color: var(--primary-green);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: background 0.3s;
+    }
+
+        .btn-submit-custom:hover:not(:disabled) {
+            background-color: #006400;
+        }
+
+        .btn-submit-custom:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed !important;
+            opacity: 0.6;
+        }
+        
+        .btn-submit-custom:not(:disabled) {
+            background-color: var(--primary-green);
+        }
+
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* CSS Modal Điều khoản */
+    #termsModal {
+        z-index: 9999 !important;
+    }
+
+    .terms-box {
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .terms-box {
+        background-color: #2d2d2d;
+        color: #e0e0e0;
+        border: 1px solid #444;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+    }
+
+        [data-theme="dark"] .terms-box h3 {
+            color: #3CB815;
+        }
+
+        [data-theme="dark"] .terms-box strong {
+            color: #fff;
+        }
+
+    [data-theme="dark"] .text-muted {
+        color: #adb5bd !important;
+    }
+
+    [data-theme="dark"] hr {
+        border-color: #555;
+        opacity: 1;
+    }
+
+    /* --- DARK MODE FOR REGISTER FORM --- */
+    [data-theme="dark"] .login-card-wrapper {
+        background-color: #1e1e1e !important;
+        color: #fff !important;
+        border: 1px solid #333;
+    }
+
+    [data-theme="dark"] .login-header {
+        background-color: #1e1e1e !important;
+        border-bottom-color: #333;
+    }
+
+    [data-theme="dark"] .register-title {
+        color: #fff !important;
+    }
+    
+    [data-theme="dark"] .custom-input-group {
+        background-color: #2d2d2d !important;
+        border-color: #404040;
+    }
+
+    [data-theme="dark"] .custom-input-group input {
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] .custom-input-group i.input-icon {
+        color: #adb5bd;
+    }
+
+    [data-theme="dark"] .custom-input-group:focus-within {
+        background-color: #333 !important;
+        border-color: var(--primary-green);
+    }
+    
+    /* Override specific white background inline style if present */
+    [data-theme="dark"] .custom-input-group input[style*="background-color: white"] {
+         background-color: transparent !important;
+    }
+    
+    [data-theme="dark"] .form-label-custom {
+        color: #e0e0e0 !important;
+    }
+
+    [data-theme="dark"] .text-muted {
+         color: #adb5bd !important;
+    }
+
+    [data-theme="dark"] .login-form-container {
+        /* Ensure transparency or dark bg */
+        background-color: transparent; 
+    }
+    
+    /* Gender Radio Labels */
+    [data-theme="dark"] .gender-option {
+        color: #e0e0e0;
+    }
+</style>
+
+@* ================================================================
+    PHẦN 2: HTML STRUCTURE
+    ================================================================ *@
+<div class="register-modal-context">
+    <div class="login-card-wrapper">
+
+        @* 1. LOGIN HEADER *@
+        <div class="login-header">
+            <img src="@Url.Content("~/Images/logoanuong.png")" alt="Logo" class="login-logo" onerror="this.style.display='none'">
+            <h1 class="register-title">ĐĂNG KÝ TÀI KHOẢN</h1>
+            <p class="text-muted">Nhận ưu đãi đặc biệt ngay hôm nay!</p>
+        </div>
+
+        @* 2. SCROLLABLE CONTENT *@
+        <div class="modal-scrollable-content">
+            <div class="login-form-container">
+                @using (Html.BeginForm("DangKy", "TaiKhoan_65131708", new { area = "" }, FormMethod.Post, new { @id = "dangKyForm", @novalidate = "true", @autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="isAjaxRequest" value="true">
+                    
+                    @* --- FAKE INPUTS TO TRAP AUTOFILL --- *@
+                    <input type="text" style="position:absolute; opacity:0; top:-1000px; left:-1000px;" tabindex="-1">
+                    <input type="password" style="position:absolute; opacity:0; top:-1000px; left:-1000px;" tabindex="-1">
+
+                if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger text-center small py-2 mb-3">@ViewBag.ErrorMessage</div>
+                    }
+
+                    <div class="row form-row-spacing">
+                        <div class="col-12 mb-3">
+                            <label class="form-label-custom">Họ và tên</label>
+                            <div class="custom-input-group @(ViewData.ModelState["HoTen"] != null && ViewData.ModelState["HoTen"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-person-badge input-icon"></i>
+                                <input type="text" name="HoTen" id="HoTen" placeholder="Nhập họ và tên của bạn" required value="@Request.Form["HoTen"]" autocomplete="off">
+                            </div>
+                            <small id="nameError" class="error-msg">Vui lòng nhập họ tên.</small>
+                            @if (ViewData.ModelState["HoTen"] != null && ViewData.ModelState["HoTen"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["HoTen"].Errors[0].ErrorMessage</small>}
+                        </div>
+                    </div>
+
+                    <div class="row form-row-spacing">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label-custom">Tên đăng nhập</label>
+                            <div class="custom-input-group @(ViewData.ModelState["Username"] != null && ViewData.ModelState["Username"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-person input-icon"></i>
+                                <input type="text" name="Username" id="Username" placeholder="Ví dụ: user123" required value="@Request.Form["Username"]" 
+                                       autocomplete="off" readonly onfocus="this.removeAttribute('readonly');">
+                            </div>
+                            <small class="text-muted" style="font-size: 0.7rem; display: block; margin-top: 4px;">
+                                <span id="hint-good" style="transition: all 0.2s;"><i class="bi bi-check-circle-fill text-success"></i> NÊN: a-z, 0-9, dấu chấm (.), gạch dưới (_)</span><br>
+                                <span id="hint-bad" style="transition: all 0.2s;"><i class="bi bi-x-circle-fill text-danger"></i> KHÔNG NÊN: Khoảng trắng, ký tự đặc biệt khác</span>
+                            </small>
+                            <small id="usernameError" class="error-msg">Vui lòng nhập tên đăng nhập.</small>
+                            <small id="usernameRegexError" class="error-msg">Tên đăng nhập không hợp lệ (chứa ký tự cấm).</small>
+                            <small id="usernameDuplicateError" class="error-msg">Tên đăng nhập đã được sử dụng.</small>
+                            @if (ViewData.ModelState["Username"] != null && ViewData.ModelState["Username"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["Username"].Errors[0].ErrorMessage</small>}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Email</label>
+                            <div class="custom-input-group @(ViewData.ModelState["Email"] != null && ViewData.ModelState["Email"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-envelope input-icon"></i>
+                                <input type="email" name="Email" id="Email" placeholder="name@example.com" required value="@Request.Form["Email"]">
+                            </div>
+                            <small id="emailError" class="error-msg">Email không hợp lệ.</small>
+                            <small id="emailRegexError" class="error-msg">Chỉ chấp nhận Gmail (ví dụ: abc@gmail.com).</small>
+                            <small id="emailDuplicateError" class="error-msg">Email đã được đăng ký.</small>
+                            @if (ViewData.ModelState["Email"] != null && ViewData.ModelState["Email"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["Email"].Errors[0].ErrorMessage</small>}
+                        </div>
+                    </div>
+
+                    <div class="row form-row-spacing">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label-custom">Số điện thoại</label>
+                            <div class="custom-input-group @(ViewData.ModelState["SoDienThoai"] != null && ViewData.ModelState["SoDienThoai"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-telephone input-icon"></i>
+                                <input type="text" name="SoDienThoai" id="SoDienThoai" placeholder="0xxxxxxxxx" maxlength="10" required value="@Request.Form["SoDienThoai"]">
+                            </div>
+                            <small id="phoneError" class="error-msg">SĐT phải bắt đầu bằng số 0 và có đúng 10 số.</small>
+                            @if (ViewData.ModelState["SoDienThoai"] != null && ViewData.ModelState["SoDienThoai"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["SoDienThoai"].Errors[0].ErrorMessage</small>}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Giới tính</label>
+                            <div class="gender-simple-group">
+                                <label class="gender-option"><input type="radio" name="GioiTinh" value="Nam" checked> Nam</label>
+                                <label class="gender-option"><input type="radio" name="GioiTinh" value="Nữ"> Nữ</label>
+                            </div>
+                            @if (ViewData.ModelState["GioiTinh"] != null && ViewData.ModelState["GioiTinh"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["GioiTinh"].Errors[0].ErrorMessage</small>}
+                        </div>
+                    </div>
+
+                    <div class="row form-row-spacing">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label-custom">Mật khẩu</label>
+                            <div class="custom-input-group @(ViewData.ModelState["Password"] != null && ViewData.ModelState["Password"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-lock input-icon"></i>
+                                <input type="password" name="Password" id="Password" placeholder="Tối thiểu 8 ký tự" required autocomplete="new-password" 
+                                       readonly onfocus="this.removeAttribute('readonly');">
+                                <i class="bi bi-eye-slash-fill password-toggle-icon" id="iconPass1" onclick="toggleRegPass('Password', 'iconPass1')"></i>
+                            </div>
+                            <div class="password-strength-bars">
+                                <div class="strength-bar" id="bar1"></div><div class="strength-bar" id="bar2"></div><div class="strength-bar" id="bar3"></div><div class="strength-bar" id="bar4"></div><div class="strength-bar" id="bar5"></div>
+                            </div>
+                            <small style="font-size: 0.75rem; color: #666; margin-top: 5px; display: block;">Yêu cầu: 8 ký tự, Hoa, Thường, Số, Ký tự đặc biệt</small>
+                            <small id="passwordError" class="error-msg">Mật khẩu chưa đủ mạnh.</small>
+                            @if (ViewData.ModelState["Password"] != null && ViewData.ModelState["Password"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["Password"].Errors[0].ErrorMessage</small>}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom">Nhập lại mật khẩu</label>
+                            <div class="custom-input-group @(ViewData.ModelState["ConfirmPassword"] != null && ViewData.ModelState["ConfirmPassword"].Errors.Count > 0 ? "input-error" : "")">
+                                <i class="bi bi-lock-fill input-icon"></i>
+                                <input type="password" name="ConfirmPassword" id="ConfirmPassword" placeholder="Nhập lại mật khẩu" required autocomplete="new-password"
+                                       readonly onfocus="this.removeAttribute('readonly');">
+                                <i class="bi bi-eye-slash-fill password-toggle-icon" id="iconPass2" onclick="toggleRegPass('ConfirmPassword', 'iconPass2')"></i>
+                            </div>
+                            <small id="confirmError" class="error-msg">Mật khẩu không khớp.</small>
+                            @if (ViewData.ModelState["ConfirmPassword"] != null && ViewData.ModelState["ConfirmPassword"].Errors.Count > 0)
+                            {<small class="server-error"><i class="bi bi-exclamation-circle"></i> @ViewData.ModelState["ConfirmPassword"].Errors[0].ErrorMessage</small>}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label ms-1" for="termsCheck">
+                            Tôi đồng ý với <a href="javascript:void(0)" id="linkOpenTerms" style="color:var(--primary-green); font-weight:bold; text-decoration:none;">Điều Khoản & Dịch Vụ</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-submit-custom" id="submitBtn" disabled>
+                        ĐĂNG KÝ TÀI KHOẢN
+                    </button>
+
+                    <div class="text-center mt-3 small">
+                        <span class="text-muted">Đã có tài khoản?</span>
+                        <a href="javascript:void(0);"
+                           class="js-auth-modal fw-bold"
+                           data-url="@Url.Action("Login", "TaiKhoan_65131708", new { area = "" })"
+                           data-modal-target="#loginModal"
+                           style="color: var(--primary-green); text-decoration:none;">Đăng nhập ngay</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* --- MODAL ĐIỀU KHOẢN VỚI NỘI DUNG ĐẦY ĐỦ --- *@
+<div id="termsModalWrapper">
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #3CB815 0%, #006400 100%);">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Điều Khoản & Điều Kiện Sử Dụng
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" onclick="window.closeTermsModal()"></button>
+                </div>
+                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+                    <p class="lead text-muted mb-4">Vui lòng đọc kỹ các điều khoản này trước khi sử dụng dịch vụ của Đông Dương Shop.</p>
+                    <hr class="my-4">
+
+                    <div class="terms-box p-4 rounded-3 shadow-sm">
+                        <h3 class="h4 fw-bold mb-3" style="color: var(--primary-green);">
+                            <i class="bi bi-1-circle-fill me-2"></i>Chấp Thuận Điều Khoản
+                        </h3>
+                        <p>Bằng việc truy cập hoặc sử dụng Trang web này, bạn đồng ý bị ràng buộc bởi các điều khoản và điều kiện được quy định dưới đây. Nếu bạn không đồng ý với bất kỳ điều khoản nào, vui lòng không sử dụng dịch vụ của chúng tôi.</p>
+
+                        <h3 class="h4 fw-bold mt-5 mb-3" style="color: var(--primary-green);">
+                            <i class="bi bi-2-circle-fill me-2"></i>Quyền Sở Hữu Trí Tuệ
+                        </h3>
+                        <ul>
+                            <li>Tất cả nội dung (công thức, tin tức, hình ảnh sản phẩm) trên Trang web đều thuộc quyền sở hữu của Đông Dương Shop hoặc các bên cấp phép.</li>
+                            <li>Nghiêm cấm sao chép, tái bản, phân phối hoặc sử dụng thương mại nội dung mà không có sự đồng ý bằng văn bản.</li>
+                        </ul>
+
+                        <h3 class="h4 fw-bold mt-5 mb-3" style="color: var(--primary-green);">
+                            <i class="bi bi-3-circle-fill me-2"></i>Quy Định Về Mua Hàng
+                        </h3>
+                        <p><strong>3.1. Đơn Hàng:</strong> Đơn hàng chỉ được xác nhận khi bạn nhận được email xác nhận từ chúng tôi.</p>
+                        <p><strong>3.2. Giá Cả:</strong> Giá sản phẩm được niêm yết bằng VND và chưa bao gồm phí vận chuyển (trừ khi có quy định khác).</p>
+                        <p><strong>3.3. Hủy Đơn:</strong> Đơn hàng có thể bị hủy nếu sản phẩm không còn hàng hoặc phát hiện hành vi gian lận.</p>
+
+                        <h3 class="h4 fw-bold mt-5 mb-3" style="color: var(--primary-green);">
+                            <i class="bi bi-4-circle-fill me-2"></i>Miễn Trừ Trách Nhiệm
+                        </h3>
+                        <p>Đông Dương Shop cam kết cung cấp thông tin chính xác nhất có thể, nhưng không đảm bảo tính toàn vẹn, chính xác hoặc kịp thời của nội dung. Việc sử dụng thông tin và công thức nấu ăn là hoàn toàn tự nguyện và rủi ro do người dùng chịu.</p>
+
+                        <p class="text-end mt-5 text-muted"><i><i class="bi bi-calendar-event me-1"></i>Cập nhật lần cuối: 15/12/2025</i></p>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.closeTermsModal()">
+                        <i class="bi bi-x-circle me-1"></i>Đóng
+                    </button>
+                    <button type="button" class="btn btn-success" id="btnAgreeTermsManual">
+                        <i class="bi bi-check-circle me-1"></i>Tôi Đồng Ý
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* CSS cho Terms Box */
+    .terms-box {
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .terms-box {
+        background-color: #2d2d2d;
+        color: #e0e0e0;
+        border: 1px solid #444;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+    }
+
+    [data-theme="dark"] .terms-box h3 {
+        color: #3CB815 !important;
+    }
+
+    [data-theme="dark"] .terms-box strong {
+        color: #fff;
+    }
+
+    [data-theme="dark"] .text-muted {
+        color: #adb5bd !important;
+    }
+</style>
+
+
+@* ================================================================
+    PHẦN 3: SCRIPT LOGIC (ĐÃ SỬA LOGIC MẬT KHẨU)
+    ================================================================ *@
+<script>
+    window.toggleRegPass = function (inputId, iconId) {
+        var input = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if(!input || !icon) return;
+        icon.style.transform = "scale(0.8)";
+        setTimeout(function(){ icon.style.transform = "scale(1)"; }, 200);
+        if (input.type === "password") { 
+            input.type = "text"; 
+            icon.classList.remove("bi-eye-slash-fill"); 
+            icon.classList.add("bi-eye-fill", "is-visible"); 
+        } else { 
+            input.type = "password"; 
+            icon.classList.remove("bi-eye-fill", "is-visible"); 
+            icon.classList.add("bi-eye-slash-fill"); 
+        }
+    };
+
+    window.initTermsModalLogic = function () {
+        console.log('🔧 Initializing Terms Modal Logic...');
+        var termsModalEl = document.getElementById('termsModal');
+        var linkOpen = document.getElementById('linkOpenTerms');
+        var btnAgree = document.getElementById('btnAgreeTermsManual');
+        var termsCheck = document.getElementById('termsCheck');
+        
+        if (typeof bootstrap === 'undefined') {
+            console.error('❌ Bootstrap chưa load!');
+            return;
+        }
+        
+        // Prevent dupes
+        var termsModalInstance = null;
+        if(termsModalEl) {
+             termsModalInstance = bootstrap.Modal.getInstance(termsModalEl);
+             if(!termsModalInstance) termsModalInstance = new bootstrap.Modal(termsModalEl, { backdrop: 'static', keyboard: false });
+        }
+        
+        if (linkOpen && termsModalInstance) {
+            linkOpen.onclick = function (e) {
+                e.preventDefault();
+                termsModalInstance.show();
+            };
+        }
+        
+        window.closeTermsModal = function () {
+            if (termsModalInstance) termsModalInstance.hide();
+        };
+        
+        if (btnAgree) {
+            // Cloning to remove old listeners
+            var newBtn = btnAgree.cloneNode(true);
+            if(btnAgree.parentNode) btnAgree.parentNode.replaceChild(newBtn, btnAgree);
+            newBtn.onclick = function (e) {
+                e.preventDefault(); 
+                e.stopPropagation();
+                if (termsCheck) {
+                    termsCheck.checked = true;
+                    if (window.validateRegisterForm) window.validateRegisterForm();
+                }
+                window.closeTermsModal();
+            };
+        }
+    };
+
+    window.initRegisterLogic = function () {
+        console.log("Restoring Basic Logic...");
+        var form = document.getElementById('dangKyForm');
+        var submitBtn = document.getElementById('submitBtn');
+        var termsCheck = document.getElementById('termsCheck');
+        var phoneInput = document.getElementById('SoDienThoai');
+        var nameInput = document.getElementById('HoTen');
+
+        if(nameInput) {
+             // VALIDATION STRATEGY: ON BLUR ONLY
+             // Reason: Real-time sanitization breaks Vietnamese IMEs (Telex/VNI).
+             // (e.g. VNI uses numbers for accents, Telex uses repeated letters).
+             // We must allow the user to type freely, then clean up when they finish.
+             
+             nameInput.addEventListener('blur', function() {
+                 // Allow: a-z, A-Z, Space, Vietnamese (Lower & Upper)
+                 // Remove: Numbers, Special Symbols
+                 var vietnameseRegex = /[^a-zA-Z\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/g;
+                 
+                 if (vietnameseRegex.test(this.value)) {
+                     this.value = this.value.replace(vietnameseRegex, '');
+                 }
+
+                 // Explicitly show error on blur if empty
+                 if(this.value.trim().length === 0) {
+                     var err = document.getElementById('nameError');
+                     if(err) { err.innerText = "Vui lòng nhập họ tên."; err.style.display = 'block'; }
+                     if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.add('input-error');
+                 }
+
+                 // Trigger global validation
+                 if(window.validateRegisterForm) window.validateRegisterForm();
+             });
+
+             // Just hide errors on input, don't touch value
+             nameInput.addEventListener('input', function() {
+                 var err = document.getElementById('nameError');
+                 if(this.value.length > 0) {
+                     if(err) err.style.display = 'none';
+                     if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.remove('input-error');
+                 }
+             });
+        }
+
+        if(phoneInput){
+             // INPUT EVENT: Sanitize & Check Length
+             phoneInput.addEventListener('input', function (e) {
+                 // 1. Remove non-digits
+                 this.value = this.value.replace(/[^0-9]/g, '');
+                 
+                 var err = document.getElementById('phoneError');
+                 var isValidFormat = /^0[0-9]{9}$/.test(this.value);
+                 
+                 // 2. Immediate Feedback on Length 10
+                 if (this.value.length === 10) {
+                     if(isValidFormat) {
+                         if(err) err.style.display = 'none';
+                         if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.remove('input-error');
+                     } else {
+                         // Length 10 but starts with wrong char -> Show error
+                         if(err) err.style.display = 'block';
+                         if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.add('input-error');
+                     }
+                 } else {
+                     // Typing... hide error for now
+                     if(err) err.style.display = 'none';
+                     if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.remove('input-error');
+                 }
+                 
+                 // Trigger main validation to update button state
+                 window.validateRegisterForm();
+             });
+
+             // BLUR EVENT: Show error if left incomplete/invalid
+             phoneInput.addEventListener('blur', function (e) {
+                 var err = document.getElementById('phoneError');
+                 var isValidFormat = /^0[0-9]{9}$/.test(this.value);
+                 
+                if(this.value.length > 0 && !isValidFormat) {
+                      if(err) err.style.display = 'block';
+                      if(this.closest('.custom-input-group')) this.closest('.custom-input-group').classList.add('input-error');
+                 }
+             });
+        }
+        
+        // --- 6. DUPLICATE CHECKS (AJAX) ---
+        window.isUsernameUnique = true;
+        window.isEmailUnique = true;
+
+        function checkAvailability(fieldId, url, errorId, globalFlagName) {
+            var input = document.getElementById(fieldId);
+            var err = document.getElementById(errorId);
+            if(!input || !err) return;
+            
+            var val = input.value.trim();
+            if(val.length === 0) return;
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: JSON.stringify({ [fieldId === 'Username' ? 'username' : 'email']: val }),
+                contentType: 'application/json',
+                success: function(res) {
+                    if(res.exists) {
+                        // Already exists
+                        err.style.display = 'block';
+                        err.innerText = fieldId === 'Username' ? 'Tên đăng nhập đã có người sử dụng.' : 'Email đã được đăng ký.';
+                        if(input.closest('.custom-input-group')) input.closest('.custom-input-group').classList.add('input-error');
+                        window[globalFlagName] = false;
+                    } else {
+                        // Available
+                        err.style.display = 'none';
+                        if(input.closest('.custom-input-group')) input.closest('.custom-input-group').classList.remove('input-error');
+                        window[globalFlagName] = true;
+                    }
+                    window.validateRegisterForm();
+                },
+                error: function(xhr, status, error) {
+                    console.error("Duplicate Check Error:", error);
+                    console.warn("Backend method found? Status: " + xhr.status);
+                    if(xhr.status === 404) {
+                         console.error("Vui lòng Rebuild Project để cập nhật Controller!");
+                         err.innerText = "Lỗi hệ thống: Vui lòng Rebuild code C# để tính năng này hoạt động.";
+                         err.style.display = 'block';
+                    }
+                }
+            });
+        }
+        
+        var uParams = { url: '@Url.Action("CheckUsernameExists", "TaiKhoan_65131708", new { area = "" })' };
+        var eParams = { url: '@Url.Action("CheckEmailExists", "TaiKhoan_65131708", new { area = "" })' };
+
+        // Attach Blur for AJAX Checks
+        var unameInput = document.getElementById('Username');
+        if(unameInput) {
+            unameInput.addEventListener('blur', function() {
+                 checkAvailability('Username', uParams.url, 'usernameDuplicateError', 'isUsernameUnique');
+            });
+        }
+        
+        var mailInput = document.getElementById('Email');
+        if(mailInput) {
+            mailInput.addEventListener('blur', function() {
+                 checkAvailability('Email', eParams.url, 'emailDuplicateError', 'isEmailUnique');
+            });
+        }
+
+        // --- BARS IDENTIFICATION ---
+        var bars = [
+            document.getElementById('bar1'),
+            document.getElementById('bar2'),
+            document.getElementById('bar3'),
+            document.getElementById('bar4'),
+            document.getElementById('bar5')
+        ];
+        
+        // --- VALIDATION CORE FUNCTION ---
+        window.validateRegisterForm = function () {
+            try {
+                // Elements
+                var nameField = document.getElementById('HoTen');
+                var usernameField = document.getElementById('Username');
+                var emailField = document.getElementById('Email');
+                var phoneField = document.getElementById('SoDienThoai');
+                var passwordField = document.getElementById('Password');
+                var confirmField = document.getElementById('ConfirmPassword');
+                var termsCheckbox = document.getElementById('termsCheck');
+                var submitButton = document.getElementById('submitBtn');
+                
+                var usernameRegexError = document.getElementById('usernameRegexError');
+                var usernameEmptyError = document.getElementById('usernameError');
+                var emailRegexError = document.getElementById('emailRegexError');
+                var emailEmptyError = document.getElementById('emailError');
+                var nameError = document.getElementById('nameError');
+                
+                // Values
+                var name = nameField ? nameField.value.trim() : '';
+                var username = usernameField ? usernameField.value.trim() : '';
+                var email = emailField ? emailField.value.trim() : '';
+                var phone = phoneField ? phoneField.value.trim() : '';
+                var password = passwordField ? passwordField.value : '';
+                var confirm = confirmField ? confirmField.value : '';
+                var termsChecked = termsCheckbox ? termsCheckbox.checked : false;
+
+                // Toggle Eye Icons
+                var iconPass1 = document.getElementById('iconPass1');
+                var iconPass2 = document.getElementById('iconPass2');
+                if(iconPass1) iconPass1.style.display = password.length > 0 ? 'block' : 'none';
+                if(iconPass2) iconPass2.style.display = confirm.length > 0 ? 'block' : 'none';
+
+                // 1. Validate HoTen
+                if(nameField) {
+                     // Regex: Match anything NOT (Letters or Space)
+                     var invalidNameChars = /[^a-zA-Z\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/g;
+                     
+                     if(name.length === 0) {
+                         // DO NOT AUTO SHOW "REQUIRED" ERROR HERE.
+                         // It should only show on blur.
+                         // if(nameError) { nameError.innerText = "Vui lòng nhập họ tên."; nameError.style.display = 'block'; }
+                     } else if(invalidNameChars.test(name)) {
+                         if(nameError) { nameError.innerText = "Họ tên không được chứa số hoặc ký tự đặc biệt."; nameError.style.display = 'block'; }
+                         if(nameField.closest('.custom-input-group')) nameField.closest('.custom-input-group').classList.add('input-error');
+                     } else {
+                         if(nameError) nameError.style.display = 'none';
+                         if(nameField.closest('.custom-input-group')) nameField.closest('.custom-input-group').classList.remove('input-error');
+                     }
+                     
+                     // If error is visible, block submit
+                     if(nameError && nameError.style.display === 'block') {
+                         // Allow continue to check other things, but submit is disabled at end
+                     }
+                }
+
+                // 2. Validate Username
+                var usernameRegex = new RegExp("^[a-zA-Z0-9._-]+$");
+                var isUsernameValid = false;
+                var hintGood = document.getElementById('hint-good');
+                var hintBad = document.getElementById('hint-bad');
+                
+                if (username.length > 0) {
+                     if (!usernameRegex.test(username)) {
+                          if(usernameRegexError) usernameRegexError.style.display = 'block';
+                          if(usernameEmptyError) usernameEmptyError.style.display = 'none';
+                          if(usernameField.closest('.custom-input-group')) usernameField.closest('.custom-input-group').classList.add('input-error');
+                          
+                          if(hintBad) { hintBad.style.fontWeight = 'bold'; hintBad.style.color = '#dc3545'; hintBad.style.opacity = '1'; }
+                          if(hintGood) { hintGood.style.opacity = '0.3'; hintGood.style.fontWeight = 'normal'; hintGood.style.color = ''; }
+                          
+                          isUsernameValid = false;
+                     } else {
+                          if(usernameRegexError) usernameRegexError.style.display = 'none';
+                          if(usernameEmptyError) usernameEmptyError.style.display = 'none';
+                          if(usernameField.closest('.custom-input-group')) usernameField.closest('.custom-input-group').classList.remove('input-error');
+                          
+                          if(hintGood) { hintGood.style.fontWeight = 'bold'; hintGood.style.color = '#198754'; hintGood.style.opacity = '1'; }
+                          if(hintBad) { hintBad.style.opacity = '0.3'; hintBad.style.fontWeight = 'normal'; hintBad.style.color = ''; }
+                          
+                          isUsernameValid = true;
+                     }
+                } else {
+                    if(hintGood) { hintGood.style.opacity = '1'; hintGood.style.fontWeight = 'normal'; hintGood.style.color = ''; }
+                    if(hintBad) { hintBad.style.opacity = '1'; hintBad.style.fontWeight = 'normal'; hintBad.style.color = ''; }
+                    if(usernameRegexError) usernameRegexError.style.display = 'none';
+                    isUsernameValid = false; 
+                }
+
+                // 3. Validate Gmail + School Emails (.edu.vn, .edu)
+                // Regex: Allow @@gmail.com OR any domain ending in .edu.vn / .edu
+                var gmailRegex = new RegExp("^[a-zA-Z0-9._%+-]+@@(gmail\\.com|.*\\.edu\\.vn|.*\\.edu)$");
+                var isEmailValid = false;
+                
+                if (email.length > 0) {
+                     if (!gmailRegex.test(email)) {
+                          if(emailRegexError) {
+                              emailRegexError.innerText = "Chỉ chấp nhận Gmail hoặc Email trường học (.edu.vn)";
+                              emailRegexError.style.display = 'block';
+                          }
+                          if(emailEmptyError) emailEmptyError.style.display = 'none';
+                          if(emailField.closest('.custom-input-group')) emailField.closest('.custom-input-group').classList.add('input-error');
+                          isEmailValid = false;
+                     } else {
+                          if(emailRegexError) emailRegexError.style.display = 'none';
+                          if(emailEmptyError) emailEmptyError.style.display = 'none';
+                          if(emailField.closest('.custom-input-group')) emailField.closest('.custom-input-group').classList.remove('input-error');
+                          isEmailValid = true;
+                     }
+                } else {
+                    isEmailValid = false;
+                }
+
+                // 4. Password Strength
+                var passwordStrong = false;
+                if(bars && bars.length > 0) {
+                     if (password.length === 0) {
+                        Array.from(bars).forEach(function(bar) { 
+                            if(bar) { bar.classList.remove('active'); bar.style.backgroundColor = 'var(--gray-bar)'; } 
+                        });
+                        passwordStrong = false;
+                    } else {
+                        var hasLen = password.length >= 8;
+                        var hasUpper = new RegExp("[A-Z]").test(password);
+                        var hasLower = new RegExp("[a-z]").test(password);
+                        var hasNum = new RegExp("[0-9]").test(password);
+                        // Using Unicode escapes for special chars: " -> \x22, { -> \x7B, } -> \x7D
+                        // [!@@#$%^&*(),.?":{}|<>]
+                        var specialPattern = "[!@@#$%^&*(),.?\x22:\x7B\x7D|<>]"; 
+                        var hasSpecial = new RegExp(specialPattern).test(password); 
+
+                        // Update Bars
+                        if(bars[0]) { if (hasLen) { bars[0].classList.add('active'); bars[0].style.backgroundColor = '#3CB815'; } else { bars[0].classList.remove('active'); bars[0].style.backgroundColor = 'var(--gray-bar)'; } }
+                        if(bars[1]) { if (hasUpper) { bars[1].classList.add('active'); bars[1].style.backgroundColor = '#3CB815'; } else { bars[1].classList.remove('active'); bars[1].style.backgroundColor = 'var(--gray-bar)'; } }
+                        if(bars[2]) { if (hasLower) { bars[2].classList.add('active'); bars[2].style.backgroundColor = '#3CB815'; } else { bars[2].classList.remove('active'); bars[2].style.backgroundColor = 'var(--gray-bar)'; } }
+                        if(bars[3]) { if (hasNum) { bars[3].classList.add('active'); bars[3].style.backgroundColor = '#3CB815'; } else { bars[3].classList.remove('active'); bars[3].style.backgroundColor = 'var(--gray-bar)'; } }
+                        if(bars[4]) { if (hasSpecial) { bars[4].classList.add('active'); bars[4].style.backgroundColor = '#3CB815'; } else { bars[4].classList.remove('active'); bars[4].style.backgroundColor = 'var(--gray-bar)'; } }
+
+                        passwordStrong = hasLen && hasUpper && hasLower && hasNum && hasSpecial;
+                        
+                        // Show/Hide Password Weak Error
+                        var passwordError = document.getElementById('passwordError');
+                        if (!passwordStrong && password.length > 0) {
+                             if(passwordError) passwordError.style.display = 'block';
+                             if(passwordField.closest('.custom-input-group')) passwordField.closest('.custom-input-group').classList.add('input-error');
+                        } else {
+                             if(passwordError) passwordError.style.display = 'none';
+                             if(passwordField.closest('.custom-input-group')) passwordField.closest('.custom-input-group').classList.remove('input-error');
+                        }
+                    }
+                }
+
+                // 5. Check All
+                var passwordsMatch = password === confirm;
+                var confirmError = document.getElementById('confirmError');
+                
+                if(confirm.length > 0) {
+                    if(!passwordsMatch) {
+                        if(confirmError) confirmError.style.display = 'block';
+                        if(confirmField.closest('.custom-input-group')) confirmField.closest('.custom-input-group').classList.add('input-error');
+                    } else {
+                        if(confirmError) confirmError.style.display = 'none';
+                        if(confirmField.closest('.custom-input-group')) confirmField.closest('.custom-input-group').classList.remove('input-error');
+                    }
+                } else {
+                     if(confirmError) confirmError.style.display = 'none';
+                     if(confirmField.closest('.custom-input-group')) confirmField.closest('.custom-input-group').classList.remove('input-error');
+                }
+                
+                var allFieldsFilled = 
+                    name.length > 0 &&
+                    isUsernameValid &&
+                    isEmailValid &&
+                    isEmailValid &&
+                    phone.length === 10 &&
+                    /^0[0-9]{9}$/.test(phone) &&
+                    passwordStrong &&
+                    passwordsMatch &&
+                    password.length > 0 && 
+                    termsChecked &&
+                    window.isUsernameUnique &&
+                    window.isEmailUnique;
+                
+                if (submitButton) {
+                    submitButton.disabled = !allFieldsFilled;
+                }
+            } catch (e) {
+                console.error("Validation Error:", e);
+            }
+        };
+
+        // Attach inputs using simpler iteration
+        var inputs = ['HoTen', 'Username', 'Email', 'SoDienThoai', 'Password', 'ConfirmPassword', 'termsCheck'];
+        inputs.forEach(function(id) {
+            var el = document.getElementById(id);
+            if(el) {
+                if(el.type === 'checkbox') el.onchange = window.validateRegisterForm;
+                else el.oninput = window.validateRegisterForm;
+            }
+        });
+
+        // Form Submit
+        if(form) {
+            form.onsubmit = function (e) {
+                e.preventDefault();
+                // Basic alerts
+                var p = document.getElementById('SoDienThoai');
+                if(p && !/^0[0-9]{9}$/.test(p.value)) {
+                     var err = document.getElementById('phoneError');
+                     if(err) err.style.display = 'block';
+                     return;
+                }
+                
+                // AJAX Submit logic here (simplified)
+                var btn = document.getElementById('submitBtn');
+                if(btn) { btn.disabled = true; btn.innerHTML = 'Đang xử lý...'; }
+                
+                $.ajax({
+                    url: form.action,
+                    type: 'POST',
+                    data: $(form).serialize(),
+                    success: function(response) {
+                        if (response.success && response.redirectUrl) {
+                             showToast('Đăng ký thành công!', 'success');
+                             setTimeout(function(){ window.location.href = response.redirectUrl; }, 1500);
+                        } else {
+                             // Unexpected HTML response or success=false without 400
+                             // Treat as error to avoid false positive
+                             console.warn("Unexpected response:", response);
+                             if(btn) { btn.disabled = false; btn.innerHTML = 'ĐĂNG KÝ TÀI KHOẢN'; }
+                             showToast('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        if(btn) { btn.disabled = false; btn.innerHTML = 'ĐĂNG KÝ TÀI KHOẢN'; }
+                        
+                        // Handle 400 Bad Request (Validation Errors)
+                        if (xhr.status === 400 && xhr.responseJSON) {
+                             var errors = xhr.responseJSON;
+                             var firstMsg = "";
+                             
+                             // Map server keys to DOM IDs
+                             // Username -> usernameError
+                             // Email -> emailError
+                             // SoDienThoai -> phoneError
+                             // Password -> passwordError
+                             // ConfirmPassword -> confirmError
+                             // HoTen -> nameError
+                             
+                             if(errors["HoTen"]) {
+                                 var el = document.getElementById('nameError');
+                                 if(el) { el.innerText = errors["HoTen"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["HoTen"];
+                             }
+                             if(errors["Username"]) {
+                                 var el = document.getElementById('usernameError');
+                                 if(el) { el.innerText = errors["Username"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["Username"];
+                             }
+                             if(errors["Email"]) {
+                                 var el = document.getElementById('emailError');
+                                 if(el) { el.innerText = errors["Email"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["Email"];
+                             }
+                             if(errors["SoDienThoai"]) {
+                                 var el = document.getElementById('phoneError');
+                                 if(el) { el.innerText = errors["SoDienThoai"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["SoDienThoai"];
+                             }
+                             if(errors["Password"]) {
+                                 var el = document.getElementById('passwordError');
+                                 if(el) { el.innerText = errors["Password"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["Password"]; // Note: might conflict with strength check logic
+                             }
+                             if(errors["ConfirmPassword"]) {
+                                 var el = document.getElementById('confirmError');
+                                 if(el) { el.innerText = errors["ConfirmPassword"]; el.style.display = 'block'; }
+                                 if(!firstMsg) firstMsg = errors["ConfirmPassword"];
+                             }
+                             if(errors["GioiTinh"]) {
+                                  if(!firstMsg) firstMsg = errors["GioiTinh"];
+                             }
+
+                             if(firstMsg) {
+                                  showToast(firstMsg, 'error');
+                             } else {
+                                  showToast('Vui lòng kiểm tra lại thông tin.', 'error');
+                             }
+                        } else {
+                             // Other errors (500, etc)
+                             showToast('Lỗi hệ thống (' + xhr.status + '). Vui lòng thử lại sau.', 'error');
+                             console.error(xhr);
+                        }
+                    }
+                });
+            };
+        }
+
+        initTermsModalLogic();
+        window.validateRegisterForm();
+    };
+
+    if(window.initRegisterLogic) window.initRegisterLogic();
+</script>

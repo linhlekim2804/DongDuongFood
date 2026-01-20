@@ -1,0 +1,748 @@
+﻿@model IEnumerable<Project_65131708.Models.User>
+
+@{
+    Layout = null;
+    ViewBag.Title = "Quên mật khẩu";
+
+    // --- MẶC ĐỊNH CHO USER (KHÁCH HÀNG) ---
+    string linkHref = "#";
+    string classModal = "js-open-login-modal";
+
+    string loaiTaiKhoan = Request.QueryString["loai"];
+
+    // Kiểm tra: Nếu URL có chữ 'admin' HOẶC 'poster' -> Là lối đi riêng của nhân viên
+    if (!string.IsNullOrEmpty(loaiTaiKhoan) && (loaiTaiKhoan == "admin" || loaiTaiKhoan == "poster"))
+    {
+        // Trỏ thẳng về trang LoginAdmin (không bật Modal)
+        linkHref = Url.Action("LoginAdmin", "TaiKhoan_65131708", new { area = "" });
+        classModal = "";
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Đông Dương Shop</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" href="@Url.Content("~/Images/logoanuong.png")" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --primary-green: #2d6a4f;
+            --primary-light: #40916c;
+            --soft-green: #d8f3dc;
+            --dark-green: #1b4332;
+            --text-dark: #081c15;
+            --text-gray: #52665e;
+            --input-bg: #f1f5f3;
+            --shadow-card: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fcf9 0%, #e8ffef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+        
+        /* Background decor */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(64, 145, 108, 0.08) 0%, transparent 70%);
+            top: -100px;
+            right: -100px;
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .forgot-card-wrapper {
+            width: 100%;
+            max-width: 450px;
+            background-color: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .forgot-header {
+            padding: 40px 30px 20px;
+            text-align: center;
+        }
+        
+        .forgot-logo-container {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(45, 106, 79, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Cắt phần thừa */
+        }
+
+        .forgot-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Tràn đầy khung */
+            border-radius: 50%;
+        }
+        
+        .forgot-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+        
+        .forgot-subtitle {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .forgot-form-container {
+            padding: 10px 30px 40px;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .custom-input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            height: 50px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .custom-input:focus {
+            background-color: #fff;
+            border-color: var(--primary-light);
+            box-shadow: 0 4px 15px rgba(64, 145, 108, 0.1);
+        }
+
+        .custom-input.is-invalid {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .btn-custom-green {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-light) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 600;
+            color: #fff;
+            width: 100%;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -5px rgba(45, 106, 79, 0.3);
+            margin-top: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-custom-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(45, 106, 79, 0.4);
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .back-link a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .back-link a:hover {
+            color: var(--primary-green);
+        }
+
+        .captcha-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .captcha-box {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 360px;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @@keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .captcha-canvas-container {
+            position: relative;
+            width: 300px;
+            height: 155px;
+            margin: 15px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8f9fa;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        #pieceCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .slider-container {
+            position: relative;
+            width: 300px;
+            height: 44px;
+            background: #f1f3f5;
+            border-radius: 22px;
+            margin: 20px auto 0;
+            border: 1px solid #e9ecef;
+        }
+
+        #captchaSlider {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .slider-handle {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 48px;
+            height: 42px;
+            background: white;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+            color: var(--primary-green);
+        }
+
+        .slider-handle.active {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+            text-align: left;
+            font-weight: 500;
+            padding-left: 5px;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            font-size: 0.9rem;
+        }
+        
+        .alert-danger {
+            background-color: #fff5f5;
+            color: #c92a2a;
+        }
+        
+        .alert-success {
+            background-color: #ebfbee;
+            color: #2b8a3e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="forgot-card-wrapper">
+        <div class="forgot-header">
+            <div class="forgot-logo-container">
+                <img src="@Url.Content("~/Images/logoanuong.png")" alt="Logo" class="forgot-logo">
+            </div>
+            <h1 class="forgot-title">Quên Mật Khẩu?</h1>
+            <p class="forgot-subtitle">Đừng lo lắng, chúng tôi sẽ giúp bạn lấy lại quyền truy cập</p>
+        </div>
+
+        <div class="forgot-form-container">
+            @if (ViewBag.Success != null)
+            {<div class="alert alert-success d-flex align-items-center mb-4"><i class="bi bi-check-circle-fill me-2"></i>@ViewBag.Success</div>}
+            @if (ViewBag.Error != null)
+            {<div class="alert alert-danger d-flex align-items-center mb-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error</div>}
+
+            @using (Html.BeginForm("QuenMatKhau", "KhachHang_65131708", FormMethod.Post, new { id = "forgotForm", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="mb-4">
+                    <label class="form-label" for="email">Email đăng ký</label>
+                    <input type="email" name="email" id="email" class="custom-input"
+                           placeholder="name@example.com" required autocomplete="off" />
+                    <div id="emailError" class="error-msg"></div>
+                </div>
+
+                <button type="button" id="btnTriggerCaptcha" class="btn-custom-green">
+                    Gửi Liên Kết Xác Nhận
+                </button>
+
+                <div class="back-link">
+                    <a href="@linkHref" class="@classModal">
+                        <i class="bi bi-arrow-left"></i> Quay lại đăng nhập
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="captcha-overlay" id="captchaOverlay">
+        <div class="captcha-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-bold" style="font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--text-dark)">Xác thực bảo mật</span>
+                <i class="bi bi-x-lg fs-5 text-muted hover-icon" id="closeCaptcha" style="cursor:pointer; transition: color 0.2s"></i>
+            </div>
+            
+            <div class="captcha-canvas-container">
+                <canvas id="puzzleCanvas" width="300" height="155"></canvas>
+                <canvas id="pieceCanvas" width="300" height="155"></canvas>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center my-2 px-1">
+                <div id="captchaStatus" class="small fw-bold" style="height:20px"></div>
+                <i class="bi bi-arrow-clockwise fs-5 text-primary" id="refreshCaptcha" style="cursor:pointer" title="Làm mới"></i>
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider-handle" id="sliderHandle"><i class="bi bi-chevron-right"></i></div>
+                <input type="range" min="0" max="255" value="0" id="captchaSlider">
+            </div>
+        </div>
+    </div>
+
+    @* --- 🌟 MODAL ĐĂNG NHẬP 🌟 --- *@
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true"
+         data-bs-backdrop="true" data-bs-keyboard="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+            <div class="modal-content border-0 shadow-lg" style="overflow: hidden; border-radius: 1rem;">
+                <div id="loginModalContent">
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Đang tải...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- 🌟 MODAL ĐĂNG KÝ 🌟 --- *@
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true"
+         data-bs-backdrop="true" data-bs-keyboard="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="overflow: hidden; border-radius: 1rem;">
+                <div id="registerModalContent">
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Đang tải...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ==========================================
+        // 🌟 LOGIC MỞ VÀ CHUYỂN ĐỔI MODAL ĐĂNG NHẬP/ĐĂNG KÝ
+        // ==========================================
+        $(document).ready(function() {
+            const loginModalElement = document.getElementById('loginModal');
+            const registerModalElement = document.getElementById('registerModal');
+            let loginModalInstance = null;
+            let registerModalInstance = null;
+
+            // Khởi tạo Modal Instances
+            if (loginModalElement) {
+                loginModalInstance = new bootstrap.Modal(loginModalElement, {
+                    backdrop: true,
+                    keyboard: true
+                });
+            }
+            if (registerModalElement) {
+                registerModalInstance = new bootstrap.Modal(registerModalElement, {
+                    backdrop: true,
+                    keyboard: true
+                });
+            }
+
+            // Hàm chung để xử lý mở và chuyển đổi modal
+            function handleAuthModalToggle(url, targetModalSelector) {
+                if (!loginModalInstance || !registerModalInstance) return;
+
+                let modalInstance, modalContentId, modalOppositeInstance;
+
+                if (targetModalSelector === '#loginModal') {
+                    modalInstance = loginModalInstance;
+                    modalContentId = '#loginModalContent';
+                    modalOppositeInstance = registerModalInstance;
+                } else if (targetModalSelector === '#registerModal') {
+                    modalInstance = registerModalInstance;
+                    modalContentId = '#registerModalContent';
+                    modalOppositeInstance = loginModalInstance;
+                } else {
+                    return;
+                }
+
+                const $modalContent = $(modalContentId);
+                const isOppositeOpen = $(modalOppositeInstance._element).hasClass('show');
+
+                function loadAndShowModal() {
+                    // Reset nội dung modal về trạng thái loading
+                    $modalContent.html(`
+                        <div class="text-center p-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Đang tải...</p>
+                        </div>
+                    `);
+
+                    // Mở Modal mới trước khi đóng Modal cũ
+                    modalInstance.show();
+
+                    // Nếu có Modal đối diện đang mở, đóng nó
+                    if (isOppositeOpen) {
+                        modalOppositeInstance.hide();
+                    }
+
+                    // Load Partial View
+                    $.get(url, function(data) {
+                        $modalContent.html(data);
+
+                        // Re-parse validation cho form được load động
+                        if ($.validator && $.validator.unobtrusive) {
+                            $.validator.unobtrusive.parse(modalContentId + ' form');
+                        }
+
+                        // GẮN LẠI SỰ KIỆN CHO CÁC NÚT CHUYỂN ĐỔI NỘI BỘ
+                        $modalContent.find('.js-auth-modal').each(function() {
+                            const $toggleBtn = $(this);
+                            const toggleTarget = $toggleBtn.data('modal-target');
+                            const toggleUrl = $toggleBtn.data('url');
+
+                            $toggleBtn.off('click').on('click', function(e) {
+                                e.preventDefault();
+                                handleAuthModalToggle(toggleUrl, toggleTarget);
+                            });
+                        });
+
+                    }).fail(function() {
+                        $modalContent.html('<div class="p-4 text-danger text-center">Lỗi tải trang. Vui lòng thử lại.</div>');
+                    });
+                }
+
+                // Gọi hàm hiển thị ngay lập tức
+                loadAndShowModal();
+            }
+
+            // Xử lý nút "Quay lại đăng nhập" từ trang chính
+            $('.js-open-login-modal').on('click', function(e) {
+                e.preventDefault();
+                const loginUrl = '@Url.Action("Login", "TaiKhoan_65131708", new { area = "" })';
+                handleAuthModalToggle(loginUrl, '#loginModal');
+            });
+
+            // Gắn sự kiện cho các nút mở modal (bao gồm cả các link toggle trong modal)
+            $(document).on('click', '.js-auth-modal', function(e) {
+                e.preventDefault();
+                const url = $(this).data('url');
+                const targetModalSelector = $(this).data('modal-target');
+                handleAuthModalToggle(url, targetModalSelector);
+            });
+
+            // Xử lý Submit Form trong Modal
+            $(document).on('submit', '.modal-content form', function(e) {
+                e.preventDefault();
+                const $form = $(this);
+                if ($.validator && !$form.valid()) return;
+
+                const url = $form.attr('action');
+                let data = $form.serialize();
+                // append isAjaxRequest=true manualy
+                if (data.indexOf('isAjaxRequest') === -1) {
+                    data += '&isAjaxRequest=true';
+                }
+
+                const $btn = $form.find('button[type="submit"]');
+                const originalBtnText = $btn.html();
+                const $modalContentContainer = $form.closest('.modal-content').find('[id$="ModalContent"]');
+
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
+
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: data,
+                    success: function(response) {
+                        // Trường hợp 1: JSON { success: true, redirectUrl: ... }
+                        if (response.success === true) {
+                            if (response.redirectUrl) {
+                                window.location.href = response.redirectUrl;
+                            } else {
+                                window.location.reload();
+                            }
+                            return;
+                        }
+
+                        // Trường hợp 2: HTML String (Validation Error trả về View)
+                        // Note: Nếu controller trả về View nhưng ta đã gửi isAjaxRequest=true,
+                        // thì logic controller của bạn (Login) sẽ trả về JSON error.
+                        // Nhưng đề phòng controller khác trả về HTML.
+                        if (typeof response === 'string' && (response.includes('<html') || response.includes('<!DOCTYPE html>'))) {
+                             // Nếu trả về cả trang HTML -> reload để hiển thị lỗi
+                             window.location.reload();
+                             return;
+                        }
+
+                        // Trường hợp 3: JSON { success: false, message: ... }
+                        if (response.success === false) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Thông báo',
+                                    text: response.message || 'Có lỗi xảy ra.'
+                                });
+                            } else {
+                                alert(response.message || 'Có lỗi xảy ra.');
+                            }
+                        } else {
+                            // Trường hợp 4: HTML Partial không phải full page (chứa form với lỗi validation)
+                            $modalContentContainer.html(response);
+                            if ($.validator && $.validator.unobtrusive) {
+                                $.validator.unobtrusive.parse($modalContentContainer.find('form'));
+                            }
+                            // Re-attach toggle events
+                            $modalContentContainer.find('.js-auth-modal').each(function() {
+                                const $toggleBtn = $(this);
+                                const toggleTarget = $toggleBtn.data('modal-target');
+                                const toggleUrl = $toggleBtn.data('url');
+                                $toggleBtn.off('click').on('click', function(e) {
+                                    e.preventDefault();
+                                    handleAuthModalToggle(toggleUrl, toggleTarget);
+                                });
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                        console.error("Response:", xhr.responseText);
+                        let msg = 'Có lỗi xảy ra khi kết nối server.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        }
+                         if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi máy chủ',
+                                    text: msg
+                                });
+                        } else {
+                            alert(msg);
+                        }
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false).html(originalBtnText);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        // ==========================================
+        // 🌟 LOGIC QUÊN MẬT KHẨU VÀ CAPTCHA
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('forgotForm');
+            const emailInput = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            const overlay = document.getElementById('captchaOverlay');
+            const slider = document.getElementById('captchaSlider');
+            const handle = document.getElementById('sliderHandle');
+            const canvasMain = document.getElementById('puzzleCanvas');
+            const canvasPiece = document.getElementById('pieceCanvas');
+            const statusText = document.getElementById('captchaStatus');
+
+            let targetX = 0;
+            const pieceSize = 42;
+
+            // --- HÀM HIỂN THỊ THÔNG BÁO LỖI TIẾNG VIỆT ---
+            function showEmailError(msg) {
+                emailInput.classList.add('is-invalid');
+                emailError.textContent = msg;
+                emailError.style.display = 'block';
+            }
+
+            function clearEmailError() {
+                emailInput.classList.remove('is-invalid');
+                emailError.style.display = 'none';
+            }
+
+            // Kiểm tra email theo định dạng Tiếng Việt
+            function validateEmail() {
+                const email = emailInput.value.trim();
+                const regex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+                if (!email) {
+                    showEmailError('Vui lòng nhập địa chỉ email.');
+                    return false;
+                }
+                if (!regex.test(email)) {
+                    showEmailError('Email không đúng định dạng (ví dụ: abc@@gmail.com).');
+                    return false;
+                }
+                clearEmailError();
+                return true;
+            }
+
+            // Kiểm tra khi người dùng gõ phím
+            emailInput.addEventListener('input', validateEmail);
+
+            // --- LOGIC VẼ CAPTCHA ---
+            function initCaptcha() {
+                slider.value = 0;
+                handle.style.left = '0px';
+                canvasPiece.style.left = '0px';
+                statusText.textContent = '';
+                handle.classList.remove('active');
+
+                const ctxM = canvasMain.getContext('2d');
+                const ctxP = canvasPiece.getContext('2d');
+                ctxM.clearRect(0, 0, 300, 155);
+                ctxP.clearRect(0, 0, 300, 155);
+
+                targetX = Math.floor(Math.random() * 150) + 100;
+                const pieceY = Math.floor(Math.random() * 80) + 20;
+
+                const grd = ctxM.createLinearGradient(0, 0, 300, 155);
+                grd.addColorStop(0, '#' + Math.floor(Math.random() * 16777215).toString(16));
+                grd.addColorStop(1, '#' + Math.floor(Math.random() * 16777215).toString(16));
+                ctxM.fillStyle = grd;
+                ctxM.fillRect(0, 0, 300, 155);
+                ctxM.fillStyle = "rgba(255,255,255,0.3)";
+                ctxM.font = "16px Roboto";
+                for (let i = 0; i < 5; i++) ctxM.fillText("Đông Dương Shop", Math.random() * 150, Math.random() * 150);
+
+                ctxM.fillStyle = "rgba(0,0,0,0.5)";
+                ctxM.fillRect(targetX, pieceY, pieceSize, pieceSize);
+
+                const imgData = ctxM.getImageData(targetX, pieceY, pieceSize, pieceSize);
+                ctxP.putImageData(imgData, 0, pieceY);
+                ctxP.strokeStyle = "white";
+                ctxP.lineWidth = 2;
+                ctxP.strokeRect(0, pieceY, pieceSize, pieceSize);
+            }
+
+            // Nhấn nút gửi -> Kiểm tra rồi mới hiện Captcha
+            document.getElementById('btnTriggerCaptcha').onclick = function () {
+                if (validateEmail()) {
+                    overlay.style.display = 'flex';
+                    initCaptcha();
+                }
+            };
+
+            slider.oninput = function () {
+                handle.style.left = this.value + 'px';
+                canvasPiece.style.left = this.value + 'px';
+                handle.classList.add('active');
+            };
+
+            slider.onchange = function () {
+                if (Math.abs(this.value - targetX) < 10) {
+                    statusText.textContent = "Xác thực thành công!";
+                    statusText.style.color = "#198754";
+                    setTimeout(() => form.submit(), 600);
+                } else {
+                    statusText.textContent = "Chưa đúng vị trí. Thử lại!";
+                    statusText.style.color = "#dc3545";
+                    this.value = 0;
+                    handle.style.left = '0px';
+                    canvasPiece.style.left = '0px';
+                    handle.classList.remove('active');
+                }
+            };
+
+            document.getElementById('closeCaptcha').onclick = () => overlay.style.display = 'none';
+            document.getElementById('refreshCaptcha').onclick = initCaptcha;
+        });
+    </script>
+</body>
+</html>

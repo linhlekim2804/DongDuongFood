@@ -1,0 +1,131 @@
+﻿@model Project_65131708.Models.DanhGia
+
+@{
+    ViewBag.Title = "Chỉnh sửa bình luận";
+    if (ViewBag.IsAdmin == true)
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        // Giả sử layout cho người dùng thường của bạn là _Layout.cshtml
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+    // Lấy MonAnID từ ViewBag (đã được truyền từ Controller)
+    long? monAnID = ViewBag.MonAnID as long?;
+}
+
+@* ✅✅✅ BỔ SUNG CSS DARK MODE ✅✅✅ *@
+<style>
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - CHỈNH SỬA BÌNH LUẬN ⭐🌙 */
+    /* ========================================================= */
+
+    /* 1. Card chứa form */
+    [data-theme="dark"] .card {
+        background-color: #1e1e1e !important;
+        border: 1px solid #333;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+        color: #e0e0e0;
+    }
+
+    /* 2. Tiêu đề chính (Text Primary -> Neon) */
+    [data-theme="dark"] h2.text-primary {
+        color: #00e676 !important; /* Xanh neon */
+        text-shadow: 0 0 10px rgba(0, 230, 118, 0.4); /* Hiệu ứng phát sáng */
+    }
+
+    /* 3. Đường kẻ ngang */
+    [data-theme="dark"] hr {
+        border-color: #444 !important;
+        opacity: 0.5;
+    }
+
+    /* 4. Nhãn (Label) */
+    [data-theme="dark"] .form-label {
+        color: #ffffff !important; /* Trắng sáng */
+        text-shadow: 0 0 2px rgba(255, 255, 255, 0.2);
+    }
+
+    /* 5. Ô nhập liệu (Input, Select, Textarea) */
+    [data-theme="dark"] .form-control,
+    [data-theme="dark"] .form-select {
+        background-color: #2d2d2d !important; /* Nền xám tối */
+        border-color: #444 !important;
+        color: #ffffff !important; /* Chữ trắng */
+    }
+
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            background-color: #333 !important;
+            border-color: #00e676 !important; /* Viền focus xanh neon */
+            box-shadow: 0 0 0 0.25rem rgba(0, 230, 118, 0.25);
+        }
+
+    /* 6. Nút Hủy (Secondary) */
+    [data-theme="dark"] .btn-secondary {
+        background-color: #4b5563 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+        [data-theme="dark"] .btn-secondary:hover {
+            background-color: #6b7280 !important;
+        }
+
+    /* 7. Nút Lưu (Success) - Làm nổi bật hơn */
+    [data-theme="dark"] .btn-success {
+        background-color: #00c853 !important;
+        border-color: #00c853 !important;
+        box-shadow: 0 0 10px rgba(0, 200, 83, 0.4);
+    }
+</style>
+
+<h2 class="text-center text-primary">Chỉnh sửa bình luận</h2>
+<hr />
+
+<div class="row d-flex justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm p-4">
+
+            @using (Html.BeginForm("Edit", "DanhGia_65131708", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                @* Các trường ẩn để gửi đủ thông tin về Controller *@
+                @Html.HiddenFor(model => model.DanhGiaID)
+                @Html.HiddenFor(model => model.MonAnID)
+                @Html.HiddenFor(model => model.UserID)
+                @Html.HiddenFor(model => model.NgayDanhGia)
+
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.SoSao, "Số sao", htmlAttributes: new { @class = "form-label" })
+                    <select name="SoSao" id="SoSao" class="form-select" style="max-width: 200px;">
+                        <option value="5" @(Model.SoSao == 5 ? "selected" : "")>5 ⭐ (Tuyệt vời)</option>
+                        <option value="4" @(Model.SoSao == 4 ? "selected" : "")>4 ⭐ (Tốt)</option>
+                        <option value="3" @(Model.SoSao == 3 ? "selected" : "")>3 ⭐ (Ổn)</option>
+                        <option value="2" @(Model.SoSao == 2 ? "selected" : "")>2 ⭐ (Tệ)</option>
+                        <option value="1" @(Model.SoSao == 1 ? "selected" : "")>1 ⭐ (Rất tệ)</option>
+                    </select>
+                    @Html.ValidationMessageFor(model => model.SoSao, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.NoiDung, "Nội dung", htmlAttributes: new { @class = "form-label" })
+                    @Html.TextAreaFor(model => model.NoiDung, new { @class = "form-control", @rows = 5 })
+                    @Html.ValidationMessageFor(model => model.NoiDung, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mt-4">
+                    <input type="submit" value="Lưu thay đổi" class="btn btn-success rounded-pill px-4" />
+
+                    @* Nút quay lại đúng trang chi tiết món ăn *@
+                    @Html.ActionLink("Hủy", "Details", "CongThuc_65131708", new { id = monAnID }, new { @class = "btn btn-secondary rounded-pill px-4 ms-2" })
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

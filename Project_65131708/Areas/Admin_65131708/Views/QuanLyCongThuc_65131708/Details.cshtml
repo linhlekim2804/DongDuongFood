@@ -1,0 +1,233 @@
+@model Project_65131708.Models.MonAn
+
+@{
+    ViewBag.Title = "Chi tiết bài đăng";
+    Layout = Request.IsAjaxRequest() ? null : "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml"; ;
+}
+
+@* --- 1. FONTS & STYLING (Chỉ load nếu không phải Ajax hoặc đảm bảo không trùng) --- *@
+@if (!Request.IsAjaxRequest())
+{
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+}
+<style>
+    /* Scope styles or ensure they don't break layout if loaded via Ajax */
+    .details-modal-content { font-family: 'Inter', sans-serif; }
+    .nav-tabs .nav-link { color: #555; font-weight: 500; border: none; border-bottom: 3px solid transparent; padding: 12px 20px; transition: all 0.2s; }
+    .nav-tabs .nav-link:hover { color: #000; background: #f8f9fa; }
+    .nav-tabs .nav-link.active { color: #0d6efd; border-bottom: 3px solid #0d6efd; background: transparent; font-weight: 600; }
+    .tab-content { padding: 25px; background: #fff; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    /* .card { border-radius: 12px; border: 1px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); } */ /* Tránh conflict với modal */ 
+    .btn { border-radius: 8px; font-weight: 500; }
+    h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.02em; }
+    .badge { padding: 0.5em 0.8em; font-weight: 600; }
+</style>
+
+<div class="@(Request.IsAjaxRequest() ? "" : "container-fluid px-4 pb-5") details-modal-content">
+    @if (!Request.IsAjaxRequest())
+    {
+        <div class="d-flex align-items-center justify-content-between mt-4 mb-4">
+            <div>
+                <h1 class="mb-1 text-primary"><i class="bi bi-file-earmark-text"></i> Chi tiết bài đăng</h1>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")" class="text-decoration-none text-secondary">Quản lý công thức</a></li>
+                    <li class="breadcrumb-item active text-muted">@Model.TenMon</li>
+                </ol>
+            </div>
+        </div>
+    }
+
+    @* --- THÔNG BÁO TRẠNG THÁI --- *@
+    @if (Model.TrangThai == 0)
+    {
+        <div class="alert alert-warning text-center shadow-sm border-0 rounded-3 mb-4">
+            <h4 class="alert-heading fw-bold"><i class="bi bi-hourglass-split"></i> Món ăn đang chờ duyệt</h4>
+            <p class="mb-0">Vui lòng kiểm tra nội dung kỹ lưỡng trước khi đưa ra quyết định.</p>
+        </div>
+    }
+    else if (Model.TrangThai == 1)
+    {
+        <div class="alert alert-success text-center shadow-sm border-0 rounded-3 mb-4">
+            <h4 class="alert-heading fw-bold"><i class="bi bi-check-circle-fill"></i> Món ăn đã được duyệt</h4>
+        </div>
+    }
+    else if (Model.TrangThai == 2)
+    {
+        <div class="alert alert-danger text-center shadow-sm border-0 rounded-3 mb-4">
+            <h4 class="alert-heading fw-bold"><i class="bi bi-x-octagon-fill"></i> Món ăn đã bị từ chối</h4>
+        </div>
+    }
+
+    <div class="row g-4">
+        @* CỘT TRÁI: ẢNH & THÔNG TIN META *@
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <img src="@Url.Content("~/Images/" + (string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh))" 
+                         alt="@Model.TenMon" class="img-fluid rounded-3 shadow mb-3" style="max-height: 300px; width: 100%; object-fit: cover;">
+                    
+                    <h4 class="fw-bold mb-1">@Model.TenMon</h4>
+                    <span class="text-muted small">ID: CT@(Model.MonAnID.ToString("D5"))</span>
+
+                    <hr class="my-3 opacity-25">
+
+                    <ul class="list-group list-group-flush text-start small">
+                        <li class="list-group-item px-0 bg-transparent">
+                            <div class="text-secondary mb-1"><i class="bi bi-person-circle me-2"></i>Người đăng</div>
+                            <div class="fw-bold text-dark fs-6">@(Model.User != null ? Model.User.HoTen ?? Model.User.Username : "Ẩn danh")</div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                            <span class="text-secondary"><i class="bi bi-calendar-event me-2"></i>Ngày đăng</span>
+                            <span class="fw-bold text-dark">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                            <span class="text-secondary"><i class="bi bi-eye me-2"></i>Lượt xem</span>
+                            <span class="fw-bold text-dark">@(Model.LuotXem ?? 0)</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                            <span class="text-secondary"><i class="bi bi-tag-fill me-2"></i>Danh mục</span>
+                            <span class="fw-bold text-dark">@(Model.LoaiMon != null ? Model.LoaiMon.TenLoai : "Chưa phân loại")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                            <span class="text-secondary"><i class="bi bi-bar-chart-fill me-2"></i>Độ khó</span>
+                            <span class="badge bg-light text-dark border">@(Model.MucDo != null ? Model.MucDo.TenMucDo : "Chưa cập nhật")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                            <span class="text-secondary"><i class="bi bi-clock-history me-2"></i>Thời gian nấu</span>
+                            <span class="fw-bold text-dark">@Model.ThoiGianNau phút</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                @* HÀNH ĐỘNG ADMIN *@
+                <div class="card-footer bg-light p-3 border-top-0">
+                    <h6 class="fw-bold text-secondary text-uppercase small mb-3">Hành động Admin</h6>
+                    <div class="d-grid gap-2">
+                         @if (Model.TrangThai == 0 || Model.TrangThai == 2) 
+                         {
+                            using (Html.BeginForm("Approve", "QuanLyCongThuc_65131708", new { id = Model.MonAnID }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success w-100 shadow-sm py-2">
+                                    <i class="bi bi-check-lg me-2"></i>Duyệt bài đăng
+                                </button>
+                            }
+                         }
+                         
+                         @if (Model.TrangThai == 0 || Model.TrangThai == 1) 
+                         {
+                            using (Html.BeginForm("Reject", "QuanLyCongThuc_65131708", new { id = Model.MonAnID }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger w-100 shadow-sm py-2" onclick="return confirm('Bạn có chắc muốn từ chối món này?');">
+                                    <i class="bi bi-x-circle me-2"></i>Từ chối bài
+                                </button>
+                            }
+                         }
+                        
+                         <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none text-secondary btn-sm mt-1">
+                             <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                         </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* CỘT PHẢI: NỘI DUNG TABS *@
+        <div class="col-lg-8">
+            <div class="bg-white rounded-top shadow-sm border border-bottom-0">
+                <ul class="nav nav-tabs nav-fill" id="recipeTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">
+                            <i class="bi bi-info-circle me-2"></i>Tổng quan
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="ingredients-tab" data-bs-toggle="tab" data-bs-target="#ingredients" type="button" role="tab" aria-controls="ingredients" aria-selected="false">
+                            <i class="bi bi-basket me-2"></i>Nguyên liệu
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="steps-tab" data-bs-toggle="tab" data-bs-target="#steps" type="button" role="tab" aria-controls="steps" aria-selected="false">
+                            <i class="bi bi-journal-text me-2"></i>Cách làm
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tab-content shadow-sm rounded-bottom" id="recipeTabContent">
+                
+                @* 1. TAB TỔNG QUAN *@
+                <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+                    <h5 class="fw-bold mb-3 text-primary">Mô tả món ăn</h5>
+                    <p class="lead fs-6 text-secondary lh-lg">
+                        <i class="bi bi-quote fs-2 text-primary opacity-25 me-2"></i>
+                        @Model.MoTa
+                    </p>
+                </div>
+
+                @* 2. TAB NGUYÊN LIỆU *@
+                <div class="tab-pane fade" id="ingredients" role="tabpanel" aria-labelledby="ingredients-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-success">Danh sách nguyên liệu</h5>
+                        <span class="badge bg-success bg-opacity-10 text-success">@Model.MonAn_NguyenLieu.Count() thành phần</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border-light">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0">Tên nguyên liệu</th>
+                                    <th class="text-center border-0" style="width: 150px;">Số lượng</th>
+                                    <th class="text-center border-0" style="width: 100px;">Đơn vị</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var nl in Model.MonAn_NguyenLieu)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3 text-success">
+                                                    <i class="bi bi-check2"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark">@nl.NguyenLieu.TenNguyenLieu</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center text-primary fw-bold fs-5">@nl.SoLuong</td>
+                                        <td class="text-center text-muted small text-uppercase">@nl.NguyenLieu.DonVi</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @* 3. TAB CÁCH LÀM *@
+                <div class="tab-pane fade" id="steps" role="tabpanel" aria-labelledby="steps-tab">
+                    <h5 class="fw-bold mb-4 text-warning">Quy trình thực hiện</h5>
+                    <div class="timeline">
+                        @foreach (var step in Model.CongThucs.OrderBy(x => x.BuocSo))
+                        {
+                            <div class="d-flex mb-4">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle bg-warning text-dark fw-bold d-flex align-items-center justify-content-center shadow-sm" 
+                                         style="width: 40px; height: 40px; font-size: 1.1rem; border: 3px solid #fff; outline: 2px solid #ffc107;">
+                                        @step.BuocSo
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-4">
+                                    <div class="card border-0 bg-light shadow-sm">
+                                        <div class="card-body py-3">
+                                            @step.MoTa
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

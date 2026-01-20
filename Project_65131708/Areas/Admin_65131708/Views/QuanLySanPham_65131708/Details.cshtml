@@ -1,0 +1,609 @@
+@model Project_65131708.Models.NguyenLieu
+
+@{
+    Layout = null; 
+    
+    // Xử lý ảnh
+    string fileName = string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh;
+    string imagePath = Url.Content("~/Images/NguyenLieu/" + fileName) + "?v=" + DateTime.Now.Ticks;
+    
+    // Tính toán đánh giá
+    int totalReviews = Model.DanhGias != null ? Model.DanhGias.Count() : 0;
+    double averageRating = 0;
+    if (totalReviews > 0)
+    {
+        averageRating = Model.DanhGias.Average(d => d.SoSao) ?? 0;
+    }
+
+    // Lấy thông tin Flash Sale từ ViewBag
+    bool isSale = ViewBag.IsSale ?? false;
+    decimal? salePrice = ViewBag.SalePrice;
+    int? discount = ViewBag.Discount;
+    string campaignName = ViewBag.CampaignName;
+    DateTime? saleStart = ViewBag.SaleStart;
+    DateTime? saleEnd = ViewBag.SaleEnd;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<style>
+    :root {
+        --primary-green: #4CAF50;
+        --primary-dark: #388E3C;
+        --bg-light: #f8f9fa;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+        --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+        --shadow-lg: 0 10px 40px rgba(76, 175, 80, 0.2);
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-light);
+    }
+
+    .product-container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .product-header {
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .product-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .product-body {
+        padding: 0;
+    }
+
+    .product-sidebar {
+        background: var(--bg-light);
+        padding: 2rem;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .product-image {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.5rem;
+    }
+
+    .product-meta {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .meta-item:last-child {
+        border-bottom: none;
+    }
+
+    .meta-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .meta-value {
+        font-weight: 700;
+        color: var(--primary-green);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+        text-align: right;
+    }
+
+    .price-display {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-green);
+        margin: 1rem 0;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 1.2rem;
+        margin-left: 0.5rem;
+    }
+
+    .flash-sale-badge {
+        background: linear-gradient(135deg, #ff9966, #ff5e62);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        animation: pulse-sale 1.5s infinite;
+    }
+
+    @@keyframes pulse-sale {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .nav-tabs {
+        border-bottom: 2px solid #e0e0e0;
+        padding: 0 2rem;
+        background: #fafafa;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #666;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+        margin-bottom: -2px;
+        transition: all 0.3s;
+        border-radius: 0;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: var(--primary-green);
+        background: rgba(76, 175, 80, 0.05);
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--primary-green);
+        border-bottom: 3px solid var(--primary-green);
+        background: white;
+    }
+
+    .tab-content {
+        padding: 2rem;
+    }
+
+    .tab-pane {
+        animation: fadeIn 0.4s ease;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .overview-section {
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #333;
+    }
+
+    .variants-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .variants-table thead th {
+        background: var(--primary-green);
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+        text-align: left;
+        border: none;
+    }
+
+    .variants-table tbody td {
+        padding: 0.875rem 1rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .variants-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .variants-table tbody tr:hover {
+        background: rgba(76, 175, 80, 0.05);
+    }
+
+    .variant-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .stat-badge {
+        background: var(--primary-green);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .review-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border: 1px solid #e0e0e0;
+        transition: box-shadow 0.3s;
+    }
+
+    .review-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .review-author {
+        font-weight: 700;
+        color: #333;
+    }
+
+    .review-rating {
+        color: #ffc107;
+        font-size: 1.1rem;
+    }
+
+    .review-content {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .average-rating {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .avg-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+
+    .avg-stars {
+        color: #ffc107;
+        font-size: 1.5rem;
+    }
+
+    /* Dark mode support */
+    [data-theme="dark"] .product-container {
+        background: #2d2d2d;
+    }
+
+    [data-theme="dark"] .nav-tabs {
+        background: #1e1e1e;
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .nav-tabs .nav-link {
+        color: #ccc;
+    }
+
+    [data-theme="dark"] .nav-tabs .nav-link.active {
+        background: #2d2d2d;
+        color: var(--primary-green);
+    }
+
+    [data-theme="dark"] .tab-content {
+        background: #2d2d2d;
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .product-sidebar {
+        background: #1e1e1e;
+        border-right-color: #444;
+    }
+
+    [data-theme="dark"] .product-meta {
+        background: #2d2d2d;
+    }
+
+    [data-theme="dark"] .meta-item {
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .overview-section {
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .review-card {
+        background: #2d2d2d;
+        border-color: #444;
+    }
+</style>
+
+@* Flash Sale Banner *@
+@if (isSale)
+{
+    <div class="alert alert-warning" style="background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fb923c; border-radius: 12px;">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-lightning-charge-fill text-warning fs-2 me-3"></i>
+            <div>
+                <h5 class="mb-1 fw-bold">⚡ Flash Sale đang diễn ra!</h5>
+                <p class="mb-0">
+                    Chiến dịch: <strong>@campaignName</strong> | 
+                    Giảm <strong class="text-danger">@discount%</strong> | 
+                    Từ @saleStart.Value.ToString("dd/MM/yyyy HH:mm") đến @saleEnd.Value.ToString("dd/MM/yyyy HH:mm")
+                </p>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="product-container">
+    <div class="product-body row g-0">
+        @* Sidebar *@
+        <div class="col-md-4 product-sidebar">
+            <img src="@imagePath"
+                 alt="@Model.TenNguyenLieu"
+                 class="product-image"
+                 onerror="this.src='@Url.Content("~/Images/NguyenLieu/default-image.png")'" />
+
+            @if (isSale)
+            {
+                <div class="flash-sale-badge">
+                    <i class="bi bi-lightning-fill"></i>
+                    -@discount%
+                </div>
+            }
+
+            <div class="product-meta">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-tag me-2"></i>Mã ID</span>
+                    <span class="meta-value">NL@(Model.NguyenLieuID.ToString("00"))</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-grid me-2"></i>Danh mục</span>
+                    <span class="meta-value">@(Model.DanhMucNguyenLieu != null ? Model.DanhMucNguyenLieu.TenDanhMuc : "Chưa phân loại")</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-rulers me-2"></i>Đơn vị</span>
+                    <span class="meta-value">@Model.DonVi</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-box-seam me-2"></i>Số lượng</span>
+                    <span class="meta-value">@(Model.SoLuong ?? 0)</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-eye me-2"></i>Lượt xem</span>
+                    <span class="meta-value">@(Model.LuotXem ?? 0)</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-cart-check me-2"></i>Lượt mua</span>
+                    <span class="meta-value">@(Model.LuotMua ?? 0)</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-calendar me-2"></i>Ngày tạo</span>
+                    <span class="meta-value">@Model.NgayTao.ToString("dd/MM/yyyy")</span>
+                </div>
+            </div>
+
+            @* Price Display *@
+            <div class="text-center mt-3">
+                @if (isSale)
+                {
+                    <div class="price-display">
+                        @string.Format("{0:N0}", salePrice) đ
+                        <div class="old-price">@string.Format("{0:N0}", Model.Gia) đ</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="price-display">
+                        @string.Format("{0:N0}", Model.Gia) đ
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Main Content with Tabs *@
+        <div class="col-md-8">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                        <i class="bi bi-info-circle me-2"></i>Tổng quan
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="variants-tab" data-bs-toggle="tab" data-bs-target="#variants" type="button" role="tab">
+                        <i class="bi bi-grid-3x3 me-2"></i>Phân loại
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                        <i class="bi bi-star me-2"></i>Đánh giá
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="productTabContent">
+                @* Tab 1: Overview *@
+                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                    <div class="overview-section">
+                        <h5 class="mb-3" style="color: var(--primary-green); font-weight: 700;">
+                            <i class="bi bi-file-text me-2"></i>Mô tả sản phẩm
+                        </h5>
+                        @if (!string.IsNullOrEmpty(Model.MoTa))
+                        {
+                            <p>@Model.MoTa</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Chưa có mô tả cho sản phẩm này.</p>
+                        }
+
+                        <div class="mt-4">
+                            <h6 style="color: var(--primary-green); font-weight: 600;">
+                                <i class="bi bi-info-square me-2"></i>Thông tin chi tiết
+                            </h6>
+                            <ul class="list-unstyled mt-3">
+                                <li><i class="bi bi-check-circle text-success me-2"></i><strong>Giá cũ:</strong> @string.Format("{0:N0}", Model.GiaCu ?? 0) đ</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i><strong>Giá hiện tại:</strong> @string.Format("{0:N0}", Model.Gia ?? 0) đ</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i><strong>Đơn vị tính:</strong> @Model.DonVi</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                @* Tab 2: Variants *@
+                <div class="tab-pane fade" id="variants" role="tabpanel">
+                    @if (Model.PhanLoais != null && Model.PhanLoais.Any())
+                    {
+                        <table class="variants-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10%;">Hình</th>
+                                    <th style="width: 40%;">Tên phân loại</th>
+                                    <th style="width: 25%; text-align: center;">Giá</th>
+                                    <th style="width: 25%; text-align: center;">Số lượng tồn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pl in Model.PhanLoais)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(pl.HinhAnh))
+                                            {
+                                                <img src="@Url.Content(pl.HinhAnh)" alt="@pl.TenPhanLoai" class="variant-image" />
+                                            }
+                                            else
+                                            {
+                                                <div class="variant-image bg-light d-flex align-items-center justify-content-center">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td><strong>@pl.TenPhanLoai</strong></td>
+                                        <td style="text-align: center; color: var(--primary-green); font-weight: 700;">
+                                            @string.Format("{0:N0}", pl.Gia) đ
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <span class="badge bg-@(pl.SoLuongTon > 10 ? "success" : pl.SoLuongTon > 0 ? "warning" : "danger")">
+                                                @pl.SoLuongTon
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-grid-3x3 fs-1 d-block mb-3"></i>
+                            <p>Sản phẩm này chưa có phân loại.</p>
+                        </div>
+                    }
+                </div>
+
+                @* Tab 3: Reviews *@
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    @if (totalReviews > 0)
+                    {
+                        <div class="average-rating">
+                            <div class="avg-number">@averageRating.ToString("0.0")</div>
+                            <div>
+                                <div class="avg-stars">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Floor(averageRating))
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                        else if (i == Math.Ceiling(averageRating) && averageRating % 1 >= 0.5)
+                                        {
+                                            <i class="bi bi-star-half"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star"></i>
+                                        }
+                                    }
+                                </div>
+                                <div class="text-muted">@totalReviews lượt đánh giá</div>
+                            </div>
+                        </div>
+
+                        foreach (var dg in Model.DanhGias.OrderByDescending(d => d.NgayDanhGia))
+                        {
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div>
+                                        <div class="review-author">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            @(dg.User != null ? dg.User.HoTen ?? dg.User.Username : "Người dùng ẩn danh")
+                                        </div>
+                                        <div class="review-rating">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= dg.SoSao)
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(dg.NoiDung))
+                                {
+                                    <p class="review-content">@dg.NoiDung</p>
+                                }
+
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    @(dg.NgayDanhGia != null ? dg.NgayDanhGia.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                                </small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat-left-quote fs-1 d-block mb-3"></i>
+                            <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

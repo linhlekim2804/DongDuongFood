@@ -1,0 +1,482 @@
+@{
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập quản trị | Đông Dương Shop</title>
+    <link id="app-favicon" rel="icon" href="@Url.Content("~/Images/logoanuong.png")" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-dark: #1b4332;
+            --accent: #d8f3dc;
+            --gold: #d4a373;
+            --text-dark: #081c15;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* High-end cinematic farm background */
+            background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1920&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center bottom;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Gradient Overlay for readability */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at center, rgba(8, 28, 21, 0.45) 0%, rgba(8, 28, 21, 0.75) 100%);
+            z-index: 0;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            width: 100%;
+            max-width: 480px;
+            padding: 3.5rem 3rem;
+            border-radius: 32px;
+            box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.5), 
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+            position: relative;
+            z-index: 10;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: floatUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @@keyframes floatUp {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Logo Badge with "Gold" ring */
+        .logo-badge {
+            width: 70px;
+            height: 70px;
+            margin: -60px auto 25px auto; /* Adjusted margin for smaller size */
+            background: #000 !important; /* Force black background */
+            border-radius: 50% !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15),
+                        0 0 0 6px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden !important;
+        }
+        
+        .logo-img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 50% !important;
+        }
+
+        .header-text {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-text p {
+            color: #52665e;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Modern Floating Input */
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group-custom input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid transparent;
+            background: #f1f5f3;
+            border-radius: 16px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .input-group-custom input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px -5px rgba(45, 106, 79, 0.15);
+            outline: none;
+        }
+
+        .input-group-custom i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #748c82;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            pointer-events: none; /* Default icons non-clickable */
+        }
+        
+        /* FIX: Toggle Password on Right */
+        .input-group-custom i.toggle-password {
+            left: auto;
+            right: 20px;
+            pointer-events: auto; /* Clickable */
+            cursor: pointer;
+            display: none; /* Hidden by default */
+        }
+
+        .input-group-custom input:focus + i {
+            color: var(--primary);
+        }
+        
+        /* Fix padding for Password field */
+        #passwordField {
+            padding-left: 50px; /* Space for Lock icon */
+            padding-right: 50px; /* Space for Eye icon */
+        }
+
+        .btn-premium {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2d6a4f, #1b4332);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(27, 67, 50, 0.4);
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 30px -10px rgba(27, 67, 50, 0.5);
+        }
+        
+        .btn-premium::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: .5s;
+        }
+        
+        .btn-premium:hover::after {
+            left: 100%;
+        }
+
+        .alert-bar {
+            background: #fff1f2;
+            border-left: 4px solid #e11d48;
+            color: #be123c;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -2px rgba(225, 29, 72, 0.1);
+        }
+
+        .footer-line {
+            margin-top: 2.5rem;
+            text-align: center;
+        }
+
+        .footer-line a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding-bottom: 2px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .footer-line a:hover {
+            border-bottom-color: var(--primary);
+        }
+
+        /* Subtle Leaf Decor */
+        .leaf-decor {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: url("https://cdn-icons-png.flaticon.com/512/740/740935.png"); /* Simple leaf shape */
+            opacity: 0.05;
+            background-size: contain;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .leaf-1 { top: -40px; right: -40px; transform: rotate(30deg); }
+        .leaf-2 { bottom: -40px; left: -40px; transform: rotate(-15deg); }
+        /* CSS Tùy chỉnh cho Checkbox Nhớ mật khẩu */
+        .custom-checkbox .form-check-input {
+            cursor: pointer;
+            width: 1.1em;
+            height: 1.1em;
+            border: 2px solid #748c82; /* Màu viền xám xanh */
+        }
+
+            .custom-checkbox .form-check-input:checked {
+                background-color: var(--primary); /* Màu xanh thương hiệu khi tick */
+                border-color: var(--primary);
+            }
+
+            .custom-checkbox .form-check-input:focus {
+                box-shadow: 0 0 0 0.25rem rgba(45, 106, 79, 0.25); /* Hiệu ứng focus xanh nhạt */
+                border-color: var(--primary);
+            }
+
+        .custom-checkbox .form-check-label {
+            color: #52665e; /* Màu chữ xám xanh nhẹ */
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            padding-top: 2px;
+        }
+        /* CSS cho nút Quên mật khẩu */
+        .forgot-pass-wrapper {
+            display: flex;
+            justify-content: flex-end; /* Căn lề phải */
+            margin-top: -10px; /* Kéo sát lên ô mật khẩu cho đẹp */
+            margin-bottom: 20px; /* Cách nút đăng nhập ra một chút */
+        }
+
+        .forgot-pass-link {
+            color: #2d6a4f; /* Màu xanh lá đậm */
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .forgot-pass-link:hover {
+                color: #d4a373; /* Màu vàng Gold khi di chuột vào */
+                text-decoration: underline;
+            }
+        /* Validation Error Styles */
+        .input-group-custom input.input-error {
+            border-color: #dc3545 !important;
+            background-color: #fff8f8;
+            box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: -1rem;
+            margin-bottom: 1rem;
+            margin-left: 10px;
+            font-weight: 500;
+            display: none; /* Hidden by default */
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <!-- Decor leaves inside card for depth -->
+        <div class="leaf-decor leaf-1"></div>
+        <div class="leaf-decor leaf-2"></div>
+
+        <div class="logo-badge animate__animated animate__fadeInDown">
+            <img src="@Url.Content("~/Images/logoanuong.png")" alt="Farm Logo" class="logo-img">
+        </div>
+
+        <div class="header-text animate__animated animate__fadeInUp animate__delay-1s">
+            <h1>Đông Dương Shop</h1>
+            <p>Đăng nhập quản trị viên & nhân viên</p>
+        </div>
+
+        @using (Html.BeginForm("LoginAdmin", "TaiKhoan_65131708", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert-bar animate__animated animate__shakeX">
+                    <i class="fa fa-circle-exclamation"></i>
+                    <span>@ViewBag.ErrorMessage</span>
+                </div>
+            }
+
+            <div class="input-group-custom">
+                @Html.TextBox("ten_dang_nhap", (string)ViewBag.Username, new { placeholder = "Tên đăng nhập", required = "required", autocomplete = "new-username-field", @readonly = "readonly", onfocus = "this.removeAttribute('readonly');" })
+                <i class="fa fa-user"></i>
+            </div>
+            <!-- Inline Error Message Container -->
+            <div id="username-error-msg" class="error-message"></div>
+
+            <div class="input-group-custom">
+                @Html.Password("mat_khau", null, new { placeholder = "Mật khẩu ", required = "required", id = "passwordField", autocomplete = "new-password-field", @readonly = "readonly", onfocus = "this.removeAttribute('readonly');" })
+                <i class="fa fa-lock"></i>
+                <i class="fa fa-eye-slash toggle-password" style="cursor: pointer; pointer-events: auto;" onclick="togglePassword()"></i>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+
+                <div class="form-check custom-checkbox">
+                    <input class="form-check-input" type="checkbox" name="remember_me" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">
+                        Nhớ mật khẩu
+                    </label>
+                </div>
+
+                <div class="forgot-pass-wrapper m-0">
+                    <a href="@Url.Action("QuenMatKhau", "KhachHang_65131708", new { loai = "admin", area = "" })" class="forgot-pass-link">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Quên mật khẩu?
+                    </a>
+                </div>
+
+            </div>
+            <button type="submit" class="btn-premium">
+                KHỞI ĐỘNG HỆ THỐNG
+            </button>
+        }
+
+        <div class="footer-line">
+            <a href="@Url.Action("Index", "AdminHome_65131708")">
+                <i class="fa fa-arrow-left me-2"></i> Trở về Trang chủ
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var passwordField = document.getElementById("passwordField");
+            var toggleIcon = document.querySelector(".toggle-password");
+            var usernameField = document.querySelector("input[name='ten_dang_nhap']");
+            var errorMsgDiv = document.getElementById("username-error-msg");
+
+            // Show/Hide icon based on input
+            passwordField.addEventListener('input', function() {
+                if (this.value.length > 0) {
+                    toggleIcon.style.display = 'block';
+                } else {
+                    toggleIcon.style.display = 'none';
+                }
+            });
+
+            // =========================================================
+            // INLINE VALIDATION UI
+            // =========================================================
+            function showError(msg) {
+                usernameField.classList.add("input-error");
+                if(errorMsgDiv) {
+                    errorMsgDiv.innerText = msg;
+                    errorMsgDiv.style.display = "block";
+                }
+            }
+
+            function clearError() {
+                usernameField.classList.remove("input-error");
+                if(errorMsgDiv) {
+                    errorMsgDiv.style.display = "none";
+                    errorMsgDiv.innerText = "";
+                }
+            }
+
+            if(usernameField) {
+                usernameField.addEventListener('input', function(e) {
+                    var val = this.value;
+                    // Forbidden characters: # % $ ^ & * ( ) { } [ ] + ~ ` , / \ < > ? ; : " ' =
+                    var forbiddenPattern = /[#%\$\^&\*\(\)\{\}\[\]\+~`,\/\\<>? ;:"'=]/g;
+                    
+                    if (forbiddenPattern.test(val)) {
+                        // Prevent Input by cleaning logic
+                        var cleanVal = val.replace(forbiddenPattern, '');
+                        if(cleanVal !== val) {
+                            this.value = cleanVal;
+                            // Show Red Error below
+                            showError("Ký tự không hợp lệ không được phép nhập!");
+                        }
+                    } else {
+                        // If user types valid char, clear error immediately
+                        clearError();
+                    }
+                });
+
+                usernameField.addEventListener('blur', function() {
+                    var val = this.value.trim();
+                    if(val && val.includes('@@')) {
+                        if (!val.toLowerCase().endsWith('@@ntu.edu.vn') && !val.toLowerCase().endsWith('@@gmail.com')) {
+                            showError("Chỉ chấp nhận @@gmail.com hoặc @@ntu.edu.vn");
+                        } else {
+                            clearError();
+                        }
+                    }
+                });
+            }
+        });
+
+        function togglePassword() {
+            var passwordField = document.getElementById("passwordField");
+            var toggleIcon = document.querySelector(".toggle-password");
+            
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                toggleIcon.classList.remove("fa-eye-slash");
+                toggleIcon.classList.add("fa-eye");
+            } else {
+                passwordField.type = "password";
+                toggleIcon.classList.remove("fa-eye");
+                toggleIcon.classList.add("fa-eye-slash");
+            }
+        }
+    </script>
+</body>
+</html>

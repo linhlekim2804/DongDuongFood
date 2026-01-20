@@ -1,0 +1,867 @@
+﻿@model IEnumerable<Project_65131708.Models.GioHang_ChiTiet>
+
+@{
+    ViewBag.Title = "Thanh Toán & Đặt Hàng";
+    if (ViewBag.IsAdmin == true)
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+
+    var user = ViewBag.User as Project_65131708.Models.User;
+    decimal tongTienHang = (decimal)ViewBag.TongTienHang;
+    decimal phiShip = (decimal)ViewBag.PhiShip;
+    decimal tongThanhToan = (decimal)ViewBag.TongTien;
+
+
+    // Lấy ItemDetails Dictionary từ Controller
+    var itemDetailsDict = ViewBag.ItemDetails as Dictionary<string, dynamic>;
+
+    // Helper để lấy chi tiết item
+    Func<Project_65131708.Models.GioHang_ChiTiet, dynamic> GetItemDetailsFromViewBag = (item) =>
+    {
+        string key = item.NguyenLieuID.ToString() + (item.PhanLoaiID.HasValue ? ("-" + item.PhanLoaiID.Value.ToString()) : "");
+        if (itemDetailsDict != null && itemDetailsDict.ContainsKey(key))
+        {
+            return itemDetailsDict[key];
+        }
+        // Fallback an toàn
+        return new { Price = item.NguyenLieu?.Gia ?? 0, DisplayName = item.NguyenLieu?.TenNguyenLieu ?? "Lỗi", OriginalPrice = item.NguyenLieu?.Gia ?? 0, IsDiscounted = false };
+    };
+}
+
+<style>
+    /* CSS CŨ GIỮ NGUYÊN */
+    .checkout-page-container {
+        padding: 30px 0;
+        background-color: #f8f9fa;
+    }
+
+    .checkout-card {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+    }
+
+    .section-header {
+        font-weight: 600;
+        color: #198754;
+        border-bottom: 2px solid #198754;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .order-summary-box {
+        background-color: #e9f7ef;
+        border: 1px solid #cce5df;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .final-total {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #dc3545;
+    }
+
+    .product-list-item {
+        border-bottom: 1px dashed #dee2e6;
+        padding: 10px 0;
+    }
+
+    /* CSS MỚI CHO SELECT TRONG MODAL */
+    .bank-option-text {
+        font-family: 'Consolas', monospace;
+        font-weight: 600;
+    }
+
+    .discounted-price {
+        color: #dc3545; /* Đỏ cho giá sau KM */
+        font-weight: bold;
+    }
+
+    .original-price-strikethrough {
+        color: #6c757d; /* Xám cho giá gốc */
+        text-decoration: line-through;
+        font-size: 0.8em;
+        margin-right: 5px;
+    }
+
+
+    /* Dark Mode Support */
+    [data-theme="dark"] .checkout-page-container {
+        background-color: #121212 !important;
+    }
+
+    [data-theme="dark"] .checkout-card {
+        background-color: #1e1e1e !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+    }
+
+    [data-theme="dark"] h2.text-dark {
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .section-header {
+        color: #66bb6a !important;
+        border-bottom-color: #66bb6a;
+    }
+
+    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+        background-color: #2d2d2d !important;
+        border-color: #444 !important;
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .form-check.border {
+        background-color: #2d2d2d !important;
+        border-color: #444 !important;
+    }
+
+    [data-theme="dark"] .order-summary-box {
+        background-color: #1b5e20 !important;
+        border-color: #2e7d32;
+        color: #e0e0e0 !important;
+    }
+
+    [data-theme="dark"] .modal-content {
+        background-color: #1e1e1e;
+        color: white;
+    }
+
+    [data-theme="dark"] .modal-header, [data-theme="dark"] .modal-footer {
+        border-color: #444;
+    }
+
+    /* Styling cho hình ảnh sản phẩm trong checkout */
+    .product-image-checkout {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .product-image-checkout:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-color: #198754;
+    }
+
+    [data-theme="dark"] .product-image-checkout {
+        border-color: #444;
+        box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="dark"] .product-image-checkout:hover {
+        border-color: #66bb6a;
+        box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+    }
+
+    /* === MODAL THANH TOÁN NGÂN HÀNG === */
+    #bankPaymentModal .modal-dialog {
+        max-width: 500px;
+    }
+
+    #bankPaymentModal .modal-header {
+        background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+        border-bottom: none;
+        padding: 1.5rem 2rem;
+    }
+
+    #bankPaymentModal .modal-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    #bankPaymentModal .modal-title i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+    }
+
+    #bankPaymentModal .modal-body {
+        padding: 2rem;
+    }
+
+    .total-amount-card {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+        border: 2px solid #ffc9c9;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.1);
+    }
+
+    .total-amount-card p {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .total-amount-card h3 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #dc3545;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(220, 53, 69, 0.1);
+    }
+
+    .bank-select-label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .bank-select-label i {
+        font-size: 1.2rem;
+        margin-right: 8px;
+        color: #198754;
+    }
+
+    #bankSelect {
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    #bankSelect:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+    }
+
+    #bankPaymentModal .modal-footer {
+        border-top: none;
+        padding: 1.5rem 2rem 2rem;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center;
+        width: 100%;
+        gap: 1rem;
+    }
+
+    #bankPaymentModal .modal-footer button {
+        flex: 0 1 auto;
+        min-width: 150px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        margin: 0 !important;
+    }
+
+    #bankPaymentModal .modal-footer button i {
+        font-size: 1.1rem;
+        margin-right: 8px;
+    }
+
+    #cancel-bank-payment {
+        background-color: #6c757d;
+        border: none;
+    }
+
+    #cancel-bank-payment:hover {
+        background-color: #5c636a;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+
+    #confirm-bank-payment {
+        background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+        border: none;
+    }
+
+    #confirm-bank-payment:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.4);
+    }
+
+    #confirm-bank-payment:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Đẩy nút Xác nhận sang phải */
+    #confirm-bank-payment {
+        margin-left: auto !important;
+    }
+
+    /* Dark mode cho modal */
+    [data-theme="dark"] .total-amount-card {
+        background: linear-gradient(135deg, #2d1f1f 0%, #3d2525 100%);
+        border-color: #5a3a3a;
+    }
+
+    [data-theme="dark"] .total-amount-card p {
+        color: #bbb;
+    }
+
+    [data-theme="dark"] .bank-select-label {
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] #bankSelect {
+        background-color: #2d2d2d;
+        border-color: #444;
+        color: #fff;
+    }
+
+</style>
+
+<div class="container checkout-page-container">
+    <h2 class="mb-4 text-center text-dark"><i class="bi bi-credit-card-2-front"></i> Tiến Hành Thanh Toán</h2>
+    <hr />
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Lỗi Đặt hàng!</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        bool isBuyNow = (ViewBag.IsBuyNow != null && (bool)ViewBag.IsBuyNow);
+        string postAction = isBuyNow ? "DatHangBuyNow" : "DatHang";
+        using (Html.BeginForm(postAction, "GioHang_65131708", FormMethod.Post, new { @class = "row", id = "checkout-form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            @* --- INPUT ẨN ĐỂ LƯU ID NGÂN HÀNG KHI CHỌN TỪ MODAL --- *@
+            <input type="hidden" id="SelectedBankId" name="UserBankId" value="" />
+            @* --- INPUT ẨN ĐỂ KIỂM SOÁT VIỆC XÁC NHẬN THANH TOÁN ĐÃ ĐƯỢC BẤM TRONG MODAL HAY CHƯA --- *@
+            <input type="hidden" id="PaymentConfirmed" value="false" />
+
+            <div class="col-lg-7 mb-4">
+                <div class="checkout-card">
+                    <div class="mb-5">
+                        <h4 class="section-header">1. Thông Tin Khách Hàng</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="TenNguoiNhan" class="form-label fw-bold">Tên người nhận <span class="text-danger">*</span></label>
+                                <input type="text" id="TenNguoiNhan" name="TenNguoiNhan" class="form-control" required placeholder="Ví dụ: Nguyễn Văn A" value="@(user != null ? user.HoTen : "")">
+                                <div class="invalid-feedback">Họ tên không được chứa số hoặc ký tự đặc biệt. chỉ chấp nhận chữ cái và dấu gạch nối.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="SoDienThoai" class="form-label fw-bold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" id="SoDienThoai" name="SoDienThoai" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="Ví dụ: 0901234567" value="@(user != null ? user.SDT : "")">
+                                <div class="invalid-feedback">Số điện thoại phải bắt đầu bằng số 0 và có đúng 10 chữ số.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="DiaChiGiao" class="form-label fw-bold">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                                <textarea id="DiaChiGiao" name="DiaChiGiao" class="form-control" rows="3" required placeholder="Số nhà, tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố...">@(user != null ? user.DiaChi : "")</textarea>
+                                <div class="form-text text-primary"><i class="bi bi-info-circle"></i> Nhập địa chỉ đầy đủ (bao gồm Số nhà, Đường, Phường/Xã, Quận/Huyện, Tỉnh/TP).</div>
+                                <div class="invalid-feedback" id="address-error">Địa chỉ quá ngắn hoặc chứa ký tự không hợp lệ.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="GhiChu" class="form-label">Ghi chú (Tùy chọn)</label>
+                                <textarea class="form-control" id="GhiChu" name="GhiChu" rows="2" placeholder="Ghi chú thêm..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="section-header">2. Chọn Phương Thức Thanh Toán</h4>
+                        <div class="form-check mb-3 p-3 border rounded-3 bg-light">
+                            <input class="form-check-input" type="radio" name="PhuongThucTT" id="ttCod" value="Tiền mặt" checked>
+                            <label class="form-check-label fw-bold" for="ttCod"><i class="bi bi-wallet2 text-primary me-2"></i> Thanh toán khi nhận hàng (COD)</label>
+                        </div>
+                        <div class="form-check mb-3 p-3 border rounded-3">
+                            <input class="form-check-input payment-bank" type="radio" name="PhuongThucTT" id="ttBank" value="Ngân hàng">
+                            <label class="form-check-label fw-bold" for="ttBank"><i class="bi bi-bank text-success me-2"></i> Chuyển khoản ngân hàng</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="checkout-card order-summary-box sticky-top" style="top: 20px;">
+                    <h4 class="text-dark mb-4"><i class="bi bi-journal-check me-2"></i> Tóm Tắt Đơn Hàng</h4>
+                    <h6 class="fw-bold mb-3">Sản phẩm (<span class="text-danger">@Model.Count()</span>)</h6>
+                    <ul class="list-unstyled">
+                        @foreach (var item in Model)
+                        {
+                            var details = GetItemDetailsFromViewBag(item);
+                            decimal itemTotal = details.Price * (item.SoLuong ?? 0);
+                            
+                            // Lấy hình ảnh: Ưu tiên hình phân loại, fallback về hình sản phẩm
+                            string imagePath = Url.Content("~/Images/NguyenLieu/default-image.png"); // Default
+                            
+                            if (item.PhanLoaiID.HasValue && item.PhanLoai != null && !string.IsNullOrEmpty(item.PhanLoai.HinhAnh))
+                            {
+                                // Nếu có phân loại và có hình ảnh phân loại (HinhAnh đã là path đầy đủ)
+                                imagePath = Url.Content(item.PhanLoai.HinhAnh);
+                            }
+                            else if (item.NguyenLieu != null && !string.IsNullOrEmpty(item.NguyenLieu.HinhAnh))
+                            {
+                                // Fallback về hình ảnh sản phẩm chính
+                                imagePath = Url.Content("~/Images/NguyenLieu/" + item.NguyenLieu.HinhAnh);
+                            }
+
+                            <li class="d-flex align-items-center product-list-item">
+                                @* Hình ảnh sản phẩm *@
+                                <div class="me-3 flex-shrink-0">
+                                    <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = item.NguyenLieuID })">
+                                        <img src="@imagePath" alt="@details.DisplayName" class="product-image-checkout">
+                                    </a>
+                                </div>
+                                
+                                @* Thông tin sản phẩm *@
+                                <div class="flex-grow-1 text-break me-2">
+                                    <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = item.NguyenLieuID })" style="text-decoration: none; color: inherit;">
+                                        <div class="fw-semibold">@details.DisplayName</div>
+                                    </a>
+                                    <small class="text-muted">x @((int)item.SoLuong) @item.NguyenLieu.DonVi</small>
+                                </div>
+                                
+                                @* Giá *@
+                                <div class="text-end flex-shrink-0">
+                                    @* LOGIC HIỂN THỊ GIÁ SALE/GIÁ GỐC *@
+                                    @if (details.IsDiscounted)
+                                    {
+                                        <div class="original-price-strikethrough">
+                                            @((details.OriginalPrice * (item.SoLuong ?? 0)).ToString("N0")) đ
+                                        </div>
+                                    }
+                                    <span class="discounted-price">@itemTotal.ToString("N0") đ</span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <hr class="my-3" />
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tổng tiền hàng:</span>
+                        <span class="fw-bold text-dark">@tongTienHang.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Phí vận chuyển:</span>
+                        <span class="fw-bold text-primary" id="display-ship-fee">
+                            @if (phiShip == 0)
+                            {<text>Miễn phí</text> }
+                        else
+                        { <text>@phiShip.ToString("N0") đ</text>}
+                        </span>
+                    </div>
+
+                    <hr class="my-3" />
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold text-dark">THÀNH TIỀN:</span>
+                        <span class="final-total" id="display-final-total">@tongThanhToan.ToString("N0") đ</span>
+                    </div>
+
+                    <p class="text-muted small text-end mt-1 mb-4">(Đã bao gồm VAT nếu có)</p>
+
+                    @* --- Đổi thành button type="button" để xử lý JS --- *@
+                    <button type="button" id="btn-place-order" class="btn btn-danger btn-lg w-100 fw-bold py-3">
+                        <i class="bi bi-bag-check me-2"></i> ĐẶT HÀNG NGAY
+                    </button>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi thanh toán.</div>
+    }
+</div>
+
+@* --- MODAL CHỌN NGÂN HÀNG LIÊN KẾT --- *@
+<div class="modal fade" id="bankPaymentModal" tabindex="-1" aria-labelledby="bankPaymentModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @* Header với gradient đẹp *@
+            <div class="modal-header text-white">
+                <h5 class="modal-title" id="bankPaymentModalLabel">
+                    <i class="bi bi-credit-card-2-back"></i> Xác nhận Thanh toán Ngân hàng
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            @* Body với card tổng tiền đẹp *@
+            <div class="modal-body">
+                @* Card hiển thị tổng tiền *@
+                <div class="total-amount-card">
+                    <p><i class="bi bi-cash-stack me-2"></i>Tổng thanh toán</p>
+                    <h3 id="modal-total-amount"></h3>
+                </div>
+
+                @* Chọn tài khoản ngân hàng *@
+                <div>
+                    <label for="bankSelect" class="bank-select-label">
+                        <i class="bi bi-bank2"></i> Chọn tài khoản thanh toán của bạn
+                    </label>
+                    
+                    @* Loading spinner *@
+                    <div id="loading-banks" class="text-center py-3 text-primary" style="display:none;">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Đang tải danh sách...</span>
+                    </div>
+
+                    @* Dropdown chọn ngân hàng *@
+                    <select class="form-select form-select-lg" id="bankSelect">
+                        <option value="">-- Chọn tài khoản thanh toán --</option>
+                    </select>
+
+                    @* Alert nếu chưa có tài khoản *@
+                    <div id="no-bank-alert" class="alert alert-warning mt-3" style="display:none;">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Bạn chưa có tài khoản ngân hàng liên kết.</strong>
+                        <br>
+                        <a href="@Url.Action("DanhSachTaiKhoanNganHang", "TaiKhoan_65131708")" class="alert-link fw-bold" target="_blank">
+                            <i class="bi bi-plus-circle me-1"></i> Thêm tài khoản ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            @* Footer với nút to và đẹp *@
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-bank-payment" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Hủy
+                </button>
+                <button type="button" class="btn btn-success" id="confirm-bank-payment" disabled>
+                    <i class="bi bi-check-circle"></i> Xác nhận & Thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var subTotal = @(tongTienHang.ToString("0", System.Globalization.CultureInfo.InvariantCulture));
+            var isSubmitting = false; // Flag để tránh submit nhiều lần
+
+            // --- CÁC HÀM HELPER ---
+            function formatMoney(amount) {
+                if (amount === 0) return "Miễn phí";
+                return amount.toLocaleString('vi-VN') + " đ";
+            }
+
+            function calculateShipFee(address) {
+                if (!address) return 30000;
+                address = address.toLowerCase();
+                if (subTotal >= 300000) return 0;
+                if (address.includes("đồi chè") || address.includes("cầu đất")) return 0;
+                if (address.includes("lâm đồng") || address.includes("đà lạt") ||
+                    address.includes("đức trọng") || address.includes("lạc dương") ||
+                    address.includes("bảo lộc") || address.includes("di linh") ||
+                    address.includes("đơn dương") || address.includes("lâm hà")) {
+                    if (address.includes("phường 1") || address.includes("phường 2") || address.includes("hòa bình")) {
+                        return 15000;
+                    }
+                    return 25000;
+                }
+                return 30000;
+            }
+
+            function updateCheckoutUI() {
+                var address = $('#DiaChiGiao').val();
+                var newShipFee = calculateShipFee(address);
+                var newTotal = subTotal + newShipFee;
+
+                if (newShipFee === 0) {
+                    $('#display-ship-fee').text("Miễn phí").addClass("text-success").removeClass("text-primary");
+                } else {
+                    $('#display-ship-fee').text(formatMoney(newShipFee)).addClass("text-primary").removeClass("text-success");
+                }
+                var formattedTotal = newTotal.toLocaleString('vi-VN');
+                $('#display-final-total').text(formattedTotal + " đ");
+
+                // Cập nhật luôn giá tiền vào Modal
+                $('#modal-total-amount').text(formattedTotal + " đ");
+            }
+
+            // Gắn sự kiện cho ô địa chỉ
+            $('#DiaChiGiao').on('input', updateCheckoutUI);
+            updateCheckoutUI();
+
+            // Hàm Submit Form chính
+            function submitForm(bankId) {
+                if (isSubmitting) return;
+                isSubmitting = true;
+
+                $('#SelectedBankId').val(bankId || '');
+
+                // Khóa nút submit và hiển thị spinner
+                $('#btn-place-order').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> Đang xử lý...');
+
+                // Form đã được validate ở bước trước
+                document.getElementById('checkout-form').submit();
+            }
+
+            // =========================================================
+            // [MỚI] LOGIC XỬ LÝ THANH TOÁN
+            // =========================================================
+
+            // =========================================================
+            // [MỚI] CUSTOM VALIDATION LOGIC
+            // =========================================================
+            
+            // 1. Validate Name: No numbers, no special chars (except hyphen)
+            function validateName(name) {
+                // Allows: Letters (Unicode for Vietnamese), Spaces, Hyphen
+                const regex = /^[a-zA-Z\s\u00C0-\u1EF9-]+$/; 
+                return regex.test(name) && name.trim().length >= 2;
+            }
+
+            // 2. Validate Address: Allow letters, numbers, spaces, basic punctuation
+            // Disallow: @@ # $ % ^ * related chars, emojis
+            function validateAddress(address) {
+                if (!address || address.trim().length < 15) return false; // Min length 15 based on "123 A, B, C..."
+                const regex = /^[a-zA-Z0-9\s\u00C0-\u1EF9,./-]+$/;
+                return regex.test(address);
+            }
+
+            function validatePhone(phone) {
+                // Vietnam Phone Standard: Starts with 0, exactly 10 digits
+                const regex = /^0[0-9]{9}$/;
+                return regex.test(phone);
+            }
+
+            // Real-time Input Sanitization for Name (Strict: Letters, Space, Hyphen only)
+            $('#TenNguoiNhan').on('input', function() {
+                var val = $(this).val();
+                // Block/Remove anything that is NOT: Letters, Vietnamese chars, Space, or Hyphen
+                // Regex matches invalid chars
+                const invalidChars = /[^a-zA-Z\s\u00C0-\u1EF9-]/g;
+                
+                if (invalidChars.test(val)) {
+                    $(this).val(val.replace(invalidChars, ''));
+                }
+                $(this).removeClass('is-invalid');
+            });
+
+            // Real-time Input Sanitization for Address (Prevent special chars like @@ # $ %)
+            $('#DiaChiGiao').on('input', function() {
+                var val = $(this).val();
+                // Block anything that is NOT: Letters, Numbers, Space, Vietnamese, or Basic Punctuation (., - /)
+                // Using the exact inverse logic of the valid regex
+                const invalidChars = /[^a-zA-Z0-9\s\u00C0-\u1EF9,./-]/g;
+                
+                if (invalidChars.test(val)) {
+                    $(this).val(val.replace(invalidChars, ''));
+                }
+                $(this).removeClass('is-invalid');
+            });
+
+            // Real-time Input Sanitization for Phone (Numbers only, Max 10 chars)
+            $('#SoDienThoai').on('input', function() {
+                var val = $(this).val();
+                
+                // 1. Sanitize (Numbers only)
+                if (/\D/.test(val)) {
+                    val = val.replace(/\D/g, '');
+                }
+                // 2. Truncate
+                if (val.length > 10) {
+                    val = val.substring(0, 10);
+                }
+                $(this).val(val);
+
+                // 3. Immediate Feedback
+                // If length is 10, check regex (must start with 0)
+                if (val.length === 10) {
+                    if (/^0[0-9]{9}$/.test(val)) {
+                        $(this).removeClass('is-invalid');
+                        $(this).addClass('is-valid');
+                    } else {
+                        $(this).addClass('is-invalid');
+                        $(this).removeClass('is-valid');
+                    }
+                } else {
+                    // While typing (< 10), clear invalid status
+                    $(this).removeClass('is-invalid');
+                    $(this).removeClass('is-valid');
+                }
+            });
+
+            // On Blur: Show error if incomplete or invalid
+            $('#SoDienThoai').on('blur', function() {
+                var val = $(this).val();
+                if(val.length > 0) {
+                    if (!/^0[0-9]{9}$/.test(val)) {
+                        $(this).addClass('is-invalid');
+                    }
+                }
+            });
+
+            // Xử lý sự kiện nút ĐẶT HÀNG NGAY
+            $('#btn-place-order').on('click', function(e) {
+                e.preventDefault();
+
+                // 1. Custom JS Validation
+                let isValid = true;
+                const nameInput = $('#TenNguoiNhan');
+                const phoneInput = $('#SoDienThoai');
+                const addressInput = $('#DiaChiGiao');
+
+                // Check Name
+                if (!validateName(nameInput.val())) {
+                    nameInput.addClass('is-invalid');
+                    isValid = false;
+                } else nameInput.removeClass('is-invalid');
+
+                // Check Phone
+                if (!validatePhone(phoneInput.val())) {
+                     phoneInput.addClass('is-invalid');
+                     isValid = false;
+                } else phoneInput.removeClass('is-invalid');
+
+                // Check Address
+                if (!validateAddress(addressInput.val())) {
+                    addressInput.addClass('is-invalid');
+                    // Custom error msg based on length
+                    if (addressInput.val().trim().length < 10) {
+                        $('#address-error').text('Địa chỉ quá ngắn. Vui lòng ghi rõ Số nhà, Đường, Khu vực...');
+                    } else {
+                        $('#address-error').text('Địa chỉ chứa ký tự không hợp lệ (Emoji, @@, #, $, ...).');
+                    }
+                    isValid = false;
+                } else addressInput.removeClass('is-invalid');
+
+                if (!isValid) {
+                    // Focus first invalid element
+                    $('.is-invalid').first().focus();
+                    return;
+                }
+
+                // 2. Validate Form HTML5 (Kiểm tra xem đã nhập tên, sdt, địa chỉ chưa) - Fallback
+                var form = document.getElementById('checkout-form');
+                if (!form.checkValidity()) {
+                    form.classList.add('was-validated');
+                    form.reportValidity();
+                    return;
+                }
+
+                // 2. Kiểm tra phương thức thanh toán
+                var paymentMethod = $('input[name="PhuongThucTT"]:checked').val();
+
+                if (paymentMethod === 'Tiền mặt') {
+                    // Nếu là Tiền mặt -> Submit luôn (UserBankId rỗng, Controller xử lý "Chờ xác nhận")
+                    submitForm('');
+                }
+                else if (paymentMethod === 'Ngân hàng') {
+                    // Nếu là Ngân hàng -> Hiện Modal để chọn tài khoản/xác nhận
+                    showBankModal();
+                }
+            });
+
+            // Hàm hiển thị modal và tải danh sách ngân hàng
+            function showBankModal() {
+                var modalElement = document.getElementById('bankPaymentModal');
+                var modal = new bootstrap.Modal(modalElement);
+                var selectBox = $('#bankSelect');
+
+                // Reset trạng thái modal
+                selectBox.empty().append('<option value="">-- Đang tải danh sách... --</option>');
+                $('#confirm-bank-payment').prop('disabled', true);
+                $('#no-bank-alert').hide();
+                $('#bankSelect').show();
+
+                // Đảm bảo cờ xác nhận thanh toán là false khi mở modal
+                $('#PaymentConfirmed').val('false');
+
+                modal.show();
+
+                // Gọi Ajax lấy danh sách từ Server
+                $.ajax({
+                    url: '@Url.Action("LayDanhSachNganHangJson", "TaiKhoan_65131708")',
+                    type: 'GET',
+                    success: function (res) {
+                        selectBox.empty();
+
+                        if (res.success && res.data && res.data.length > 0) {
+                            selectBox.append('<option value="">-- Chọn tài khoản thanh toán --</option>');
+
+                            $.each(res.data, function (i, item) {
+                                var accNum = item.AccountNumber;
+                                var lastDigits = accNum.length > 3 ? accNum.substring(accNum.length - 3) : accNum;
+                                var displayText = `${item.BankName} [*${lastDigits}]`;
+
+                                selectBox.append($('<option>', {
+                                    value: item.ID,
+                                    text: displayText,
+                                    class: 'bank-option-text'
+                                }));
+                            });
+                        } else {
+                            // Không có tài khoản nào
+                            $('#bankSelect').hide();
+                            $('#no-bank-alert').show();
+                            // Không cần disable nút Xác nhận vì nút này vẫn bị disable do dropdown rỗng
+                        }
+                    },
+                    error: function () {
+                        alert('Không thể tải danh sách ngân hàng. Vui lòng thử lại.');
+                        modal.hide();
+                    }
+                });
+            }
+
+            // Khi chọn 1 ngân hàng trong dropdown
+            $('#bankSelect').on('change', function() {
+                if ($(this).val()) {
+                    $('#confirm-bank-payment').prop('disabled', false);
+                } else {
+                    $('#confirm-bank-payment').prop('disabled', true);
+                }
+            });
+
+            // Khi bấm Xác nhận & Thanh toán (TRẠNG THÁI: Đã thanh toán)
+            $('#confirm-bank-payment').on('click', function() {
+                var selectedId = $('#bankSelect').val();
+                if (selectedId) {
+                    // Đặt cờ xác nhận thanh toán đã được bấm
+                    $('#PaymentConfirmed').val('true');
+                    $('#bankPaymentModal').modal('hide');
+
+                    // Gọi submit form ngay lập tức với bankId (Controller sẽ xử lý "Đã thanh toán")
+                    submitForm(selectedId);
+                }
+            });
+
+            // Xử lý sự kiện đóng Modal (TRẠNG THÁI: Chờ thanh toán)
+            $('#bankPaymentModal').on('hide.bs.modal', function (e) {
+                // Chỉ xử lý nếu chưa nhấn "Xác nhận & Thanh toán" (tức là PaymentConfirmed = false)
+                var paymentMethod = $('input[name="PhuongThucTT"]:checked').val();
+
+                if (paymentMethod === 'Ngân hàng' && $('#PaymentConfirmed').val() === 'false') {
+                    // Ngụ ý người dùng thoát ra/bấm hủy mà chưa thanh toán, cần ghi nhận đơn hàng Chờ thanh toán
+
+                    // Gửi form với UserBankId rỗng, Controller sẽ hiểu là "Chờ thanh toán"
+                    // Controller sẽ gửi thông báo nhắc nhở 24h.
+                    submitForm('');
+                }
+                // Nếu PaymentConfirmed = true, form đã submit trong hàm confirm-bank-payment
+            });
+
+        });
+    </script>
+}

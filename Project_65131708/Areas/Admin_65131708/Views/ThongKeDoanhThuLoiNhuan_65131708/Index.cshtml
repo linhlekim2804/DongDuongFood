@@ -1,0 +1,720 @@
+﻿@using System.Web.Optimization
+@{
+    ViewBag.Title = "Báo cáo Thống Kê Violet";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-violet: #7e57c2;
+        --secondary-violet: #5e35b1;
+        --light-violet: #ede7f6;
+        --accent-pink: #ec407a;
+        --gradient-card-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-card-2: linear-gradient(135deg, #b06ab3 0%, #4568dc 100%);
+        --gradient-card-3: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        --gradient-card-4: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%);
+        --gradient-card-5: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        --gradient-card-6: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        --bg-body: #f3f4f8;
+        --card-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        --border-radius-xl: 20px;
+        --border-radius-lg: 12px;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-body);
+        color: #344767;
+    }
+
+    h4, h5, h6 {
+        font-weight: 600;
+    }
+
+    .text-violet {
+        color: var(--primary-violet) !important;
+    }
+
+    /* CARD STYLE */
+    .card {
+        border: none;
+        border-radius: var(--border-radius-xl);
+        background: #ffffff;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.3s ease;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+    /* SUMMARY CARDS */
+    .summary-card {
+        color: white;
+        position: relative;
+    }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        .summary-card h6 {
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .summary-card h3 {
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-size: 1.6rem;
+        }
+
+            /* Xử lý tên sản phẩm dài */
+            .summary-card h3.product-name {
+                font-size: 1.1rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+                line-height: 1.5;
+                margin-top: 5px;
+            }
+
+        .summary-card .small-stat {
+            font-size: 0.75rem;
+            opacity: 0.85;
+        }
+
+    .bg-grad-1 {
+        background: var(--gradient-card-1);
+    }
+
+    .bg-grad-2 {
+        background: var(--gradient-card-2);
+    }
+
+    .bg-grad-3 {
+        background: var(--gradient-card-3);
+        color: #5e35b1;
+    }
+
+        .bg-grad-3 .small-stat {
+            color: #5e35b1;
+        }
+
+    .bg-grad-4 {
+        background: var(--gradient-card-4);
+    }
+
+    .bg-grad-5 {
+        background: var(--gradient-card-5);
+        color: #0d47a1;
+    }
+
+        .bg-grad-5 .small-stat {
+            color: #0d47a1;
+        }
+
+    .bg-grad-6 {
+        background: var(--gradient-card-6);
+    }
+
+    /* CONTROLS */
+    .form-control, .form-select {
+        border-radius: var(--border-radius-lg);
+        padding: 10px 15px;
+        border: 1px solid #e0e0e0;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 3px rgba(126, 87, 194, 0.1);
+        }
+
+    .btn-primary-violet {
+        background: linear-gradient(135deg, #7e57c2, #ab47bc);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius-lg);
+        padding: 10px 20px;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(126, 87, 194, 0.3);
+        transition: all 0.3s;
+    }
+
+        .btn-primary-violet:hover {
+            background: linear-gradient(135deg, #6a45b4, #9a3dae);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    /* TABLE */
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #7b809a;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody td {
+        padding: 12px 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+
+    .badge-index {
+        background-color: var(--light-violet);
+        color: var(--primary-violet);
+        font-weight: 700;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+
+    .datepicker-container {
+        position: relative;
+    }
+
+    .datepicker-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-violet);
+        pointer-events: none;
+    }
+
+    .datepicker table tr td.active {
+        background-color: var(--primary-violet) !important;
+    }
+</style>
+
+<div class="container-fluid px-4 pt-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="mb-1 text-violet"><i class="fa fa-chart-pie me-2"></i>Dashboard Quản Trị</h4>
+            <p class="text-muted mb-0 small">Phân tích hiệu quả kinh doanh & tăng trưởng.</p>
+        </div>
+        <div>
+            <button id="btnExportExcel" class="btn btn-primary-violet">
+                <i class="fa fa-file-excel me-2"></i>Xuất Excel
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-1 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Tổng Doanh Thu</h6>
+                        <h3 id="sumDoanhThu">0 ₫</h3>
+                        <p class="small-stat mb-0"><i class="fa fa-coins me-1"></i>Doanh thu thực tế</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-25 rounded-circle"><i class="fa fa-dollar-sign fa-lg text-white"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-2 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Tổng Lợi Nhuận</h6>
+                        <h3 id="sumLoiNhuan">0 ₫</h3>
+                        <p class="small-stat mb-0" id="msgLoiNhuan">--</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-25 rounded-circle"><i class="fa fa-chart-line fa-lg text-white"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Tỷ Suất Lợi Nhuận</h6>
+                        <h3 id="sumTySuat">0%</h3>
+                        <p class="small-stat mb-0">Lợi nhuận / Doanh thu</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-25 rounded-circle"><i class="fa fa-percentage fa-lg text-white"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-3 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Dữ Liệu Thống Kê</h6>
+                        <h3 id="sumSoKy">0</h3>
+                        <p class="small-stat mb-0">Mốc thời gian ghi nhận</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-50 rounded-circle"><i class="fa fa-calendar-check fa-lg text-primary"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-5 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Tổng Sản Phẩm</h6>
+                        <h3 id="sumTongSanPham">0</h3>
+                        <p class="small-stat mb-0">Hiện có trong kho</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-50 rounded-circle"><i class="fa fa-boxes fa-lg text-primary"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card summary-card bg-grad-6 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div style="width: 100%;">
+                        <h6>Sản Phẩm Bán Chạy (Doanh Thu)</h6>
+                        <h3 id="sumBestSeller" class="product-name">---</h3>
+                        <p class="small-stat mb-0" id="subBestSeller">Doanh thu: 0 ₫</p>
+                    </div>
+                    <div class="p-2 bg-white bg-opacity-25 rounded-circle" style="flex-shrink: 0;"><i class="fa fa-trophy fa-lg text-white"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <h6 class="text-muted mb-3 text-uppercase small" style="letter-spacing: 1px;">Bộ Lọc Dữ Liệu</h6>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label>Xem theo:</label>
+                <select id="selectReportType" class="form-select">
+                    <option value="Ngay" selected>Theo Ngày (Chi tiết)</option>
+                    <option value="Thang">Theo Tháng (Trong năm)</option>
+                    <option value="Nam">Theo Năm (Tổng quan)</option>
+                </select>
+            </div>
+            <div class="col-md-6" id="filterNgay" style="display: flex; gap: 15px;">
+                <div class="flex-grow-1">
+                    <label>Từ Ngày:</label>
+                    <div class="datepicker-container">
+                        <input type="text" id="inputNgayBatDau" class="form-control" autocomplete="off" placeholder="dd/mm/yyyy" />
+                        <span class="fa fa-calendar-alt datepicker-icon"></span>
+                    </div>
+                </div>
+                <div class="flex-grow-1">
+                    <label>Đến Ngày:</label>
+                    <div class="datepicker-container">
+                        <input type="text" id="inputNgayKetThuc" class="form-control" autocomplete="off" placeholder="dd/mm/yyyy" />
+                        <span class="fa fa-calendar-alt datepicker-icon"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3" id="filterThang" style="display: none;">
+                <label>Chọn Năm:</label>
+                <select id="inputNam" class="form-select"></select>
+            </div>
+            <div class="col-md-6 text-muted fst-italic d-flex align-items-center" id="filterNamInfo" style="display: none;">
+                <i class="fa fa-info-circle me-2"></i> Hiển thị so sánh 10 năm gần nhất.
+            </div>
+            <div class="col-md-3 col-lg-2 ms-auto">
+                <button id="btnXemKetQua" class="btn btn-primary-violet w-100"><span class="fa fa-search me-2"></span>Phân Tích</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageArea" class="alert alert-warning border-0 shadow-sm" style="display: none; background-color: #fff8e1; color: #856404; border-radius: 12px;"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 mb-4">
+            <!-- Bỏ h-100 để card không bị giãn quá mức -->
+            <div id="chartContainer" class="card p-4" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0">Biểu đồ Tăng trưởng</h5>
+                    <button class="btn btn-sm btn-light border" onclick="resetZoom()"><i class="fa fa-sync me-1"></i> Reset Zoom</button>
+                </div>
+                <div style="position: relative; height: 400px; width: 100%;">
+                    <canvas id="thongKeChartCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <!-- BIỂU ĐỒ TRÒN (MỚI) -->
+            <div id="pieChartContainer" class="card p-4 mb-4" style="display: none;">
+                <h5 class="mb-4">Tỷ trọng Lợi nhuận</h5>
+                <div style="height: 220px; position: relative;">
+                    <canvas id="profitPieChartCanvas"></canvas>
+                </div>
+            </div>
+
+            <div id="tableContainer" class="card p-0" style="display: none;">
+                <div class="p-4 pb-2 border-bottom">
+                    <h5 class="mb-0">Chi tiết Số liệu</h5>
+                </div>
+                <!-- Giảm chiều cao xuống 300px để vừa vặn hơn -->
+                <div class="table-responsive flex-grow-1" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-hover mb-0">
+                        <thead style="position: sticky; top: 0; background: #fff; z-index: 10;">
+                            <tr>
+                                <th class="ps-4">STT</th>
+                                <th>Thời Gian</th>
+                                <th class="text-end pe-4">Doanh Thu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="thongKeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.vi.min.js"></script>
+
+    <script>
+        var currentChart;
+        var pieChart; // Variable for Pie Chart
+
+        // --- UTILS ---
+        function getLocalDDMMYYYY(date) {
+            var year = date.getFullYear();
+            var month = (date.getMonth() + 1).toString().padStart(2, '0');
+            var day = date.getDate().toString().padStart(2, '0');
+            return `${day}/${month}/${year}`;
+        }
+
+        function convertVnToISODate(vnDate) {
+            if (!vnDate) return null;
+            try { var parts = vnDate.split('/'); return `${parts[2]}-${parts[1]}-${parts[0]}`; } catch (e) { return null; }
+        }
+
+        function convertISOToVnDate(isoDate) {
+            if (!isoDate || isoDate.length !== 10 || !isoDate.includes('-')) return isoDate;
+            try { var parts = isoDate.split('-'); return `${parts[2]}/${parts[1]}/${parts[0]}`; } catch (e) { return isoDate; }
+        }
+
+        function formatCurrency(number) {
+            // Đảm bảo số lượng (quantity) được hiển thị là số nguyên không có '₫'
+            if (typeof number === 'number' && number % 1 !== 0) {
+                 return Math.round(number).toLocaleString('vi-VN') + ' ₫';
+            }
+            // Định dạng tiền tệ
+            return Math.round(number).toLocaleString('vi-VN') + ' ₫';
+        }
+
+        // --- MAIN ---
+        $(document).ready(function () {
+            $('#inputNgayBatDau, #inputNgayKetThuc').datepicker({
+                format: 'dd/mm/yyyy', language: 'vi', autoclose: true, todayHighlight: true, orientation: "bottom auto"
+            });
+
+            var currentYear = new Date().getFullYear();
+            for (var i = 0; i < 10; i++) {
+                $('#inputNam').append(new Option(currentYear - i, currentYear - i));
+            }
+            $('#inputNam').val(currentYear);
+
+            var today = new Date();
+            var lastWeek = new Date(); lastWeek.setDate(today.getDate() - 7);
+            $('#inputNgayBatDau').val(getLocalDDMMYYYY(lastWeek));
+            $('#inputNgayKetThuc').val(getLocalDDMMYYYY(today));
+
+            $('#selectReportType').change(updateFilterVisibility);
+            $('#btnXemKetQua').click(loadChartData);
+            $('#btnExportExcel').click(exportToExcel);
+
+            updateFilterVisibility();
+            
+            // Tự động tải dữ liệu lần đầu tiên để không bị trống
+            loadChartData();
+        });
+
+        function exportToExcel() {
+            var reportType = $('#selectReportType').val();
+            var vnNgayBatDau = $('#inputNgayBatDau').val();
+            var vnNgayKetThuc = $('#inputNgayKetThuc').val();
+            var nam = $('#inputNam').val();
+
+            // Xây dựng URL với các tham số
+            var exportUrl = '@Url.Action("ExportExcel", "ThongKeDoanhThuLoiNhuan_65131708")';
+            exportUrl += '?reportType=' + encodeURIComponent(reportType);
+
+            if (reportType === 'Ngay' && vnNgayBatDau && vnNgayKetThuc) {
+                exportUrl += '&ngayBatDau=' + encodeURIComponent(convertVnToISODate(vnNgayBatDau));
+                exportUrl += '&ngayKetThuc=' + encodeURIComponent(convertVnToISODate(vnNgayKetThuc));
+            } else if (reportType === 'Thang' && nam) {
+                exportUrl += '&nam=' + encodeURIComponent(nam);
+            }
+
+            // Mở link download trong cửa sổ mới
+            window.location.href = exportUrl;
+        }
+
+        function updateFilterVisibility() {
+            var reportType = $('#selectReportType').val();
+            $('#filterNgay').hide(); $('#filterThang').hide(); $('#filterNamInfo').hide();
+            if (reportType === 'Ngay') $('#filterNgay').css('display', 'flex');
+            else if (reportType === 'Thang') $('#filterThang').show();
+            else if (reportType === 'Nam') $('#filterNamInfo').show();
+        }
+
+        function loadChartData() {
+            var reportType = $('#selectReportType').val();
+            var vnNgayBatDau = $('#inputNgayBatDau').val();
+            var vnNgayKetThuc = $('#inputNgayKetThuc').val();
+
+            var dataParams = {
+                reportType: reportType,
+                ngayBatDau: (reportType === 'Ngay') ? convertVnToISODate(vnNgayBatDau) : null,
+                ngayKetThuc: (reportType === 'Ngay') ? convertVnToISODate(vnNgayKetThuc) : null,
+                nam: (reportType === 'Thang') ? $('#inputNam').val() : null
+            };
+
+            if (reportType === 'Ngay' && (!dataParams.ngayBatDau || !dataParams.ngayKetThuc)) {
+                alert("Vui lòng chọn ngày bắt đầu và kết thúc."); return;
+            }
+
+            $('#btnXemKetQua').html('<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...').prop('disabled', true);
+            $('#sumDoanhThu, #sumLoiNhuan, #sumSoKy, #sumTySuat, #sumTongSanPham, #sumBestSeller').text('...');
+            
+            if (currentChart) currentChart.destroy();
+            if (pieChart) {
+                pieChart.destroy();
+                pieChart = null;
+            }
+
+            $.ajax({
+                url: '@Url.Action("GetThongKeDoanhThu", "ThongKeDoanhThuLoiNhuan_65131708")',
+                type: 'GET',
+                data: dataParams,
+                dataType: 'json',
+                success: function (response) {
+                    if (response.success) {
+                        if (response.data && response.data.length > 0) {
+                            $('#messageArea').hide();
+                            
+                            // 1. Render Bar Chart (Try-Catch)
+                            try {
+                                renderBarChartAndTable(response.data);
+                            } catch (e) {
+                                console.error("Bar Chart Error:", e);
+                            }
+
+                            // 2. Render Pie Chart (Try-Catch)
+                            try {
+                                renderPieChart(response.data);
+                            } catch (e) {
+                                console.error("Pie Chart Error:", e);
+                                $('#pieChartContainer').hide();
+                            }
+
+                            // 3. Render Summary
+                            try {
+                                calculateAndShowSummary(response.data);
+                            } catch(e) { console.error("Summary Error:", e); }
+
+                            $('#chartContainer, #tableContainer, #pieChartContainer').fadeIn(400);
+                        } else {
+                            $('#messageArea').html('<i class="fa fa-info-circle me-2"></i>Không có dữ liệu thống kê trong khoảng thời gian này.').fadeIn();
+                            $('#chartContainer, #tableContainer, #pieChartContainer').hide();
+                            resetSummaryToZero();
+                        }
+
+                        // --- CẬP NHẬT THẺ SẢN PHẨM ---
+                        var totalPro = response.totalProducts || 0;
+                        $('#sumTongSanPham').text(totalPro);
+
+                        // ** SỬA: Hiển thị đúng Doanh thu sản phẩm bán chạy **
+                        if (response.bestSellingProduct) {
+                            let bestRevenue = response.bestSellingProduct.Quantity || 0;
+                            let bestName = response.bestSellingProduct.Name || "Không tên";
+
+                            $('#sumBestSeller').text(bestName).attr('title', bestName);
+                            // Hiển thị Doanh thu dưới dạng tiền tệ
+                            $('#subBestSeller').html('Doanh thu: ' + formatCurrency(bestRevenue));
+                        } else {
+                            $('#sumBestSeller').text('---');
+                            $('#subBestSeller').text('Chưa có giao dịch hoàn thành');
+                        }
+                    } else {
+                        alert("Lỗi server: " + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("AJAX Error:", error);
+                    $('#messageArea').html('<i class="fa fa-exclamation-triangle me-2"></i>Lỗi kết nối server.').fadeIn();
+                    $('#chartContainer, #tableContainer, #pieChartContainer').hide();
+                    resetSummaryToZero();
+                },
+                complete: function() {
+                    $('#btnXemKetQua').html('<span class="fa fa-search me-2"></span>Phân Tích').prop('disabled', false);
+                }
+            });
+        }
+
+        function calculateAndShowSummary(data) {
+            let totalRevenue = 0;
+            let totalProfit = 0;
+            data.forEach(item => {
+                totalRevenue += item.TongDoanhThu;
+                totalProfit += item.TongLoiNhuan;
+            });
+            let margin = (totalRevenue > 0) ? ((totalProfit / totalRevenue) * 100) : 0;
+            $('#sumDoanhThu').text(formatCurrency(totalRevenue));
+            $('#sumLoiNhuan').text(formatCurrency(totalProfit));
+            $('#sumSoKy').text(data.length);
+            $('#sumTySuat').text(margin.toFixed(1) + '%');
+            $('#msgLoiNhuan').html(margin >= 30 ? '<i class="fa fa-arrow-up me-1"></i>Hiệu quả cao' : '<i class="fa fa-minus me-1"></i>Mức trung bình');
+        }
+
+        function resetSummaryToZero() {
+            $('#sumDoanhThu').text('0 ₫'); $('#sumLoiNhuan').text('0 ₫');
+            $('#sumSoKy').text('0'); $('#sumTySuat').text('0%');
+            $('#sumTongSanPham').text('0');
+            $('#sumBestSeller').text('---'); $('#subBestSeller').text('Doanh thu: 0 ₫');
+        }
+
+        function renderBarChartAndTable(data) {
+            var reportType = $('#selectReportType').val();
+            var labels = data.map(item => reportType === 'Ngay' ? convertISOToVnDate(item.KyThongKe) : item.KyThongKe);
+            var dataRevenue = data.map(item => item.TongDoanhThu);
+            var dataProfit = data.map(item => item.TongLoiNhuan);
+
+            var ctx = document.getElementById('thongKeChartCanvas').getContext('2d');
+            var gradRev = ctx.createLinearGradient(0, 0, 0, 400);
+            gradRev.addColorStop(0, '#7e57c2'); gradRev.addColorStop(1, 'rgba(126, 87, 194, 0.2)');
+            var gradPro = ctx.createLinearGradient(0, 0, 0, 400);
+            gradPro.addColorStop(0, '#ec407a'); gradPro.addColorStop(1, 'rgba(236, 64, 122, 0.2)');
+
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { 
+                            label: 'Doanh Thu', 
+                            data: dataRevenue, 
+                            backgroundColor: gradRev, 
+                            borderRadius: 6, 
+                            barPercentage: 0.8, 
+                            categoryPercentage: 0.9, 
+                            maxBarThickness: 50,
+                            order: 2 
+                        },
+                        { 
+                            label: 'Lợi Nhuận', 
+                            data: dataProfit, 
+                            backgroundColor: gradPro, 
+                            borderRadius: 6, 
+                            barPercentage: 0.8, 
+                            categoryPercentage: 0.9, 
+                            maxBarThickness: 50,
+                            order: 1 
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Poppins' } } },
+                        tooltip: { backgroundColor: '#344767', padding: 12, cornerRadius: 8 },
+                        zoom: { pan: { enabled: true, mode: 'x' }, zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [5, 5], color: '#f0f2f5', drawBorder: false }, ticks: { callback: function(val) { return val >= 1000000 ? (val/1000000).toFixed(0) + 'M' : val.toLocaleString(); } } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            var tableBody = $('#thongKeTableBody'); tableBody.empty();
+            var displayData = data.slice(0, 50);
+            $.each(displayData, function (i, item) {
+                var kyHienThi = reportType === 'Ngay' ? convertISOToVnDate(item.KyThongKe) : item.KyThongKe;
+                var row = `<tr><td class="ps-4"><span class="badge-index">${i + 1}</span></td><td class="fw-bold text-dark">${kyHienThi}</td><td class="text-end pe-4 fw-bold text-violet">${formatCurrency(item.TongDoanhThu)}</td></tr>`;
+                tableBody.append(row);
+            });
+        }
+
+        function renderPieChart(data) {
+            let totalRevenue = 0;
+            let totalProfit = 0;
+            data.forEach(item => {
+                totalRevenue += item.TongDoanhThu;
+                totalProfit += item.TongLoiNhuan;
+            });
+            let totalCost = totalRevenue - totalProfit;
+
+            // Prevent negative cost if profit > revenue (rare edge case)
+            if (totalCost < 0) totalCost = 0;
+
+            var ctxPie = document.getElementById('profitPieChartCanvas').getContext('2d');
+            pieChart = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Lợi Nhuận', 'Chi Phí (Vốn)'],
+                    datasets: [{
+                        data: [totalProfit, totalCost],
+                        backgroundColor: [
+                            '#ec407a', // Pink for Profit
+                            '#d1c4e9'  // Light Violet for Cost
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                font: { family: 'Poppins' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    let value = context.raw || 0;
+                                    let total = context.chart._metasets[context.datasetIndex].total;
+                                    let percentage = Math.round((value / total) * 100) + '%';
+                                    return label + ': ' + formatCurrency(value) + ' (' + percentage + ')';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetZoom() { if (currentChart && currentChart.resetZoom) currentChart.resetZoom(); }
+    </script>
+}
+

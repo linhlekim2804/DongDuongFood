@@ -1,0 +1,152 @@
+﻿@model Project_65131708.Models.User
+
+@{
+    ViewBag.Title = "Xác nhận Xóa";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+}
+
+<style>
+        [data-theme="dark"] .card {
+                background-color: #1e1e1e !important;
+                border-color: #dc3545 !important;
+                box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3) !important;
+                color: #e0e0e0;
+
+    }
+
+        [data-theme="dark"] .card-header.bg-danger {
+                background-color: #c62828 !important;
+                border-bottom: 1px solid #b71c1c !important;
+
+    }
+
+        [data-theme="dark"] .card-header h2 {
+                color: #ffffff !important;
+                text-shadow: 0 0 5px rgba(0,0,0,0.5);
+
+    }
+
+        [data-theme="dark"] h3.text-danger {
+                color: #ff5252 !important;
+                text-shadow: 0 0 8px rgba(255, 82, 82, 0.4);
+
+    }
+
+        [data-theme="dark"] .text-muted {
+                color: #b0b0b0 !important;
+
+    }
+
+        [data-theme="dark"] h4.mb-0 {
+                color: #ffffff !important;
+
+    }
+
+        [data-theme="dark"] dt {
+                color: #90caf9 !important;
+
+    }
+
+        [data-theme="dark"] dd {
+                color: #ffffff !important;
+
+    }
+
+        [data-theme="dark"] .card-footer {
+                background-color: #252525 !important;
+                border-top: 1px solid #444 !important;
+
+    }
+
+        [data-theme="dark"] .btn-outline-secondary {
+                color: #e0e0e0;
+                border-color: #6c757d;
+
+    }
+
+            [data-theme="dark"] .btn-outline-secondary:hover {
+                    background-color: #6c757d;
+                    color: #fff;
+
+    }
+
+        [data-theme="dark"] .rounded-circle {
+                border-color: #ff5252 !important;
+
+    }
+</style>
+
+<div class="card shadow-sm border-danger" style="max-width: 700px; margin: auto;">
+    <div class="card-header bg-danger text-white">
+        <h2 class="h4 mb-0 d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Xác nhận Xóa Người Dùng
+
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <h3 class="h5 text-danger fw-bold">Bạn có chắc chắn muốn xóa người dùng này không?</h3>
+        <p class="text-muted">
+            Hành động này không thể hoàn tác. Tất cả dữ liệu liên quan đến người dùng này (như token, ảnh đại diện,...) sẽ bị xóa vĩnh viễn.
+        </p>
+
+        <hr />
+
+        <div class="d-flex align-items-center mb-3">
+            @{
+                // --- 🔥 SỬA LỖI ẢNH TẠI ĐÂY ---
+                var defaultImg = "employee.png";
+                var currentImg = string.IsNullOrEmpty(Model.HinhAnh) ? defaultImg : Model.HinhAnh;
+
+                // Logic: Ảnh mặc định nằm ở /Images/, ảnh upload nằm ở /Images/Avatars/
+                var imagePath = (currentImg == defaultImg)
+          ? Url.Content("~/Images/" + currentImg)
+          : Url.Content("~/Images/Avatars/" + currentImg);
+
+                // Đường dẫn dự phòng (fallback) dùng cho onerror
+                var fallbackPath = Url.Content("~/Images/" + defaultImg);
+            }
+
+            <img src="@imagePath"
+                          onerror="this.onerror=null; this.src='@fallbackPath';"
+                          alt="Avatar"
+                          class="rounded-circle shadow-sm"
+                          style="width: 80px; height: 80px; object-fit: cover; border: 3px solid #dc3545;" />
+
+            <div class="ms-3">
+                <h4 class="mb-0">@Html.DisplayFor(model => model.HoTen)</h4>
+                <p class="mb-0 text-muted" style="font-size: 1.1rem;">@@@Html.DisplayFor(model => model.Username)</p>
+                <p class="mb-0 text-muted">@Html.DisplayFor(model => model.Email)</p>
+            </div>
+        </div>
+
+        <dl class="row mt-3">
+            <dt class="col-sm-4">Vai trò:</dt>
+            <dd class="col-sm-8">
+                <span class="badge bg-secondary">@Html.DisplayFor(model => model.Role)</span>
+            </dd>
+
+            <dt class="col-sm-4">Số điện thoại:</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.SDT)</dd>
+
+            <dt class="col-sm-4">Địa chỉ:</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.DiaChi)</dd>
+        </dl>
+    </div>
+
+    <div class="card-footer bg-light border-0">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="d-flex justify-content-end">
+                @Html.ActionLink("Quay về Danh sách", "Index", null, new { @class = "btn btn-outline-secondary me-2" })
+
+                <button type="submit" class="btn btn-danger btn-3d-shine">
+                    <i class="bi bi-trash-fill me-2"></i>Xóa vĩnh viễn
+                </button>
+            </div>
+        }
+    </div>
+</div>

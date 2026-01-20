@@ -1,0 +1,310 @@
+@model PagedList.IPagedList<Project_65131708.Models.DanhGia>
+@using PagedList.Mvc;
+@using PagedList;
+
+@{
+    ViewBag.Title = "Đánh giá của khách hàng";
+    Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+}
+
+<!-- Filter & Stats Section -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+    <div class="flex-grow-1 w-100">
+        @using (Html.BeginForm("PosterIndex", "DanhGia_65131708", FormMethod.Get, new { @class = "row g-2 align-items-end" }))
+        {
+            <div class="col-md-5">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="@ViewBag.Search" class="alice-input form-control border-start-0 ps-0" placeholder="Người đánh giá, tên món ăn..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Số sao</label>
+                <select name="rating" class="alice-input form-select">
+                    <option value="">Tất cả</option>
+                    <option value="5" @(ViewBag.CurrentRating == 5 ? "selected" : "")>⭐⭐⭐⭐⭐ (5 sao)</option>
+                    <option value="4" @(ViewBag.CurrentRating == 4 ? "selected" : "")>⭐⭐⭐⭐ (4 sao)</option>
+                    <option value="3" @(ViewBag.CurrentRating == 3 ? "selected" : "")>⭐⭐⭐ (3 sao)</option>
+                    <option value="2" @(ViewBag.CurrentRating == 2 ? "selected" : "")>⭐⭐ (2 sao)</option>
+                    <option value="1" @(ViewBag.CurrentRating == 1 ? "selected" : "")>⭐ (1 sao)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-alice w-100 h-100 py-2">
+                    <i class="bi bi-funnel"></i> Lọc
+                </button>
+            </div>
+        }
+    </div>
+    
+    <!-- Stats Badge -->
+    <div class="d-flex gap-3">
+        <div class="bg-white px-3 py-2 rounded-3 shadow-sm text-center border">
+            <small class="d-block text-muted text-uppercase" style="font-size: 0.65rem;">Tổng đánh giá</small>
+            <span class="fw-bold text-dark fs-5">@ViewBag.TotalReviews</span>
+        </div>
+        <div class="bg-white px-3 py-2 rounded-3 shadow-sm text-center border">
+            <small class="d-block text-muted text-uppercase" style="font-size: 0.65rem;">Trung bình</small>
+            <span class="fw-bold text-warning fs-5">
+                @ViewBag.AverageRating <i class="bi bi-star-fill text-warning fs-6"></i>
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Grid -->
+<div class="row g-4">
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-chat-square-quote text-muted opacity-25" style="font-size: 5rem;"></i>
+            </div>
+            <h5 class="text-muted fw-light">Chưa có đánh giá nào phù hợp với bộ lọc.</h5>
+        </div>
+    }
+    else
+    {
+        foreach (var item in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="alice-card p-4 h-100 d-flex flex-column group-hover-shadow transition-all">
+                    <!-- User & Dish Info -->
+                    <div class="d-flex justify-content-between items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-placeholder rounded-circle bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 fw-bold d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                                @(item.User.HoTen.Substring(0, 1).ToUpper())
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">@item.User.HoTen</h6>
+                                <a href="@Url.Action("Details", "CongThuc_65131708", new { id = item.MonAnID })" class="text-muted small text-decoration-none hover:text-blue-600 transition-colors">
+                                    <i class="bi bi-egg-fried me-1"></i>@item.MonAn.TenMon
+                                </a>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="d-block fw-bold text-warning">
+                                @item.SoSao.Value <small class="text-muted fw-normal">/5</small> <i class="bi bi-star-fill"></i>
+                            </span>
+                            <small class="text-muted" style="font-size: 0.75rem;">@item.NgayDanhGia.Value.ToString("dd/MM/yyyy")</small>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="bg-slate-50 p-3 rounded-3 mb-3 flex-grow-1 border border-slate-100 relative">
+                        <i class="bi bi-quote absolute top-2 right-2 text-slate-200 text-2xl"></i>
+                        <p class="text-slate-700 mb-0" style="font-style: italic;">
+                            "@(string.IsNullOrEmpty(item.NoiDung) ? "Không có nội dung chi tiết." : item.NoiDung)"
+                        </p>
+                    </div>
+
+                    <!-- Image (if any) -->
+                    @if (!string.IsNullOrEmpty(item.HinhAnhURL))
+                    {
+                        <div class="mb-3 rounded-3 overflow-hidden border border-slate-200" style="height: 150px;">
+                            <img src="@Url.Content("~/Images/Reviews/" + item.HinhAnhURL)" class="w-100 h-100 object-fit-cover" alt="Review Image" />
+                        </div>
+                    }
+
+                    <!-- Admin Response (if any) -->
+                    @if (!string.IsNullOrEmpty(item.PhanHoiTuAdmin))
+                    {
+                        <div class="border-top pt-3 mt-auto">
+                            <p class="text-xs font-bold text-indigo-600 mb-1"><i class="bi bi-reply-fill"></i> Phản hồi của bạn:</p>
+                            <p class="text-sm text-slate-600 bg-indigo-50 p-2 rounded-lg border border-indigo-100 mb-0">
+                                @item.PhanHoiTuAdmin
+                            </p>
+                        </div>
+                    }
+                    else 
+                    {
+                        <div class="border-top pt-3 mt-auto text-end">
+                             <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openReplyModal(@item.DanhGiaID, '@item.User.HoTen')">
+                                 <i class="bi bi-reply-fill me-1"></i> Trả lời
+                             </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-5">
+    @Html.PagedListPager(Model, page => Url.Action("PosterIndex", new { page, search = ViewBag.Search, rating = ViewBag.CurrentRating }),
+        new PagedListRenderOptions
+        {
+            UlElementClasses = new[] { "pagination", "justify-content-center", "gap-2" },
+            LiElementClasses = new[] { "page-item" },
+            LinkToPreviousPageFormat = "«",
+            LinkToNextPageFormat = "»",
+            ClassToApplyToFirstListItemInPager = "page-item",
+            ClassToApplyToLastListItemInPager = "page-item",
+            ContainerDivClasses = new[] { "pagination-container" }
+        })
+</div>
+
+<div class="text-center text-muted small mt-2">
+    Trang @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) / @Model.PageCount
+</div>
+
+
+<!-- Reply Modal -->
+<div class="modal fade" id="replyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-2xl">
+            <div class="modal-header border-0 bg-slate-50">
+                <h5 class="modal-title font-bold text-slate-800">Trả lời đánh giá</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-sm text-slate-500 mb-3">Đang trả lời khách hàng: <strong id="replyUserName" class="text-slate-800"></strong></p>
+                <form id="replyForm">
+                    <input type="hidden" id="replyReviewId" name="reviewId" />
+                    <div class="mb-3">
+                        <textarea class="alice-input w-full h-32 resize-none" id="replyText" name="responseText" placeholder="Nhập nội dung phản hồi của bạn..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-light rounded-xl font-bold text-slate-600" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" onclick="submitReply()" class="btn btn-alice rounded-xl font-bold shadow-lg shadow-blue-200">
+                    <i class="bi bi-send me-1"></i> Gửi phản hồi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Mixin for Toast
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            customClass: {
+                container: 'toast-high-z-index'
+            },
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        function openReplyModal(id, name) {
+            $('#replyReviewId').val(id);
+            $('#replyUserName').text(name);
+            $('#replyText').val(''); // Clear previous text
+            var modal = new bootstrap.Modal(document.getElementById('replyModal'));
+            modal.show();
+        }
+
+        function submitReply() {
+            var id = $('#replyReviewId').val();
+            var text = $('#replyText').val().trim();
+
+            if (!text) {
+                Toast.fire({
+                    icon: 'warning',
+                    title: 'Vui lòng nhập nội dung!'
+                });
+                return;
+            }
+
+            // Show loading
+            Swal.fire({
+                title: 'Đang gửi...',
+                didOpen: () => { Swal.showLoading() },
+                showConfirmButton: false,
+                allowOutsideClick: false
+            });
+
+            $.post('@Url.Action("SaveResponse", "DanhGia_65131708")', { reviewId: id, responseText: text }, function(res) {
+                if (res.success) {
+                    Swal.close(); // Close loading
+                    $('#replyModal').modal('hide'); // Close modal
+                    
+                    Toast.fire({
+                        icon: 'success',
+                        title: 'Đã gửi phản hồi thành công!'
+                    }).then(() => {
+                        setTimeout(() => location.reload(), 1000); 
+                    });
+                } else {
+                    Swal.fire('Thất bại', res.message, 'error');
+                }
+            }).fail(function() {
+                Swal.fire('Lỗi', 'Đã xảy ra lỗi kết nối.', 'error');
+            });
+        }
+    </script>
+}
+
+<style>
+    /* Fix toast being covered by sticky header */
+    .toast-high-z-index {
+        z-index: 99999 !important;
+    }
+
+    /* Pagination Styling (Green Circle) */
+    .pagination {
+        display: flex;
+        padding-left: 0;
+        list-style: none;
+    }
+    
+    .pagination li {
+        margin: 0 4px;
+    }
+
+    .pagination li a, .pagination li span {
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #64748b; /* Slate 500 */
+        background-color: #f8fafc;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.2s;
+        font-weight: 600;
+    }
+
+    .pagination li.active a, .pagination li.active span {
+        background-color: #22c55e; /* Green 500 */
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(34, 197, 94, 0.4);
+        cursor: default;
+    }
+
+    .pagination li:not(.active) a:hover, .pagination li:not(.active) span:hover {
+        background-color: #e2e8f0;
+        transform: translateY(-2px);
+        color: #0f172a;
+    }
+    
+    /* Disable default Bootstrap pagination styles override */
+    .page-item .page-link {
+        border-radius: 50% !important;
+    }
+
+    .group-hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+    .avatar-placeholder {
+         background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    }
+</style>

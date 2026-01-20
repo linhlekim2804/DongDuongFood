@@ -1,0 +1,223 @@
+﻿@model Project_65131708.Models.TinTuc
+@{
+    ViewBag.Title = "Thêm bài viết mới";
+    Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+}
+
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+
+<style>
+    .upload-glow-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 1rem;
+        overflow: hidden;
+        background-color: #f8fafc;
+        box-shadow: 0 0 0 4px white, 0 0 0 6px #e0e7ff;
+        transition: all 0.3s ease;
+        border: 2px dashed #c7d2fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .upload-glow-box:hover {
+            border-color: #818cf8;
+            transform: scale(1.01);
+            box-shadow: 0 0 0 4px white, 0 0 0 8px #c7d2fe;
+        }
+
+    .cke_notification_warning {
+        display: none !important;
+    }
+
+    .ck-editor__editable_inline {
+        min-height: 400px; 
+        max-height: 600px; 
+        overflow-y: auto !important;
+    }
+
+
+    .toggle-checkbox:checked {
+        right: 0;
+        border-color: #68D391;
+    }
+
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #68D391;
+        }
+
+    .hot-badge {
+        background: linear-gradient(45deg, #FF512F 0%, #DD2476 51%, #FF512F 100%);
+        background-size: 200% auto;
+        color: white;
+        transition: 0.5s;
+    }
+
+        .hot-badge:hover {
+            background-position: right center;
+        }
+</style>
+
+<div class="min-h-screen p-6 md:p-10 flex justify-center items-start pt-10">
+    <div class="alice-card p-8 md:p-12 w-full max-w-6xl relative">
+
+        <div class="flex justify-between items-center mb-10 pb-6 border-b border-slate-100">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Soạn thảo bài viết ✍️</h2>
+                <p class="text-sm text-slate-500 mt-1">Tạo nội dung mới để chia sẻ với mọi người.</p>
+            </div>
+            <a href="@Url.Action("Index")" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition flex items-center justify-center">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
+
+        @using (Html.BeginForm("Create", "QuanLyTinTucPoster_65131708", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Tiêu đề bài viết <span class="text-rose-500">*</span></label>
+                        @Html.TextBoxFor(m => m.TieuDe, new { @class = "alice-input text-lg font-bold text-slate-800 placeholder-slate-300", placeholder = "Nhập tiêu đề hấp dẫn tại đây..." })
+                        @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "text-rose-500 text-xs mt-1 ml-1" })
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Mô tả ngắn (Sapo)</label>
+                        @Html.TextAreaFor(m => m.MoTaNgan, new { @class = "alice-input h-28 resize-none text-slate-600", placeholder = "Tóm tắt nội dung chính của bài viết..." })
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Nội dung chi tiết</label>
+                        <div class="rounded-2xl border border-slate-200">
+                            @Html.TextAreaFor(m => m.NoiDung, new { @id = "txtNoiDung", @class = "w-full p-4 h-96 focus:outline-none" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 space-y-6">
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <label class="block text-sm font-bold text-slate-700 mb-4 ml-1">Ảnh bìa</label>
+                        <div class="relative group cursor-pointer">
+                            <div class="upload-glow-box">
+                                <img id="previewImg" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300 z-10 rounded-2xl" />
+                                <div class="text-center p-4 z-0 group-hover:scale-105 transition-transform">
+                                    <div class="w-14 h-14 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                                        <i class="bi bi-cloud-arrow-up text-3xl"></i>
+                                    </div>
+                                    <p class="text-sm text-slate-600 font-semibold">Tải ảnh lên</p>
+                                    <p class="text-xs text-slate-400 mt-1">JPG, PNG (Max 5MB)</p>
+                                </div>
+                            </div>
+                            <input type="file" name="HinhAnhUpload" onchange="previewFile(this);" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/60">
+                        <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Thông tin đăng</h3>
+
+                        <div class="flex items-center gap-3 mb-4">
+                            @{
+                                string posterName = Session["HoTen"] as string ?? "Poster";
+                                string posterRole = Session["UserRole"] as string ?? "Poster";
+                                string initials = posterName.Length >= 2 ? posterName.Substring(0, 1).ToUpper() + posterName.Substring(posterName.LastIndexOf(' ') + 1, 1).ToUpper() : posterName.Substring(0, 1).ToUpper();
+                            }
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-md" style="background: linear-gradient(135deg, #52c41a 0%, #3c9910 100%);">@initials</div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-700">@posterName</p>
+                                <p class="text-xs text-slate-500">@posterRole</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 mb-4 flex items-center justify-between shadow-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="hot-badge w-8 h-8 rounded-lg flex items-center justify-center shadow-sm">
+                                    <i class="bi bi-fire"></i>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-700">Tin Nổi Bật</p>
+                                    <p class="text-[10px] text-slate-400">Ghim lên trang chủ</p>
+                                </div>
+                            </div>
+                            <div class="form-check form-switch">
+                                @Html.CheckBox("NoiBat", false, new { @class = "form-check-input", @style = "width: 2.5em; height: 1.25em; cursor: pointer;" })
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center text-sm text-slate-600 mb-2">
+                            <span>Ngày tạo:</span>
+                            <span class="font-medium bg-white px-2 py-1 rounded border border-slate-200">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                        </div>
+
+                        <div class="flex justify-between items-center text-sm text-slate-600">
+                            <span>Trạng thái:</span>
+                            <span class="inline-flex items-center px-2 py-1 rounded text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mr-1.5 animate-pulse"></span> Chờ duyệt
+                            </span>
+                        </div>
+
+                        <button type="submit" class="btn-alice w-full mt-6 flex items-center justify-center gap-2 text-lg shadow-lg hover:shadow-indigo-500/30">
+                            <i class="bi bi-send text-sm"></i> Đăng bài ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // CKEditor 4 initialization with full build
+        CKEDITOR.replace('txtNoiDung', {
+            // Upload configuration
+            filebrowserUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTucPoster_65131708")',
+            filebrowserImageUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTucPoster_65131708")',
+            
+            // Full toolbar configuration
+            toolbar: [
+                { name: 'document', items: ['Source', '-', 'Save', 'NewPage', 'Preview', 'Print', '-', 'Templates'] },
+                { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
+                { name: 'editing', items: ['Find', 'Replace', '-', 'SelectAll', '-', 'Scayt'] },
+                '/',
+                { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', '-', 'CopyFormatting', 'RemoveFormat'] },
+                { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'CreateDiv', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
+                { name: 'links', items: ['Link', 'Unlink', 'Anchor'] },
+                { name: 'insert', items: ['Image', 'Table', 'HorizontalRule', 'SpecialChar', 'PageBreak', 'Iframe'] },
+                '/',
+                { name: 'styles', items: ['Styles', 'Format', 'Font', 'FontSize'] },
+                { name: 'colors', items: ['TextColor', 'BGColor'] },
+                { name: 'tools', items: ['Maximize', 'ShowBlocks'] }
+            ],
+            
+            height: 400,
+            allowedContent: true,
+            removePlugins: 'about',
+            language: 'vi',
+            
+            // Resize configuration
+            resize_enabled: true,
+            resize_dir: 'both',
+            resize_minWidth: 450,
+            resize_minHeight: 300
+        });
+
+        function previewFile(input) {
+            var file = input.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = document.getElementById('previewImg');
+                    img.src = e.target.result;
+                    img.classList.remove('opacity-0');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

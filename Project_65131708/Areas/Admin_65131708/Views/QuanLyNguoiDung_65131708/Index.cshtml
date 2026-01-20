@@ -1,0 +1,1085 @@
+﻿@model IEnumerable<Project_65131708.Models.User>
+@using Project_65131708.Models;
+@using System;
+@using System.Linq;
+
+@{
+    ViewBag.Title = "Quản lý Người dùng";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    // --- LOGIC BACKEND ---
+    // Note: Filtering is handled in the Controller. The View only handles Pagination.
+    var searchText = Request.QueryString["search"];
+    var filterStatus = Request.QueryString["filter"] ?? "All";
+    var filterRole = Request.QueryString["role"] ?? "All";
+    var viewLayout = Request.QueryString["layout"] ?? "table";
+    int pageNum = int.TryParse(Request.QueryString["page"], out int p) ? p : 1;
+ 
+    int pageSize = 8;
+ 
+    var daysForNewUser = 7;
+    var newUsersSince = DateTime.Today.AddDays(-daysForNewUser);
+    var allRoles = ViewBag.AllRoles as IEnumerable<Role>;
+ 
+    var displayList = Model; // Model is already filtered by Controller
+
+    int totalRecords = displayList.Count();
+    int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+    if (pageNum < 1) { pageNum = 1; }
+    if (pageNum > totalPages && totalPages > 0) { pageNum = totalPages; }
+
+    var pagedData = displayList.OrderByDescending(u => u.NgayTao).Skip((pageNum - 1) * pageSize).Take(pageSize).ToList();
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="~/Content/fonts/plus-jakarta-sans-local.css" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #3FBF16;
+        --bg-body: #F5F7FA;
+        --text-main: #2D3748;
+        --white: #ffffff;
+        --radius: 16px;
+    }
+
+    body { 
+        background-color: var(--bg-body); 
+        /* Comprehensive font stack with system fallbacks to handle CORS issues */
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+        color: var(--text-main); 
+    }
+    .dashboard-container { padding: 30px; max-width: 1400px; margin: 0 auto; }
+
+    /* TOOLBAR & HEADER */
+    .page-title h2 { font-weight: 800; font-size: 1.8rem; color: #1a202c; margin-bottom: 5px; }
+
+    .toolbar-wrapper {
+        background: var(--white);
+        padding: 15px 20px;
+        border-radius: var(--radius);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        border: 1px solid #edf2f7;
+    }
+
+    .search-input { width: 100%; min-width: 150px; max-width: 250px; padding: 10px 15px 10px 45px; border: 1px solid #E2E8F0; border-radius: 50px; background: #F8FAFC; transition: 0.3s; outline: none; }
+    /* ... existing CSS ... */
+    
+    /* Update form to not wrap if possible */
+    form#filterForm { flex-wrap: nowrap; overflow-x: auto; }
+    .search-input:focus { background: var(--white); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(63, 191, 22, 0.15); }
+    .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #A0AEC0; }
+    .filter-select { padding: 9px 35px 9px 15px; border: 1px solid #E2E8F0; border-radius: 8px; background-color: var(--white); color: var(--text-main); font-weight: 500; cursor: pointer; outline: none; transition: 0.2s; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+
+    .btn-create { background-color: var(--primary); color: white; padding: 10px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(63, 191, 22, 0.25); border: none; white-space: nowrap; cursor: pointer; }
+    .btn-create:hover { background-color: #329a10; color: white; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(63, 191, 22, 0.35); }
+
+    .btn-export { background-color: white; color: #10754a; border: 1px solid #10754a; padding: 10px 18px; border-radius: 8px; font-weight: 600; transition: 0.3s; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; gap: 6px; }
+    .btn-export:hover { background-color: #10754a; color: white; }
+
+    .layout-toggle .btn { border: 1px solid #E2E8F0; background: var(--white); color: #A0AEC0; padding: 9px 14px; margin-left: -1px; transition: 0.2s; }
+    .layout-toggle .btn:first-child { border-radius: 8px 0 0 8px; }
+    .layout-toggle .btn:last-child { border-radius: 0 8px 8px 0; }
+    .layout-toggle .btn.active { background: #f0fdf4; color: var(--primary); border-color: var(--primary); z-index: 1; }
+
+    .grad-fresh-1 { background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%); }
+    .grad-fresh-2 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+    .grad-fresh-3 { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+    .grad-fresh-4 { background: linear-gradient(120deg, #f6d365 0%, #fda085 100%); }
+    .grad-fresh-5 { background: linear-gradient(120deg, #d4fc79 0%, #96e6a1 100%); color: #065f46 !important; }
+    .grad-fresh-6 { background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%); }
+    .grad-fresh-7 { background: linear-gradient(120deg, #ff9a9e 0%, #fecfef 100%); }
+    .grad-fresh-8 { background: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%); color: #475569 !important; }
+
+    .avatar-initials { display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; text-transform: uppercase; border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .avatar-image { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+    .badge-new-card {
+        position: absolute; top: 12px; left: 12px; z-index: 5;
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        color: white; font-size: 0.6rem; font-weight: 800;
+        padding: 4px 8px; border-radius: 6px;
+        box-shadow: 0 3px 8px rgba(255, 107, 107, 0.3);
+        letter-spacing: 0.5px;
+        animation: pulse-red 2s infinite;
+    }
+
+    @@keyframes pulse-red {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(255, 107, 107, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+    }
+
+    .badge-new-table { background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%); color: white; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+    .user-card { background: var(--white); border-radius: 16px; padding: 16px; text-align: center; border: 1px solid #E2E8F0; transition: all 0.3s ease; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; height: 100%; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .user-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); border-color: var(--primary); }
+    .user-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--primary); opacity: 0; transition: 0.3s; }
+    .user-card:hover::before { opacity: 1; }
+
+    .copyable { cursor: pointer; transition: 0.2s; position: relative; display: inline-block; }
+    .copyable:hover { color: var(--primary) !important; font-weight: 600; }
+    .copyable:active { transform: scale(0.95); }
+    .copyable::after {
+        content: 'Copy'; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+        background: #333; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem;
+        opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap;
+    }
+    .copyable:hover::after { opacity: 1; bottom: 110%; }
+
+    .card-content-top { display: flex; flex-direction: column; align-items: center; flex-grow: 1; }
+
+    .avatar-wrapper { position: relative; display: inline-block; margin-bottom: 10px; flex-shrink: 0; }
+
+    .card-avatar-box {
+        width: 60px; height: 60px; min-width: 60px; min-height: 60px; flex-shrink: 0;
+        font-size: 1.5rem; border: 3px solid #f8fafc; margin-bottom: 0 !important;
+    }
+
+    .status-dot {
+        position: absolute; bottom: 0; right: 0;
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .status-active { background-color: #3FBF16; }
+    .status-locked { background-color: #EF4444; }
+
+    .table-avatar-box {
+        width: 42px; height: 42px; min-width: 42px; min-height: 42px; flex-shrink: 0;
+        font-size: 0.9rem; margin-right: 12px;
+    }
+
+    /* Table Styles */
+    .table-custom { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+
+    .table-custom thead th {
+        color: #718096; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+        padding: 0 20px 10px 20px; border: none; letter-spacing: 0.5px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .table-custom tbody tr { background: var(--white); box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: 0.2s; }
+    .table-custom tbody tr:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+    .table-custom td {
+        padding: 18px 20px;
+        vertical-align: middle;
+        border-top: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7;
+    }
+    .table-custom td:first-child { border-left: 1px solid #edf2f7; border-radius: 12px 0 0 12px; }
+    .table-custom td:last-child { border-right: 1px solid #edf2f7; border-radius: 0 12px 12px 0; }
+
+    .text-center-custom { text-align: center !important; }
+    .text-right-custom { text-align: right !important; }
+
+    .badge-pill { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+    .badge-soft-success { background-color: #ecfdf5; color: #059669; }
+    .badge-soft-danger { background-color: #fef2f2; color: #dc2626; }
+    .badge-soft-gray { background-color: #f1f5f9; color: #475569; }
+
+    .btn-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.9rem; transition: 0.3s; cursor: pointer; border: none; outline: none; text-decoration: none !important; background: #f1f5f9; color: #64748b; }
+    .btn-icon:hover { background: #e2e8f0; color: var(--text-main); transform: translateY(-2px); }
+    .btn-lock:hover { background: #fee2e2; color: #dc2626; }
+    .btn-unlock:hover { background: #dcfce7; color: #16a34a; }
+    .btn-disabled-custom { background-color: #f1f5f9 !important; color: #cbd5e1 !important; cursor: not-allowed; }
+
+    .pagination-area { margin-top: 40px; display: flex; justify-content: center; gap: 8px; }
+    .page-link-custom { min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--white); color: #64748b; font-weight: 600; text-decoration: none; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .page-link-custom:hover { color: var(--primary); border-color: var(--primary); transform: translateY(-2px); }
+    .page-link-custom.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(63, 191, 22, 0.3); }
+    .page-link-custom.disabled { opacity: 0.6; pointer-events: none; background: #f8fafc; color: #cbd5e1; }
+
+    .empty-state-container { text-align: center; padding: 40px 20px; background: white; border-radius: 16px; border: 1px dashed #E2E8F0; }
+    .empty-icon-circle { width: 80px; height: 80px; background: #F0FDF4; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+    .btn-reset-filter { margin-top: 15px; background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none !important; display: inline-block; }
+    .btn-reset-filter:hover { background: var(--primary); color: white; text-decoration: none !important; }
+
+    .toast-custom-container { position: fixed; top: 90px; right: 20px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; }
+    .toast-box { display: flex; align-items: center; gap: 15px; min-width: 320px; max-width: 400px; background: white; padding: 16px 20px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border-left: 5px solid; animation: toastSlideIn 0.4s ease forwards; transform: translateX(120%); }
+    .toast-box.hide { animation: toastSlideOut 0.4s ease forwards; }
+    .toast-icon-box { font-size: 1.4rem; }
+    .toast-content { display: flex; flex-direction: column; }
+    .toast-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+    .toast-desc { font-size: 0.85rem; color: #64748b; }
+    .toast-success { border-left-color: #3FBF16; } .toast-success .toast-icon-box { color: #3FBF16; }
+    .toast-error { border-left-color: #EF4444; } .toast-error .toast-icon-box { color: #EF4444; }
+    @@keyframes toastSlideIn { to { transform: translateX(0); } }
+    @@keyframes toastSlideOut { to { transform: translateX(120%); opacity: 0; } }
+    .swal2-popup { border-radius: 20px !important; font-family: 'Plus Jakarta Sans', sans-serif !important; padding: 30px !important; }
+    .swal2-confirm { background-color: #3FBF16 !important; border-radius: 10px !important; box-shadow: 0 4px 10px rgba(63, 191, 22, 0.4) !important; }
+    .swal2-cancel { background-color: #F1F5F9 !important; color: #64748b !important; border-radius: 10px !important; }
+    .swal2-container { z-index: 99999 !important; }
+
+
+    /* CSS CHO MODAL */
+    .modal-content { border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+    .modal-header { border-bottom: 1px solid #F1F5F9; padding: 20px 25px; }
+    .modal-title { font-weight: 700; color: #2D3748; }
+    .modal-title { font-weight: 700; color: #2D3748; }
+    .modal-body { padding: 25px; }
+    
+    /* Fix Bootstrap Modal Z-Index Stacking */
+    .modal-backdrop { z-index: 10000 !important; }
+    .modal { z-index: 10010 !important; }
+    /* Hiệu ứng làm mờ nền khi mở Modal */
+    .modal-backdrop.show {
+        opacity: 0.6 !important;
+        background-color: rgba(15, 23, 42, 0.6) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
+    }
+
+</style>
+
+<div class="dashboard-container">
+
+    <div id="toast-container" class="toast-custom-container"></div>
+    
+    @* Token used for JS Delete requests *@
+    <div style="display:none">
+        @Html.AntiForgeryToken()
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div class="page-title">
+            <h2>Quản Lý Người Dùng</h2>
+            <p class="mb-0 text-muted">Danh sách thành viên và phân quyền hệ thống</p>
+        </div>
+        <div class="text-right">
+
+            <span class="badge-pill badge-soft-gray mr-2" style="font-size: 0.85rem;"><i class="fa fa-database mr-2"></i> @totalRecords hồ sơ</span>
+        </div>
+    </div>
+
+    <div class="toolbar-wrapper">
+
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2" id="bulk-actions" style="display: none !important;">
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelected()" style="font-weight: 600;">
+                    <i class="fa fa-trash me-1"></i> Xóa đã chọn (<span id="selected-count">0</span>)
+                </button>
+            </div>
+            
+            <form method="get" class="d-flex align-items-center flex-wrap gap-2 flex-grow-1" id="filterForm">
+                <input type="hidden" name="layout" value="@viewLayout" />
+
+                <div class="search-group position-relative">
+                    <i class="fa fa-search search-icon"></i>
+                    <input type="text" name="search" class="search-input" placeholder="Tìm tên, email..." value="@searchText">
+                </div>
+
+                <select name="filter" class="filter-select" onchange="this.form.submit()">
+                    <option value="All" @(filterStatus == "All" ? "selected" : "")>Mọi trạng thái</option>
+                    <option value="Active" @(filterStatus == "Active" ? "selected" : "")>Đang hoạt động</option>
+                    <option value="Locked" @(filterStatus == "Locked" ? "selected" : "")>Đã khóa</option>
+                </select>
+
+                <select name="role" class="filter-select" onchange="handleRoleChange(this)">
+                    <option value="All" @(filterRole == "All" ? "selected" : "")>Mọi vai trò</option>
+                    <option value="NewUser" @(filterRole == "NewUser" ? "selected" : "")>✨ Người mới (7 ngày)</option>
+                    <option disabled value="">────────────────</option>
+                    <option value="ADD_NEW_ROLE" style="color: var(--primary); font-weight: 700;">
+                        + Thêm vai trò mới
+                    </option>
+                    <option value="MANAGE_ROLES" style="color: #3b82f6; font-weight: 800; background-color: #eff6ff;">
+                        🛠 Quản lý / Xóa vai trò...
+                    </option>
+                    <option disabled value="">────────────────</option>
+                    @foreach (var role in allRoles)
+                    {
+                        <option value="@role.RoleName" @(filterRole == role.RoleName ? "selected" : "")>@role.RoleName</option>
+                    }
+                </select>
+
+                <div class="layout-toggle btn-group me-2">
+                    <a href="@GetPageUrl(pageNum, "table")" class="btn @(viewLayout == "table" ? "active" : "")" title="Dạng bảng"><i class="fa fa-list"></i></a>
+                    <a href="@GetPageUrl(pageNum, "card")" class="btn @(viewLayout == "card" ? "active" : "")" title="Dạng lưới"><i class="fa fa-th-large"></i></a>
+                </div>
+
+                <a href="@Url.Action("ExportToExcel", new {
+                        search = Request.QueryString["search"],
+                        filter = Request.QueryString["filter"],
+                        role = Request.QueryString["role"]
+                        })" class="btn-export" style="text-decoration: none;">
+                    <i class="fa fa-file-excel mr-1"></i> Xuất Excel
+                </a>
+
+                <a href="javascript:void(0);" onclick="openCreateModal()" class="btn-create">
+                    <i class="fa fa-plus"></i> Thêm mới
+                </a>
+                
+                <a href="@Url.Action("Index", "QuanLyDanhMuc_65131708")" class="btn-export ms-auto" style="background-color: #2D3748; color: white; border-color: #2D3748; text-decoration: none; padding: 10px 14px;" title="Quản lý ngân hàng">
+                    <i class="fa fa-bank"></i>
+                </a>
+
+
+            </form>
+        </div>
+
+    </div>
+
+    @if (totalRecords == 0)
+    {
+        <div class="empty-state-container">
+            <div class="empty-icon-circle">
+                <i class="fa fa-search fa-2x" style="color: var(--primary);"></i>
+            </div>
+            <h5 style="color: var(--text-main); font-weight: 700;">Không tìm thấy dữ liệu</h5>
+            <p class="text-muted mb-3">Rất tiếc, không có kết quả nào phù hợp với bộ lọc hiện tại.</p>
+            <a href="@Url.Action("Index")" class="btn-reset-filter"><i class="fa fa-sync-alt mr-1"></i> Làm mới bộ lọc</a>
+        </div>
+    }
+    else
+    {
+        if (viewLayout == "table")
+        {
+            /* --- TABLE VIEW --- */
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th width="40px" class="text-center-custom">
+                                <input type="checkbox" id="selectAllItems" onchange="toggleSelectAll(this)">
+                            </th>
+                            <th width="5%" class="text-center-custom">STT</th>
+                            <th width="25%">THÀNH VIÊN</th>
+                            <th width="15%">SỐ ĐIỆN THOẠI</th>
+                            <th width="10%">VAI TRÒ</th>
+                            <th width="15%">NGÀY THAM GIA</th>
+                            <th width="15%">TRẠNG THÁI</th>
+                            <th width="15%" class="text-right-custom">THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int idx = (pageNum - 1) * pageSize; }
+                        @foreach (var item in pagedData)
+                        {
+                            idx++;
+                            
+                            <tr>
+                                <td class="text-center-custom">
+                                    <input type="checkbox" class="user-checkbox" value="@item.UserID" onchange="updateBulkState()">
+                                </td>
+                                <td class="text-muted font-weight-bold text-center-custom">@idx</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @{
+                                            // Check if user has real custom avatar
+                                            bool hasAvatar = !string.IsNullOrEmpty(item.HinhAnh) 
+                                                && !item.HinhAnh.Equals("employee.png", StringComparison.OrdinalIgnoreCase)
+                                                && !item.HinhAnh.StartsWith("poster", StringComparison.OrdinalIgnoreCase)
+                                                && !item.HinhAnh.StartsWith("user", StringComparison.OrdinalIgnoreCase)
+                                                && !item.HinhAnh.StartsWith("admin", StringComparison.OrdinalIgnoreCase);
+                                                
+                                            string initials = GetInitials(item.HoTen ?? item.Username);
+                                            string gradientClass = GetFreshGradientClass(item.Username);
+                                        }
+                                        
+                                        @if (hasAvatar)
+                                        {
+                                            @* Show real uploaded avatar *@
+                                            var avatarPath = "/Images/Avatars/" + item.HinhAnh;
+                                            <div class="table-avatar-box" style="border-radius: 50%; overflow: hidden; border: 3px solid #f8fafc;">
+                                                <img src="@avatarPath?v=@DateTime.Now.Ticks" class="avatar-image" alt="@item.Username" />
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            @* Show gradient initials for users without avatars *@
+                                            <div class="avatar-initials table-avatar-box @gradientClass">@initials</div>
+                                        }
+                                        <div style="max-width: 200px;">
+                                            <div style="display: flex; align-items: center; gap: 4px; min-width: 0;">
+                                                <span style="font-weight: 700; color: #2D3748; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;" class="copyable" onclick="copyToClipboard('@item.Username')" title="@item.Username">@(item.HoTen ?? item.Username)</span>
+                                                @if (item.NgayTao >= newUsersSince)
+                                                {<span class="badge-new-table" style="flex-shrink: 0;">NEW</span>}
+                                            </div>
+                                            <div style="font-size: 0.85rem; color: #718096; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" class="copyable" onclick="copyToClipboard('@item.Email')" title="@item.Email">@item.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="color: #4a5568; font-weight: 500;">@(string.IsNullOrEmpty(item.SDT) ? "---" : item.SDT)</td>
+
+                                <td><span class="badge-pill badge-soft-gray">@(item.Role != null ? item.Role.RoleName : "User")</span></td>
+                                <td style="color: #718096; font-size: 0.9rem;">@item.NgayTao.Value.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (item.IsActive == true)
+                                    {<span class="badge-pill badge-soft-success"><i class="fa fa-check-circle mr-1"></i> Hoạt động</span> }
+                                    else
+                                    { <span class="badge-pill badge-soft-danger"><i class="fa fa-lock mr-1"></i> Đã khóa</span>}
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-end" style="gap: 8px;">
+                                        @RenderActions(item)
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            /* --- CARD VIEW --- */
+            <div class="grid-container">
+                @foreach (var item in pagedData)
+                {
+                    // Check if user has real custom avatar
+                    bool hasAvatar = !string.IsNullOrEmpty(item.HinhAnh) 
+                        && !item.HinhAnh.Equals("employee.png", StringComparison.OrdinalIgnoreCase)
+                        && !item.HinhAnh.StartsWith("poster", StringComparison.OrdinalIgnoreCase)
+                        && !item.HinhAnh.StartsWith("user", StringComparison.OrdinalIgnoreCase)
+                        && !item.HinhAnh.StartsWith("admin", StringComparison.OrdinalIgnoreCase);
+                        
+                    string initials = GetInitials(item.HoTen ?? item.Username);
+                    string gradientClass = GetFreshGradientClass(item.Username);
+
+                    <div class="user-card" style="position: relative;">
+                        <div style="position: absolute; top: 12px; right: 12px; z-index: 10;">
+                             <input type="checkbox" class="user-checkbox form-check-input" value="@item.UserID" onchange="updateBulkState()" style="width: 18px; height: 18px; cursor: pointer;">
+                        </div>
+
+                        @if (item.NgayTao >= newUsersSince)
+                        {<span class="badge-new-card">NEW</span>}
+
+                        <div class="card-content-top">
+                            <div class="w-100 text-right mb-2">
+                                <span class="badge-pill badge-soft-gray" style="font-size: 0.7rem;">
+                                    @(item.Role != null ? item.Role.RoleName : "User")
+                                </span>
+                            </div>
+
+                            <div class="avatar-wrapper">
+                                @if (hasAvatar)
+                                {
+                                    @* Show real uploaded avatar *@
+                                    var avatarPath = "/Images/Avatars/" + item.HinhAnh;
+                                    <div class="card-avatar-box" style="border-radius: 50%; overflow: hidden;">
+                                        <img src="@avatarPath?v=@DateTime.Now.Ticks" class="avatar-image" alt="@item.Username" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    @* Show gradient initials for users without avatars *@
+                                    <div class="avatar-initials card-avatar-box @gradientClass">@initials</div>
+                                }
+                                @if (item.IsActive == true)
+                                {
+                                    <span class="status-dot status-active" title="Hoạt động"></span>
+                                }
+                                else
+                                {
+                                    <span class="status-dot status-locked" title="Đã khóa"></span>
+                                }
+                            </div>
+
+                            <h5 style="font-weight: 700; color: #2D3748; margin-bottom: 5px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; margin-right: auto;" class="copyable" onclick="copyToClipboard('@item.Username')" title="@item.Username">@(item.HoTen ?? item.Username)</h5>
+                            <p class="text-muted small mb-1 copyable" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 auto;" onclick="copyToClipboard('@item.Email')" title="@item.Email">@item.Email</p>
+
+                            <p class="text-muted small mb-1">
+                                <i class="fa fa-phone-alt mr-1"></i> @(string.IsNullOrEmpty(item.SDT) ? "---" : item.SDT)
+                            </p>
+
+                            <p class="text-muted small mb-3" style="font-size: 0.75rem;">
+                                <i class="fa fa-calendar-alt mr-1"></i> @item.NgayTao.Value.ToString("dd/MM/yyyy")
+                            </p>
+
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-auto">
+                            @RenderActions(item)
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="pagination-area">
+            <a href="@GetPageUrl(1)" class="page-link-custom @(pageNum == 1 ? "disabled" : "")"><i class="fa fa-angle-double-left"></i></a>
+            <a href="@GetPageUrl(pageNum - 1)" class="page-link-custom @(pageNum == 1 ? "disabled" : "")"><i class="fa fa-angle-left"></i></a>
+            @for (int i = Math.Max(1, pageNum - 2); i <= Math.Min(totalPages, pageNum + 2); i++)
+            {
+                <a href="@GetPageUrl(i)" class="page-link-custom @(i == pageNum ? "active" : "")">@i</a>
+            }
+            <a href="@GetPageUrl(pageNum + 1)" class="page-link-custom @(pageNum == totalPages ? "disabled" : "")"><i class="fa fa-angle-right"></i></a>
+            <a href="@GetPageUrl(totalPages)" class="page-link-custom @(pageNum == totalPages ? "disabled" : "")"><i class="fa fa-angle-double-right"></i></a>
+        </div>
+        <div class="text-center mt-3 text-muted small">
+            Hiển thị trang @pageNum / @totalPages
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Người Dùng Mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <div class="text-center py-4">
+                    <i class="fa fa-spinner fa-spin fa-2x text-muted"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-body" id="details-modal-body">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Đang tải thông tin...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body" id="edit-modal-body">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Đang tải biểu mẫu chỉnh sửa...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">✨ Tạo Vai Trò Mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addRoleForm" action="@Url.Action("CreateRole", "Roles")" method="post">
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">Tên vai trò <span class="text-danger">*</span></label>
+                        <input type="text" name="RoleName" class="form-control search-input"
+                               placeholder="Ví dụ: Manager, Editor..." required autocomplete="off" style="border-radius: 8px;">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn-create border-0">
+                            <i class="fa fa-save"></i> Lưu vai trò
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="manageRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold">🛠 Quản Lý Danh Sách Vai Trò</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="pl-4">Tên vai trò</th>
+                            <th class="text-right pr-4">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var role in allRoles)
+                        {
+                            <tr>
+                                <td class="pl-4 align-middle font-weight-bold">@role.RoleName</td>
+                                <td class="text-right pr-4">
+                                    @if (role.RoleName == "Admin" || role.RoleName == "User")
+                                    {
+                                        <span class="badge bg-secondary text-white">Mặc định</span>
+                                    }
+                                    else
+                                    {
+                                        <button onclick="deleteRole(@role.RoleID, '@role.RoleName')"
+                                                class="btn btn-sm btn-outline-danger border-0" title="Xóa">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!allRoles.Any())
+                        {
+                            <tr><td colspan="2" class="text-center p-3">Chưa có vai trò nào.</td></tr>
+}
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+@functions {
+    public string GetPageUrl(int page, string layoutOverride = null)
+    {
+        var layout = layoutOverride ?? Request.QueryString["layout"] ?? "table";
+        return Url.Action("Index", new { page = page, search = Request.QueryString["search"], filter = Request.QueryString["filter"], role = Request.QueryString["role"], layout = layout });
+    }
+
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "U";
+        var parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpper();
+        return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpper();
+    }
+
+    public string GetFreshGradientClass(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "grad-fresh-8";
+        int index = (Math.Abs(name.GetHashCode()) % 8) + 1;
+        return "grad-fresh-" + index;
+    }
+}
+
+@helper RenderActions(User item)
+{
+    var pIDs = (IEnumerable<long>)ViewBag.ProtectedUserIDs ?? new List<long>();
+    var sIDs = (IEnumerable<long>)ViewBag.SuspiciousUserIDs ?? new List<long>();
+    long currentUserID = Convert.ToInt64(item.UserID);
+    bool isAdmin = item.Role != null && item.Role.RoleName == "Admin";
+    bool isProtected = pIDs.Contains(currentUserID);
+    bool isSuspicious = sIDs.Contains(currentUserID);
+    bool disableLockAction = isAdmin || (isProtected && !isSuspicious);
+
+<a href="javascript:void(0);" onclick="openDetailsModal(@item.UserID)" class="btn-icon" title="Xem chi tiết"><i class="fa fa-eye"></i></a>
+    if (item.IsActive == true)
+    {
+        if (disableLockAction)
+        {
+            string titleReason = isAdmin ? "Không thể khóa Quản trị viên" : "Khách hàng đã mua hàng";
+            <span class="btn-icon btn-disabled-custom" title="@titleReason"><i class="fa fa-ban"></i></span>
+        }
+        else
+        {
+            <a href="javascript:void(0);" class="btn-icon btn-lock" onclick="confirmAction('@Url.Action("ToggleStatus", new { id = item.UserID })', 'Khóa tài khoản?', 'Bạn có chắc chắn muốn vô hiệu hóa người dùng này?', 'warning', 'Khóa ngay', '#EF4444')" title="Khóa tài khoản"><i class="fa fa-lock"></i></a>
+        }
+    }
+    else
+    {
+        <a href="javascript:void(0);" class="btn-icon btn-unlock" onclick="confirmAction('@Url.Action("ToggleStatus", new { id = item.UserID })', 'Mở khóa tài khoản?', 'Bạn muốn kích hoạt lại người dùng này?', 'question', 'Kích hoạt', '#3FBF16')" title="Mở khóa tài khoản"><i class="fa fa-unlock"></i></a>
+    }
+    
+    @* DELETE BUTTON *@
+    if (disableLockAction)
+    {
+        <span class="btn-icon btn-disabled-custom" title="@(isAdmin ? "Không thể xóa Admin" : "Không thể xóa khách hàng đã mua hàng")"><i class="fa fa-trash"></i></span>
+    }
+    else if (item.IsActive == true)
+    {
+        @* Nút xóa bị ẩn/vô hiệu hóa khi user đang hoạt động *@
+        <span class="btn-icon btn-disabled-custom" title="Vui lòng vô hiệu hóa tài khoản trước khi xóa"><i class="fa fa-trash"></i></span>
+    }
+    else
+    {
+        <a href="javascript:void(0);" class="btn-icon" onclick="deleteUser(@item.UserID, '@item.Username')" title="Xóa người dùng"><i class="fa fa-trash" style="color: #dc2626;"></i></a>
+    }
+}
+<script>
+    // --- 1. TOAST (Thông báo) ---
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const isSuccess = type === 'success';
+        toast.className = `toast-box ${isSuccess ? 'toast-success' : 'toast-error'}`;
+        toast.innerHTML = `<div class="toast-icon-box"><i class="fa ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i></div><div class="toast-content"><span class="toast-title">${isSuccess ? 'Thành công!' : 'Thông báo'}</span><span class="toast-desc">${message}</span></div>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('hide');
+            toast.addEventListener('animationend', () => toast.remove());
+        }, 3500);
+    }
+
+    // --- 2. COPY ---
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(function() { showToast('Đã sao chép: ' + text, 'success'); }, function(err) { showToast('Lỗi khi sao chép', 'error'); });
+    }
+
+    /* --- DELETE USER LOGIC --- */
+    function deleteUser(id, name) {
+        Swal.fire({
+            title: 'Xóa người dùng?',
+            text: "Bạn có chắc chắn muốn xóa user \"" + name + "\"? Hành động này KHÔNG THỂ hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa vĩnh viễn',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Create dynamic form to submit POST with Token
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("Delete")/' + id;
+                
+                var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                if (tokenInput) {
+                    form.appendChild(tokenInput.cloneNode(true));
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+
+    // --- 3. MODAL HANDLERS ---
+    function openCreateModal() {
+        setupModal('@Url.Action("Create")', 'createModal', 'modal-body-content');
+    }
+
+    function openDetailsModal(id) {
+        setupModal('@Url.Action("Details")/' + id, 'detailsModal', 'details-modal-body');
+    }
+
+    function openEditModal(id) {
+        var detailsModalEl = document.getElementById('detailsModal');
+        var detailsModal = bootstrap.Modal.getInstance(detailsModalEl);
+        if (detailsModal) {
+            detailsModal.hide();
+            setTimeout(function() { 
+                // Removed manual cleanup to allow Bootstrap backdrop to work
+                setupModal('@Url.Action("Edit")/' + id, 'editModal', 'edit-modal-body'); 
+            }, 350);
+        } else {
+            setupModal('@Url.Action("Edit")/' + id, 'editModal', 'edit-modal-body');
+        }
+    }
+
+    // Hàm chung để gọi Modal và fetch content
+    function setupModal(url, modalId, bodyId) {
+        // --- CLEANUP BACKDROPS & BODY STYLES ---
+        // Không xóa backdrop thủ công nữa để giữ hiệu ứng mờ
+        
+        var modalElement = document.getElementById(modalId);
+        var modalBody = document.getElementById(bodyId);
+
+        // --- CRITICAL FIX: MOVE MODAL TO BODY ---
+        // Di chuyển modal ra ngoài cùng để tránh bị container cha đè z-index
+        if (modalElement.parentElement !== document.body) {
+            document.body.appendChild(modalElement);
+        }
+
+        // Reset loading state
+        if(modalId === 'editModal') {
+             modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-warning" role="status"></div><p class="mt-2 text-muted">Đang tải biểu mẫu...</p></div>';
+        } else if (modalId === 'createModal') {
+             modalBody.innerHTML = '<div class="text-center py-4"><i class="fa fa-spinner fa-spin fa-2x text-muted"></i></div>';
+        }
+
+        var modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        fetch(url).then(response => response.text()).then(html => {
+            modalBody.innerHTML = html;
+            executeScripts(modalBody);
+        }).catch(err => {
+            modalBody.innerHTML = '<div class="text-center text-danger p-3">Lỗi tải trang.</div>';
+        });
+    }
+
+    function executeScripts(element) {
+        const scripts = element.querySelectorAll("script");
+        scripts.forEach(oldScript => {
+            const newScript = document.createElement("script");
+            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+            newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+            oldScript.parentNode.replaceChild(newScript, oldScript);
+        });
+    }
+
+    // --- 4. SUBMIT AJAX VÀ HIỆN TOAST SAU KHI RELOAD ---
+    document.addEventListener('submit', function (e) {
+        if (e.target && (e.target.id === 'createForm' || e.target.id === 'editUserForm')) {
+            e.preventDefault();
+            const form = e.target;
+
+            if (form.querySelectorAll('.is-invalid').length > 0) {
+                showToast('Vui lòng kiểm tra lại thông tin nhập!', 'error');
+                return;
+            }
+
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            // Xác định thông báo dựa trên loại form
+            const successMsg = form.id === 'createForm' ? 'Thêm người dùng mới thành công!' : 'Cập nhật hồ sơ thành công!';
+
+            if(submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang xử lý...';
+            }
+
+            var modalBodyID = form.id === 'createForm' ? 'modal-body-content' : 'edit-modal-body';
+
+            fetch(form.action, { method: 'POST', body: formData })
+            .then(response => {
+                // Nếu thành công (Redirect hoặc về trang Index)
+                if (response.redirected || response.url.includes("Index")) {
+                    // [QUAN TRỌNG] Lưu thông báo vào Session Storage trước khi reload
+                    sessionStorage.setItem('pendingToastMessage', successMsg);
+                    sessionStorage.setItem('pendingToastType', 'success');
+
+                    window.location.reload();
+                }
+                else {
+                    // Nếu lỗi Server trả về Partial View
+                    return response.text().then(html => {
+                        const modalBody = document.getElementById(modalBodyID);
+                        modalBody.innerHTML = html;
+                        executeScripts(modalBody);
+                        showToast('Có lỗi xảy ra, vui lòng kiểm tra lại!', 'error');
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Lỗi kết nối hệ thống', 'error');
+                if(submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Thử lại'; }
+            });
+        }
+    });
+
+    // --- 5. CLEANUP BACKDROP ---
+    document.addEventListener('hidden.bs.modal', function () {
+        if (document.querySelectorAll('.modal.show').length === 0) {
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+        }
+    });
+
+    // --- 6. CONFIRM ACTION ---
+    function confirmAction(url, title, text, iconType, confirmBtnText, confirmBtnColor) {
+        Swal.fire({
+            title: title, text: text, icon: iconType, showCancelButton: true,
+            confirmButtonColor: confirmBtnColor, cancelButtonColor: '#F1F5F9',
+            confirmButtonText: confirmBtnText, cancelButtonText: '<span style="color:#64748b">Hủy bỏ</span>',
+            reverseButtons: true, focusCancel: true
+        }).then((result) => { if (result.isConfirmed) { window.location.href = url; } })
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        @if (TempData["SuccessMessage"] != null) { <text>showToast('@Html.Raw(TempData["SuccessMessage"])', 'success');</text> }
+        @if (TempData["ErrorMessage"] != null) { <text>showToast('@Html.Raw(TempData["ErrorMessage"])', 'error');</text> }
+
+        const pendingMsg = sessionStorage.getItem('pendingToastMessage');
+        const pendingType = sessionStorage.getItem('pendingToastType');
+
+        if (pendingMsg) {
+            showToast(pendingMsg, pendingType || 'success');
+            sessionStorage.removeItem('pendingToastMessage');
+            sessionStorage.removeItem('pendingToastType');
+        }
+    });
+    // --- 1. HÀM XỬ LÝ KHI CHỌN DROPDOWN ---
+    function handleRoleChange(selectElement) {
+        var selectedValue = selectElement.value;
+
+        if (selectedValue === 'ADD_NEW_ROLE') {
+            // 1. Trả dropdown về giá trị cũ để giao diện không bị xấu
+            selectElement.value = '@filterRole';
+
+            // 2. Mở Modal Role bằng Bootstrap 5
+            var roleModal = new bootstrap.Modal(document.getElementById('roleModal'));
+            roleModal.show();
+        } else {
+            // Nếu chọn role thường thì lọc dữ liệu
+            selectElement.form.submit();
+        }
+    }
+
+    // --- 2. XỬ LÝ AJAX SUBMIT FORM THÊM ROLE ---
+    document.getElementById('addRoleForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // Chặn reload trang mặc định
+
+        var form = this;
+        var btn = form.querySelector('button[type="submit"]');
+        var originalText = btn.innerHTML;
+
+        // Hiệu ứng loading
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang lưu...';
+
+        var formData = new FormData(form);
+
+        fetch('@Url.Action("CreateJson", "QuanLyNguoiDung_65131708")', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                var modalEl = document.getElementById('roleModal');
+                var modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                sessionStorage.setItem('pendingToastMessage', 'Đã thêm vai trò: ' + data.roleName);
+                sessionStorage.setItem('pendingToastType', 'success');
+
+                window.location.reload();
+            } else {
+                showToast(data.message || 'Lỗi khi thêm vai trò', 'error');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Lỗi kết nối server', 'error');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+    });
+    // 1. SỬA HÀM XỬ LÝ DROPDOWN
+function handleRoleChange(selectElement) {
+    var selectedValue = selectElement.value;
+
+    if (selectedValue === 'ADD_NEW_ROLE') {
+        selectElement.value = '@filterRole';
+        var modalEl = document.getElementById('roleModal');
+        document.body.appendChild(modalEl); // Fix Z-Index by moving to body
+        var modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    }
+    // --- THÊM ĐOẠN NÀY ---
+    else if (selectedValue === 'MANAGE_ROLES') {
+        selectElement.value = '@filterRole'; // Reset dropdown
+        var modalEl = document.getElementById('manageRoleModal');
+        document.body.appendChild(modalEl); // Fix Z-Index by moving to body
+        var modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    }
+    // ---------------------
+    else {
+        selectElement.form.submit();
+    }
+}
+
+// 2. THÊM HÀM XÓA ROLE (Gửi Ajax)
+function deleteRole(roleId, roleName) {
+    Swal.fire({
+        title: 'Xóa vai trò: ' + roleName + '?',
+        text: "Lưu ý: Bạn chỉ có thể xóa nếu KHÔNG CÓ người dùng nào thuộc vai trò này!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Vẫn xóa',
+        cancelButtonText: 'Hủy'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Gọi Ajax xóa
+            fetch('/QuanLyNguoiDung_65131708/DeleteRoleJson/' + roleId, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    sessionStorage.setItem('pendingToastMessage', 'Đã xóa vai trò thành công!');
+                    window.location.reload();
+                } else {
+                    Swal.fire('Không thể xóa!', data.message, 'error');
+                }
+            })
+            .catch(err => Swal.fire('Lỗi!', 'Lỗi kết nối server.', 'error'));
+        }
+    })
+}
+
+// --- BULK DELETE LOGIC ---
+function toggleSelectAll(source) {
+    const checkboxes = document.querySelectorAll('.user-checkbox');
+    checkboxes.forEach(cb => cb.checked = source.checked);
+    updateBulkState();
+}
+
+function updateBulkState() {
+    const checkboxes = document.querySelectorAll('.user-checkbox:checked');
+    const count = checkboxes.length;
+    const bulkActions = document.getElementById('bulk-actions');
+    const countSpan = document.getElementById('selected-count');
+
+    if (count > 0) {
+        bulkActions.style.setProperty('display', 'flex', 'important');
+        countSpan.textContent = count;
+    } else {
+        bulkActions.style.setProperty('display', 'none', 'important');
+    }
+}
+
+function deleteSelected() {
+    const checkboxes = document.querySelectorAll('.user-checkbox:checked');
+    const ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+    if (ids.length === 0) return;
+
+    Swal.fire({
+        title: 'Xóa ' + ids.length + ' người dùng?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Xóa ngay',
+        cancelButtonText: 'Hủy'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch('@Url.Action("DeleteMultiple")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ids: ids })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    sessionStorage.setItem('pendingToastMessage', data.message);
+                    if (data.failCount > 0) {
+                         sessionStorage.setItem('pendingToastType', 'warning'); // Show warning if some failed
+                    } else {
+                         sessionStorage.setItem('pendingToastType', 'success');
+                    }
+                    window.location.reload();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Lỗi kết nối server', 'error');
+            });
+        }
+    });
+}
+</script>

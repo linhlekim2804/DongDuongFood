@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400">
+  <defs>
+    <linearGradient id="primaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6a11cb" />
+      <stop offset="100%" stop-color="#2575fc" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" />
+      <feOffset dx="0" dy="5" result="offsetblur" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.2" />
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background decorative elements -->
+  <circle cx="250" cy="200" r="150" fill="#f0f2f5" />
+  <circle cx="100" cy="100" r="20" fill="#e1e4e8" opacity="0.5" />
+  <circle cx="400" cy="300" r="30" fill="#e1e4e8" opacity="0.5" />
+  <rect x="350" y="80" width="40" height="40" rx="5" fill="#e1e4e8" opacity="0.3" transform="rotate(15 370 100)" />
+
+  <!-- Person -->
+  <g transform="translate(140, 60)" filter="url(#shadow)">
+    <!-- Hair -->
+    <path d="M90,40 Q130,10 170,40 Q190,70 180,100 L80,100 Q70,70 90,40" fill="#333" />
+    <!-- Face -->
+    <ellipse cx="130" cy="90" rx="50" ry="60" fill="#ffccaa" />
+    <!-- Bangs -->
+    <path d="M90,40 Q130,60 170,40" fill="#333" />
+    
+    <!-- Body -->
+    <path d="M60,160 Q80,280 130,280 Q180,280 200,160 L60,160 Z" fill="url(#primaryGradient)" />
+    
+    <!-- Arms holding box -->
+    <path d="M60,160 Q40,220 70,240" stroke="#ffccaa" stroke-width="25" stroke-linecap="round" fill="none" />
+    <path d="M200,160 Q220,220 190,240" stroke="#ffccaa" stroke-width="25" stroke-linecap="round" fill="none" />
+  </g>
+
+  <!-- Empty Box -->
+  <g transform="translate(150, 200)">
+    <!-- Box Body -->
+    <path d="M20,40 L180,40 L180,140 Q180,150 170,150 L30,150 Q20,150 20,140 Z" fill="#e0dac8" stroke="#c0bba8" stroke-width="2" />
+    <!-- Box Flaps -->
+    <path d="M20,40 L100,70 L180,40" fill="#d0cbb8" opacity="0.5" />
+    <path d="M20,40 L0,10 L180,10 L200,40" fill="#e0dac8" opacity="0.3" />
+    
+    <!-- Empty Icon inside box -->
+    <g transform="translate(65, 70)">
+        <circle cx="35" cy="35" r="25" fill="none" stroke="#999" stroke-width="3" stroke-dasharray="4 2" />
+        <line x1="20" y1="20" x2="50" y2="50" stroke="#999" stroke-width="3" />
+        <line x1="50" y1="20" x2="20" y2="50" stroke="#999" stroke-width="3" />
+    </g>
+  </g>
+  
+  <!-- Question Mark bubble -->
+  <g transform="translate(230, 80)">
+    <path d="M0,0 Q20,-10 40,0 Q50,20 30,40 Q10,50 0,0" fill="#fff" stroke="#ddd" stroke-width="2" />
+    <text x="18" y="32" font-family="Arial" font-size="24" fill="#6a11cb" font-weight="bold">?</text>
+  </g>
+</svg>

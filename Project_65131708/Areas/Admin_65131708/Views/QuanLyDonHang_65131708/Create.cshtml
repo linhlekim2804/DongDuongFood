@@ -1,0 +1,466 @@
+﻿@using Project_65131708.Models
+@model Project_65131708.Models.DonHangViewModel_65131708
+
+@{
+    ViewBag.Title = "Thêm Mới Đơn Hàng";
+    string currentUserRole = Session["UserRole"] as string;
+    Layout = currentUserRole == "Admin" ? "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml" : "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+
+    string autoMaDon = "HD00001";
+    string autoMaVanDon = "";
+
+    var nguyenLieuListFull = new List<object>();
+    using (var db = new Project_65131708.Models.QLKDNLTPDD_65131708Entities())
+    {
+        var maxId = db.DonHangs.OrderByDescending(x => x.DonHangID).Select(x => x.DonHangID).FirstOrDefault();
+        autoMaDon = string.Format("HD{0:D5}", maxId + 1);
+
+        string todayPrefix = "VTP" + DateTime.Now.ToString("yyyyMMdd");
+        var lastVTPToday = db.DonHangs
+                            .Where(x => x.MaVanDon != null && x.MaVanDon.StartsWith(todayPrefix))
+                            .OrderByDescending(x => x.MaVanDon)
+                            .Select(x => x.MaVanDon)
+                            .FirstOrDefault();
+
+        if (string.IsNullOrEmpty(lastVTPToday)) { autoMaVanDon = todayPrefix + "0001"; }
+        else
+        {
+            string numberPart = lastVTPToday.Substring(todayPrefix.Length);
+            if (int.TryParse(numberPart, out int currentNum)) { autoMaVanDon = todayPrefix + (currentNum + 1).ToString("D4"); }
+            else { autoMaVanDon = todayPrefix + "0001"; }
+        }
+
+        var now = DateTime.Now;
+        var rawData = db.NguyenLieux.Where(nl => nl.IsDeleted == false).ToList();
+        foreach (var nl in rawData)
+        {
+            decimal giaBan = nl.Gia ?? 0;
+            var flashSale = db.KhuyenMais.AsNoTracking()
+                            .Where(km => km.NguyenLieuID == nl.NguyenLieuID && km.NgayBatDau <= now && km.NgayKetThuc >= now)
+                            .OrderByDescending(km => km.NgayBatDau).FirstOrDefault();
+
+            if (flashSale != null && flashSale.GiaSauGiam.HasValue && flashSale.GiaSauGiam.Value < giaBan)
+            {
+                giaBan = flashSale.GiaSauGiam.Value;
+            }
+
+            nguyenLieuListFull.Add(new
+            {
+                nl.NguyenLieuID,
+                TenNguyenLieu = nl.TenNguyenLieu + (flashSale != null ? " 🔥" : ""),
+                Gia = giaBan,
+                nl.HinhAnh,
+                PhanLoais = nl.PhanLoais.Select(pl => new { pl.PhanLoaiID, pl.TenPhanLoai, pl.Gia, pl.HinhAnh }).ToList()
+            });
+        }
+    }
+}
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-green: #2d6a4f;
+        --light-green: #d8f3dc;
+        --border-color: #dee2e6;
+    }
+
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .main-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .nav-tabs .nav-link {
+        color: #495057;
+        font-weight: 600;
+        border: none;
+        padding: 12px 20px;
+    }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-green);
+            border-bottom: 3px solid var(--primary-green);
+            background: transparent;
+        }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #444;
+    }
+
+    .table-custom thead th {
+        background: #f1f3f5;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .summary-sticky {
+        background: var(--light-green);
+        border-radius: 8px;
+        padding: 1.5rem;
+        position: sticky;
+        top: 20px;
+    }
+
+    .total-price {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--primary-green);
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: right;
+    }
+
+    .img-thumb {
+        width: 45px;
+        height: 45px;
+        border-radius: 6px;
+        object-fit: cover;
+        border: 1px solid #ddd;
+    }
+
+    .btn-next-tab {
+        background: var(--primary-green);
+        color: white;
+        border-radius: 6px;
+        padding: 10px 20px;
+        font-weight: 600;
+    }
+
+        .btn-next-tab:hover {
+            background: #1b4332;
+            color: white;
+        }
+    /* ===== DATE PICKER UI ĐẸP ===== */
+    .date-field {
+        position: relative;
+    }
+
+        .date-field .date-input {
+            padding-left: 42px;
+            height: 42px;
+            font-weight: 600;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .date-field .date-input:hover {
+                background-color: #ffffff;
+                border-color: #2d6a4f;
+            }
+
+            .date-field .date-input:focus {
+                border-color: #2d6a4f;
+                box-shadow: 0 0 0 0.2rem rgba(45, 106, 79, 0.15);
+            }
+
+        .date-field i {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: #2d6a4f;
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+    /* chỉnh nút icon calendar của jQuery UI */
+    .ui-datepicker-trigger {
+        display: none; /* ẩn icon mặc định */
+    }
+
+    /* popup lịch nhìn gọn hơn */
+    .ui-datepicker {
+        font-size: 0.9rem;
+        border-radius: 10px;
+        padding: 8px;
+    }
+
+</style>
+
+<div class="container py-4">
+    <div class="main-card">
+        <h4 class="mb-4 fw-bold"><i class="fa-solid fa-file-circle-plus text-success me-2"></i> @ViewBag.Title</h4>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.DonHangMaster.PhiShip, new { @id = "HiddenPhiShip" })
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <ul class="nav nav-tabs mb-4" id="orderTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="items-tab" data-bs-toggle="tab" data-bs-target="#items-content" type="button">
+                                <i class="fa-solid fa-basket-shopping me-2"></i>1. Giỏ hàng
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="shipping-tab" data-bs-toggle="tab" data-bs-target="#shipping-content" type="button">
+                                <i class="fa-solid fa-truck-fast me-2"></i>2. Giao hàng & Thanh toán
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="orderTabsContent">
+                        <div class="tab-pane fade show active" id="items-content">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold m-0">Chi tiết sản phẩm</h5>
+                                <button type="button" class="btn btn-outline-success btn-sm fw-bold" id="btnAddItem">
+                                    <i class="fa-solid fa-plus me-1"></i> Thêm sản phẩm
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-custom align-middle" id="ChiTietTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40%">Nguyên liệu</th>
+                                            <th style="width: 25%">Phân loại</th>
+                                            <th style="width: 15%">SL</th>
+                                            <th style="text-align: right;">Thành tiền</th>
+                                            <th class="text-center">#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <div class="text-end mt-3">
+                                <button type="button" class="btn btn-next-tab" onclick="$('#shipping-tab').click()">
+                                    Tiếp theo: Giao hàng <i class="fa-solid fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="shipping-content">
+                            <h5 class="fw-bold mb-4">Thông tin nhận hàng</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Khách hàng</label>
+                                    @Html.DropDownListFor(m => m.DonHangMaster.UserID, (SelectList)ViewBag.NguoiDungList, "-- Chọn khách hàng --", new { @class = "form-select", @id = "ddlKhachHang" })
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Ngày đặt</label>
+
+                                    <div class="date-field">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                        <input type="text"
+                                               id="NgayDatHang_Display"
+                                               class="form-control datepicker date-input"
+                                               readonly />
+                                    </div>
+
+                                    @Html.HiddenFor(m => m.DonHangMaster.NgayDatHang, new { id = "NgayDatHang" })
+
+
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Địa chỉ giao hàng</label>
+                                    @Html.EditorFor(m => m.DonHangMaster.DiaChiGiao, new { htmlAttributes = new { @class = "form-control", @id = "txtDiaChiGiao", @placeholder = "Số nhà, tên đường, phường/xã..." } })
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Đơn vị vận chuyển</label>
+                                    <select id="SelectDVVC" name="DonHangMaster.DonViVanChuyen" class="form-select">
+                                        <option value="">-- Chọn ĐVVC --</option>
+                                        <option value="ViettelPost">ViettelPost</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Mã vận đơn</label>
+                                    @Html.EditorFor(m => m.DonHangMaster.MaVanDon, new { htmlAttributes = new { @id = "InputMaVanDon", @class = "form-control bg-light", @readonly = "readonly" } })
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phương thức thanh toán</label>
+                                    @Html.DropDownList("DonHangMaster.PhuongThucTT", (SelectList)ViewBag.PhuongThucTT, null, new { @class = "form-select" })
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Trạng thái</label>
+                                    @Html.DropDownList("DonHangMaster.TrangThai", (IEnumerable<SelectListItem>)ViewBag.TrangThaiList, null, new { @class = "form-select" })
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Số điện thoại liên hệ (Tham khảo)</label>
+                                    <input type="text" id="txtSDT" class="form-control bg-light" readonly placeholder="SĐT sẽ tự hiện khi chọn khách hàng" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="summary-sticky shadow-sm">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Hóa đơn: @autoMaDon</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tạm tính:</span>
+                            <input type="text" id="DisplayTienHang" readonly class="text-end border-0 bg-transparent fw-bold" style="width:120px" value="0 đ" />
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Phí ship:</span>
+                            <input type="text" id="DisplayPhiShip" readonly class="text-end border-0 bg-transparent fw-bold text-danger" style="width:120px" value="0 đ" />
+                        </div>
+                        <div class="border-top pt-3">
+                            <span class="small fw-bold text-uppercase text-secondary">Tổng cộng</span>
+                            <input type="text" class="total-price" id="DisplayTotalMain" readonly value="0" />
+                            @Html.HiddenFor(m => m.DonHangMaster.TongTien)
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-3 mt-4 fw-bold shadow">
+                            <i class="fa-solid fa-check-to-slot me-2"></i> XÁC NHẬN ĐƠN HÀNG
+                        </button>
+                        <a href="@Url.Action("AdminIndex")" class="btn btn-link w-100 mt-2 text-decoration-none text-muted">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script>
+        var masterData = @Html.Raw(Json.Encode(nguyenLieuListFull)) || [];
+        const fmtMoney = (val) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
+
+        function resolveImg(path) {
+            if (!path || path === "null") return '/Images/placeholder.png';
+            return path.startsWith("~/") ? path.replace("~/", "/") : '/Images/NguyenLieu/' + path;
+        }
+
+        // --- AJAX LẤY THÔNG TIN KHÁCH HÀNG ---
+        $(document).ready(function () {
+            $('#ddlKhachHang').change(function () {
+                var userId = $(this).val();
+                if (userId) {
+                    $.ajax({
+                        url: '/QuanLyDonHang_65131708/GetUserDetails',
+                        type: 'GET',
+                        data: { id: userId },
+                        success: function (res) {
+                            if (res.success) {
+                                $('#txtDiaChiGiao').val(res.diaChi);
+                                $('#txtSDT').val(res.sdt);
+                                updateTotals(); 
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        function createRow(index) {
+            let options = masterData.map(nl => `<option value="${nl.NguyenLieuID}">${nl.TenNguyenLieu}</option>`).join('');
+            return `<tr data-index="${index}">
+                <input type="hidden" name="ChiTietItems.Index" value="${index}" />
+                <td>
+                    <div class="d-flex align-items-center">
+                        <img src="/Images/placeholder.png" class="img-thumb me-2" />
+                        <select name="ChiTietItems[${index}].NguyenLieuID" class="form-select form-select-sm SelectNL" required>
+                            <option value="">-- Chọn --</option>${options}
+                        </select>
+                    </div>
+                </td>
+                <td>
+                    <select name="ChiTietItems[${index}].PhanLoaiID" class="form-select form-select-sm SelectPL" disabled><option value="">Mặc định</option></select>
+                </td>
+                <td><input type="number" name="ChiTietItems[${index}].SoLuong" class="form-control form-control-sm InputQty text-center" value="1" min="1" /></td>
+                <td style="text-align: right;">
+                    <input type="text" class="DisplayTotal fw-bold border-0 bg-transparent text-end w-100" readonly value="0 đ" />
+                    <input type="hidden" class="HiddenPrice" value="0" />
+                    <input type="hidden" name="ChiTietItems[${index}].GiaBanLucDatHang" class="HiddenFinalPrice" value="0" />
+                </td>
+                <td class="text-center"><button type="button" class="btn btn-sm text-danger BtnDelete"><i class="fa-solid fa-xmark"></i></button></td>
+            </tr>`;
+        }
+
+        function updateTotals() {
+            let subtotal = 0;
+            $('#ChiTietTable tbody tr').each(function() {
+                let q = parseFloat($(this).find('.InputQty').val()) || 0;
+                let p = parseFloat($(this).find('.HiddenPrice').val()) || 0;
+                let t = q * p;
+                $(this).find('.DisplayTotal').val(fmtMoney(t));
+                $(this).find('.HiddenFinalPrice').val(p);
+                subtotal += t;
+            });
+
+            let ship = (subtotal >= 300000 || subtotal === 0) ? 0 : 30000;
+            let addr = $('#txtDiaChiGiao').val()?.toLowerCase() || "";
+            if (ship > 0 && (addr.includes('đà lạt') || addr.includes('lâm đồng'))) ship = 15000;
+
+            $('#DisplayTienHang').val(fmtMoney(subtotal));
+            $('#DisplayPhiShip').val(ship === 0 && subtotal > 0 ? "Miễn phí" : fmtMoney(ship));
+            
+            // Cập nhật giá trị hiển thị (có dấu chấm) và giá trị thực (số nguyên)
+            $('#DisplayTotalMain').val((subtotal + ship).toLocaleString('vi-VN'));
+            $('#DonHangMaster_TongTien').val(subtotal + ship);
+            $('#HiddenPhiShip').val(ship);
+        }
+
+        $(document).ready(function () {
+            // ===== FIX NGÀY ĐẶT HÀNG – MVC CHUẨN 100% =====
+            $('.datepicker')
+                .datepicker({
+                    dateFormat: 'dd/mm/yy',
+                    showOn: 'button',
+                    buttonText: '📅',
+                    onSelect: function (dateText) {
+                        // dd/MM/yyyy -> yyyy-MM-dd
+                        const p = dateText.split('/');
+                        const iso = `${p[2]}-${p[1]}-${p[0]}`;
+                        $('#NgayDatHang').val(iso);
+                    }
+                })
+                .datepicker('setDate', new Date())
+                .on('focus', function () {
+                    $(this).blur(); // 🔥 chặn auto bật lịch
+                });
+
+            // set giá trị hidden ngay khi load trang
+            (function () {
+                const d = new Date();
+                const iso = d.toISOString().split('T')[0]; // yyyy-MM-dd
+                $('#NgayDatHang').val(iso);
+            })();
+
+
+            $('#btnAddItem').click(() => $('#ChiTietTable tbody').append(createRow(new Date().getTime())));
+            $('#ChiTietTable').on('click', '.BtnDelete', function() { $(this).closest('tr').remove(); updateTotals(); });
+
+            $('#ChiTietTable').on('change', '.SelectNL', function() {
+                let $row = $(this).closest('tr'), nlId = $(this).val(), nl = masterData.find(x => x.NguyenLieuID == nlId), $pl = $row.find('.SelectPL');
+                $pl.empty().append('<option value="">Mặc định</option>').prop('disabled', !nl?.PhanLoais.length);
+                if (nl) {
+                    $row.find('img').attr('src', resolveImg(nl.HinhAnh));
+                    $row.find('.HiddenPrice').val(nl.Gia);
+                    nl.PhanLoais.forEach(p => $pl.append(`<option value="${p.PhanLoaiID}" data-price="${p.Gia || nl.Gia}" data-img="${p.HinhAnh}">${p.TenPhanLoai}</option>`));
+                }
+                updateTotals();
+            });
+
+            $('#ChiTietTable').on('change', '.SelectPL', function() {
+                let $opt = $(this).find(':selected'), p = $opt.data('price'), img = $opt.data('img');
+                if (p) $(this).closest('tr').find('.HiddenPrice').val(p);
+                if (img) $(this).closest('tr').find('img').attr('src', resolveImg(img));
+                updateTotals();
+            });
+
+            $('#ChiTietTable').on('input', '.InputQty', updateTotals);
+            $('#txtDiaChiGiao').on('input', updateTotals);
+            $('#SelectDVVC').change(function() { $('#InputMaVanDon').val($(this).val() === 'ViettelPost' ? '@autoMaVanDon' : ''); });
+
+            $('#btnAddItem').click();
+        });
+    </script>
+}

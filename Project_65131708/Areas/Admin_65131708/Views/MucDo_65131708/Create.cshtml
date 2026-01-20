@@ -1,0 +1,94 @@
+@model Project_65131708.Models.MucDo
+
+@{
+    ViewBag.Title = "Thêm mức độ mới";
+    Layout = null;
+}
+
+<style>
+    .modal-create-simple {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .modal-create-simple .form-label {
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 8px;
+    }
+
+    .modal-create-simple .form-control {
+        border-radius: 8px;
+        border: 1.5px solid #dee2e6;
+        padding: 10px 15px;
+        transition: all 0.2s;
+    }
+
+    .modal-create-simple .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+    }
+
+    .modal-create-simple .btn-success {
+        background: linear-gradient(135deg, #198754, #13653f);
+        border: none;
+        padding: 10px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .modal-create-simple .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+    }
+
+    .modal-create-simple .btn-secondary {
+        padding: 10px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .modal-create-simple h4 {
+        color: #198754;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="modal-create-simple container-fluid px-4 py-3">
+    <h4 class="text-center">
+        <i class="fa fa-layer-group me-2"></i>Thêm mức độ mới
+    </h4>
+
+    @using (Html.BeginForm("Create", "MucDo_65131708", FormMethod.Post, new { id = "createForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="mb-4">
+            @Html.LabelFor(m => m.TenMucDo, "Tên mức độ", new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.TenMucDo, new { @class = "form-control", placeholder = "Ví dụ: Dễ, Trung bình, Khó...", autofocus = "autofocus", required = "required" })
+            @Html.ValidationMessageFor(m => m.TenMucDo, "", new { @class = "text-danger small" })
+        </div>
+
+        {
+            if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger py-2">
+                    <i class="fa fa-exclamation-circle me-1"></i>@TempData["Error"]
+                </div>
+            }
+        }
+
+        <div class="d-flex justify-content-center gap-2 mt-4">
+            <button type="submit" class="btn btn-success">
+                <i class="fa fa-save me-1"></i>Lưu
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="if(window.closeModal) { window.closeModal(); }">
+                <i class="fa fa-times me-1"></i>Hủy
+            </button>
+        </div>
+    }
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>

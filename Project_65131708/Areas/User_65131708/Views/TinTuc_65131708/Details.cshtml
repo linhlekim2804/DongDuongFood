@@ -1,0 +1,449 @@
+﻿@model Project_65131708.Models.TinTuc
+
+@{
+    ViewBag.Title = Model.TieuDe;
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    var tinLienQuan = ViewBag.TinLienQuan as List<Project_65131708.Models.TinTuc>;
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Playfair+Display:wght@700&display=swap');
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+    /* === CẤU HÌNH BIẾN MÀU SẮC === */
+    :root {
+        --body-bg: #f9fbfd;
+        --card-bg: #ffffff;
+        --text-color: #333333;
+        --heading-color: #2c3e50;
+        --text-muted: #888888;
+        --breadcrumb-color: #999999;
+        --border-color: #eeeeee;
+        --input-bg: transparent;
+        --input-text: #34495e;
+    }
+
+    [data-theme="dark"] {
+        --body-bg: #121212;
+        --card-bg: #1e1e1e;
+        --text-color: #e0e0e0;
+        --heading-color: #f1f1f1;
+        --text-muted: #b0b0b0;
+        --breadcrumb-color: #b0b0b0;
+        --border-color: #333333;
+        --input-bg: #2d2d2d;
+        --input-text: #f1f1f1;
+    }
+
+    body {
+        background-color: var(--body-bg); /* Màu nền sáng, hiện đại hơn */
+        color: var(--text-color);
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* === 1. HERO HEADER (ẢNH BÌA) === */
+    .hero-header {
+        position: relative;
+        height: 70vh; /* Tăng chiều cao để hoành tráng hơn */
+        min-height: 500px;
+        background-image: url('/Images/TinTuc/@Model.HinhAnh'), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1920');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* Hiệu ứng Parallax */
+        /* Bo góc dưới mềm mại */
+        border-radius: 0 0 30px 30px;
+        overflow: hidden;
+        margin-bottom: -120px; /* Đẩy nội dung đè lên ảnh nhiều hơn */
+        z-index: 0;
+    }
+
+    .hero-overlay {
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        /* Gradient đen mờ dần từ dưới lên để chữ rõ hơn */
+        background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 100%);
+        display: flex; align-items: flex-end; /* Đẩy chữ xuống dưới */
+        justify-content: center;
+        padding-bottom: 140px; /* Khoảng cách so với đáy để không bị nội dung che */
+    }
+
+    .hero-content {
+        text-align: center; color: white; max-width: 900px; padding: 20px;
+        animation: fadeUp 1s ease-out;
+    }
+
+    @@keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem; /* Chữ to hơn */
+        font-weight: 700;
+        margin-bottom: 20px;
+        line-height: 1.2;
+        text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .hero-meta {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        background: rgba(255,255,255,0.15); /* Nền mờ cho meta */
+        backdrop-filter: blur(5px);
+        padding: 8px 20px;
+        border-radius: 50px;
+        display: inline-block;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hero-meta span { margin: 0 12px; font-weight: 500; letter-spacing: 0.5px; }
+
+    /* === 2. CONTENT WRAPPER (KHUNG NỘI DUNG) === */
+    .content-wrapper {
+        position: relative; z-index: 10;
+        max-width: 860px; /* Thu hẹp chiều rộng để dễ đọc */
+        margin: 0 auto 60px;
+        background: var(--card-bg);
+        padding: 60px 80px; /* Padding rộng rãi */
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.06); /* Bóng đổ mềm và sâu */
+    }
+
+    /* Breadcrumb */
+    .breadcrumb-custom {
+        text-align: center; margin-bottom: 40px;
+        font-family: 'Inter', sans-serif; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .breadcrumb-custom a { color: var(--breadcrumb-color); text-decoration: none; transition: 0.3s; }
+    .breadcrumb-custom a:hover { color: #4682b4; }
+    .breadcrumb-custom span { color: #ccc; margin: 0 10px; }
+
+    /* Nội dung bài viết */
+    .article-intro {
+        font-family: 'Merriweather', serif; font-size: 1.25rem; line-height: 1.8;
+        color: var(--heading-color); font-weight: 300; font-style: italic;
+        margin-bottom: 40px; text-align: center;
+    }
+
+    .article-text {
+        font-family: 'Merriweather', serif; font-size: 1.15rem; line-height: 2; /* Khoảng cách dòng thoáng */
+        color: var(--text-color); text-align: justify;
+    }
+
+    /* Drop Cap (Chữ cái đầu to) */
+    .article-text > p:first-of-type::first-letter {
+        float: left; font-family: 'Playfair Display', serif; font-size: 4rem; line-height: 0.8;
+        padding-right: 15px; padding-top: 5px; color: #4682b4; font-weight: 700;
+    }
+
+    .article-text img {
+        display: block; margin: 40px auto; max-width: 100%; height: auto;
+        border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .article-text h2, .article-text h3 {
+        font-family: 'Playfair Display', serif; color: var(--heading-color); margin-top: 40px; margin-bottom: 20px;
+    }
+
+    /* === 3. INTERACTION SECTION (LIKE/SHARE) === */
+    .interaction-box {
+        margin-top: 60px;
+        padding-top: 40px;
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+    .interaction-title {
+        font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--breadcrumb-color); text-transform: uppercase; letter-spacing: 2px;
+    }
+
+    .btn-action {
+        border-radius: 50px; padding: 12px 35px; font-weight: 600; font-family: 'Inter', sans-serif;
+        transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng nảy */
+        cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+        border: 2px solid transparent;
+        font-size: 1rem;
+    }
+
+    /* Like Button Styling */
+    #btnLike {
+        background-color: var(--card-bg); color: #4682b4; border-color: #4682b4;
+    }
+    #btnLike:hover { background-color: #4682b4; color: white; transform: translateY(-3px); }
+
+    #btnLike.btn-liked {
+        background-color: #ff4757; color: white; border-color: #ff4757;
+        box-shadow: 0 8px 20px rgba(255, 71, 87, 0.4);
+    }
+    #btnLike.btn-liked i { animation: heartBeat 0.5s; }
+
+    /* Share Button Styling */
+    .btn-share {
+        background-color: var(--border-color); color: var(--text-color);
+    }
+    .btn-share:hover { background-color: #b0b0b0; color: #212529; transform: translateY(-3px); }
+
+    .like-count-badge {
+        background: rgba(0,0,0,0.05); padding: 2px 10px; border-radius: 12px; font-size: 0.9em; font-weight: 700;
+    }
+    .btn-liked .like-count-badge { background: rgba(255,255,255,0.25); }
+
+    @@keyframes heartBeat {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.4); }
+        100% { transform: scale(1); }
+    }
+
+    /* === 4. RELATED POSTS === */
+    .related-section { margin-bottom: 80px; }
+    .section-heading {
+        text-align: center; font-family: 'Playfair Display', serif; margin-bottom: 50px;
+        color: var(--heading-color); position: relative; font-size: 2rem;
+    }
+    .section-heading::after {
+        content: ''; display: block; width: 60px; height: 3px; background: #4682b4;
+        margin: 15px auto 0;
+    }
+
+    .related-card {
+        display: block; border-radius: 12px; overflow: hidden; margin-bottom: 30px;
+        text-decoration: none; position: relative; height: 280px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.4s;
+    }
+    .related-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+    .related-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .related-card:hover img { transform: scale(1.1); }
+
+    .related-info {
+        position: absolute; bottom: 0; left: 0; right: 0; padding: 20px;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); color: white;
+    }
+    .related-title { font-size: 1.1rem; font-weight: 600; line-height: 1.4; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .related-date { font-size: 0.8rem; opacity: 0.8; margin-top: 5px; display: block; font-family: 'Inter', sans-serif; }
+
+    /* === 5. COMMENTS SECTION === */
+    .comments-wrapper {
+        max-width: 860px; margin: 0 auto 100px;
+        background: #ffffff; border-radius: 20px; padding: 60px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;
+    }
+    .comment-header { text-align: left; margin-bottom: 40px; border-bottom: 2px solid #f5f5f5; padding-bottom: 20px; }
+    .comment-header h4 { font-family: 'Playfair Display', serif; color: #2c3e50; font-size: 1.8rem; display: flex; align-items: center; gap: 15px; }
+    .comment-header p { color: #888; font-family: 'Inter', sans-serif; margin-top: 5px; font-size: 0.95rem; }
+
+    .input-group-lux { position: relative; margin-bottom: 30px; }
+    .input-icon {
+        position: absolute; left: 0; top: 18px; color: #cbd5e0; font-size: 1.2rem; transition: 0.3s;
+    }
+    .form-control-lux {
+        width: 100%; border: none; border-bottom: 2px solid #eef2f7; background: transparent;
+        border-radius: 0; padding: 15px 10px 15px 40px; font-family: 'Inter', sans-serif;
+        font-size: 1.05rem; transition: all 0.3s ease; color: #34495e;
+    }
+    .form-control-lux::placeholder { color: #aab8c2; }
+    .form-control-lux:focus { outline: none; border-bottom-color: #4682b4; }
+    .form-control-lux:focus + .input-icon { color: #4682b4; }
+
+    .btn-submit {
+        background: #2c3e50; color: white; padding: 16px 50px; border-radius: 50px;
+        font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: none;
+        transition: 0.3s; box-shadow: 0 10px 20px rgba(44, 62, 80, 0.2); font-family: 'Inter', sans-serif;
+        margin-top: 10px;
+    }
+    .btn-submit:hover { background: #4682b4; transform: translateY(-3px); box-shadow: 0 15px 30px rgba(70, 130, 180, 0.3); }
+
+    /* Responsive cho Mobile */
+    @@media (max-width: 768px) {
+        .content-wrapper { padding: 30px 20px; margin-top: -80px; }
+        .hero-header { height: 50vh; margin-bottom: -80px; }
+        .hero-title { font-size: 2rem; }
+        .comments-wrapper { padding: 30px 20px; }
+        .related-card { height: 200px; }
+    }
+</style>
+
+<div class="hero-header">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <h1 class="hero-title">@Model.TieuDe</h1>
+            <div class="hero-meta">
+                <span><i class="fa fa-pencil"></i> @(Model.User != null ? Model.User.HoTen : "Ban Biên Tập")</span>
+                <span><i class="fa fa-calendar-o"></i> @Model.NgayDang.ToString("dd.MM.yyyy")</span>
+                <span><i class="fa fa-eye"></i> @Model.LuotXem</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-wrapper">
+        <div class="breadcrumb-custom">
+            <a href="/">Trang chủ</a> <span>/</span>
+            <a href="@Url.Action("Index")">Tin tức</a> <span>/</span>
+            Chi tiết
+        </div>
+
+        <div class="article-intro">
+            "@Model.MoTaNgan"
+        </div>
+
+        <div class="article-text">
+            @Html.Raw(Model.NoiDung)
+        </div>
+
+        <div class="interaction-box">
+            <div class="interaction-title">Bạn thấy bài viết này thế nào?</div>
+            <div class="d-flex justify-content-center flex-wrap" style="gap: 15px;">
+                <button id="btnLike" class="btn-action" onclick="toggleLike()">
+                    <i class="fa fa-heart" id="iconLike"></i>
+                    <span id="textLike">Thích bài viết</span>
+                    <span class="like-count-badge" id="likeCount">0</span>
+                </button>
+
+                <button class="btn-action btn-share" onclick="sharePost()">
+                    <i class="fa fa-share-alt"></i> Chia sẻ ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (tinLienQuan != null && tinLienQuan.Any())
+{
+    <div class="container related-section">
+        <h3 class="section-heading">Bài Viết Liên Quan</h3>
+        <div class="row">
+            @foreach (var item in tinLienQuan)
+            {
+                <div class="col-md-3 col-6">
+                    <a href="@Url.Action("Details", new { id = item.TinTucID })" class="related-card">
+                        <img src="~/Images/TinTuc/@item.HinhAnh" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=400'">
+                        <div class="related-info">
+                            <div class="related-title">@item.TieuDe</div>
+                            <span class="related-date"><i class="fa fa-clock-o"></i> @item.NgayDang.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="container">
+    <div class="comments-wrapper">
+        <div class="comment-header">
+            <h4><i class="fa fa-commenting-o" style="color: #4682b4;"></i> Thảo luận</h4>
+            <p>Địa chỉ email của bạn sẽ được bảo mật tuyệt đối.</p>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success border-0 shadow-sm mb-4" style="border-radius: 10px;">
+                <i class="fa fa-check-circle mr-2"></i> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger border-0 shadow-sm mb-4" style="border-radius: 10px;">
+                <i class="fa fa-exclamation-triangle mr-2"></i> @TempData["Error"]
+            </div>
+        }
+
+        @using (Html.BeginForm("SendComment", "TinTuc_65131708", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="TinTucID" value="@Model.TinTucID" />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group-lux">
+                        <input type="text" name="YourName" class="form-control-lux" required placeholder="Họ tên của bạn...">
+                        <i class="fa fa-user input-icon"></i>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group-lux">
+                        <input type="email" name="YourEmail" class="form-control-lux" required placeholder="Email liên hệ...">
+                        <i class="fa fa-envelope-o input-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group-lux">
+                <textarea name="CommentContent" class="form-control-lux" rows="4" required placeholder="Bạn đang nghĩ gì về món ăn này?..."></textarea>
+                <i class="fa fa-pencil input-icon" style="top: 20px;"></i>
+            </div>
+
+            <div class="text-right">
+                <button type="submit" class="btn-submit">
+                    Gửi Bình Luận <i class="fa fa-long-arrow-right ml-2"></i>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // 1. SHARE FUNCTION
+    function sharePost() {
+        if (navigator.share) {
+            navigator.share({
+                title: '@Html.Raw(Model.TieuDe)',
+                text: 'Món ngon này tuyệt lắm: @Html.Raw(Model.TieuDe)',
+                url: window.location.href
+            }).catch(console.error);
+        } else {
+            var tempInput = document.createElement("input");
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            alert("Đã copy link bài viết!");
+        }
+    }
+
+    // 2. LIKE FUNCTION
+    var postID = '@Model.TinTucID';
+    var storageKey = 'liked_post_' + postID;
+
+    // Giả lập số like: ID bài viết * 3 + 15
+    var initialLikes = (@Model.TinTucID * 3) + 15;
+
+    var btnLike = document.getElementById('btnLike');
+    var txtLike = document.getElementById('textLike');
+    var iconLike = document.getElementById('iconLike');
+    var countBadge = document.getElementById('likeCount');
+
+    // Check trạng thái ban đầu
+    if (localStorage.getItem(storageKey) === 'true') {
+        setLikedState();
+    } else {
+        setUnlikedState();
+    }
+
+    function toggleLike() {
+        if (localStorage.getItem(storageKey) === 'true') {
+            localStorage.removeItem(storageKey);
+            setUnlikedState();
+        } else {
+            localStorage.setItem(storageKey, 'true');
+            setLikedState();
+        }
+    }
+
+    function setLikedState() {
+        btnLike.classList.add('btn-liked');
+        txtLike.innerText = "Đã thích";
+        // iconLike.className = "fa fa-heart"; // Giữ tim hoặc đổi
+        countBadge.innerText = initialLikes + 1;
+    }
+
+    function setUnlikedState() {
+        btnLike.classList.remove('btn-liked');
+        txtLike.innerText = "Thích bài viết";
+        // iconLike.className = "fa fa-heart-o";
+        countBadge.innerText = initialLikes;
+    }
+</script>

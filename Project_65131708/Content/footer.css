@@ -1,0 +1,291 @@
+﻿/* ================================
+   SIMPLE ADMIN FOOTER - STICKY BOTTOM
+   ================================ */
+
+.admin-footer {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: #bdc3c7;
+    padding: 1.5rem 0;
+    border-top: 2px solid #3b9eff;
+    font-size: 0.9rem;
+    width: 100%;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-top: auto;
+}
+
+.admin-footer p {
+    margin: 0;
+    color: #ecf0f1;
+}
+
+/* Ensure wrapper fills viewport */
+.page-transition-wrapper {
+    min-height: calc(100vh - 0px);
+    display: flex;
+    flex-direction: column;
+}
+
+.page-transition-wrapper>.container-fluid {
+    flex: 1 0 auto;
+}
+/* 🌊 NAVBAR */
+.navbar {
+    /* Đã thêm fixed-top trong HTML, ép buộc vị trí trong style này nếu cần */
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1030;
+    background: linear-gradient(90deg, #1ba9a9, #32b67a);
+    border-bottom: 2px solid #159b83;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+
+.search-bar {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+    .search-bar form {
+        width: 620px;
+        position: relative;
+    }
+
+.search-input {
+    border: none;
+    height: 42px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    font-size: 0.95rem;
+}
+
+    .search-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.25);
+    }
+
+/* Icon kính lúp nằm trong ô */
+.search-btn {
+    background: linear-gradient(135deg, var(--sea-blue), #2ecc71);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+    .search-btn:hover {
+        transform: scale(1.1);
+        background: linear-gradient(135deg, #00796b, #27ae60);
+    }
+
+    /* Icon căn giữa */
+    .search-btn i {
+        font-size: 1rem;
+    }
+
+.nav-item a.btn {
+    border-radius: 50px !important;
+    /* Bo tròn toàn bộ nút */
+    font-weight: 600;
+    transition: all 0.3s ease;
+    /* Khôi phục border: none; thay vì !important */
+    box-shadow: 0 2px 6px rgba(0, 128, 96, 0.2);
+    /* Đảm bảo chữ trắng nếu dùng gradient tối */
+    color: white !important;
+}
+
+    .nav-item a.btn:hover {
+        transform: translateY(-2px);
+    }
+
+/* Nút Đăng ký: sử dụng gradient chính */
+.nav-item a[href*="Index"].btn {
+    /* Target Đăng ký */
+    background: linear-gradient(135deg, #40c4b3, var(--sea-blue));
+}
+
+    .nav-item a[href*="Index"].btn:hover {
+        background: linear-gradient(135deg, #009688, #2e7d32);
+    }
+
+/* Nút Đăng nhập: sử dụng style riêng, nền trắng + viền xanh biển (như mô tả) */
+.nav-item a[href*="Login"].btn {
+    /* Khôi phục ý tưởng ban đầu: nền trắng, viền xanh biển */
+    background: white !important;
+    color: var(--sea-blue) !important;
+    border: 2px solid var(--sea-blue) !important;
+    box-shadow: 0 2px 6px rgba(0, 128, 96, 0.1);
+}
+
+    .nav-item a[href*="Login"].btn:hover {
+        /* Đổi sang nền xanh, chữ trắng khi hover */
+        background: var(--sea-blue) !important;
+        color: white !important;
+    }
+
+/* 🌊 FOOTER */
+footer {
+    background: linear-gradient(90deg, #1ba9a9, #32b67a);
+    color: #e9fdf6;
+    border-top: 2px solid #0f8c7c;
+}
+
+    footer strong {
+        color: #ffffff;
+    }
+
+/* 🌊 CUỘN TRANG */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e9f9f5;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1ba9a9;
+    border-radius: 8px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #139b9b;
+    }
+
+@media (max-width: 991px) {
+    .navbar form {
+        margin-top: 8px;
+        max-width: 100%;
+    }
+}
+
+/* 🌿 PAGINATION STANDARD */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.pagination {
+    display: flex;
+    padding-left: 0;
+    list-style: none;
+    border-radius: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+}
+
+.page-item {
+    margin: 0 4px;
+}
+
+.pagination .page-link {
+    width: 38px;
+    height: 38px;
+    border-radius: 50% !important;
+    /* Circular */
+    border: 1px solid #e0e0e0;
+    background: white;
+    color: #4CAF50;
+    /* Green text matching theme */
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+    .pagination .page-link:hover {
+        background-color: #E8F5E9;
+        /* Light green hover */
+        border-color: #4CAF50;
+        color: #2E7D32;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+.pagination .page-item.active .page-link {
+    background: #4CAF50;
+    /* Green background */
+    color: white;
+    border-color: #4CAF50;
+    box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #9E9E9E;
+    pointer-events: none;
+    cursor: auto;
+    background-color: #F5F5F5;
+    border-color: #EEEEEE;
+    opacity: 0.8;
+}
+
+.pagination-item-first .page-link,
+.pagination-item-last .page-link {
+    border-radius: 50% !important;
+}
+
+.pagination-info {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 0.95rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* 🌿 WEBGRID PAGINATION COMPATIBILITY */
+.grid-footer {
+    padding: 20px 0;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+    .grid-footer a,
+    .grid-footer span {
+        display: inline-flex !important;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid #e0e0e0;
+        background: white;
+        color: #4CAF50;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+        .grid-footer a:hover {
+            background-color: #E8F5E9;
+            border-color: #4CAF50;
+            color: #2E7D32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+    .grid-footer > span:not(a),
+    .grid-footer .webgrid-selected-page {
+        background: #4CAF50 !important;
+        color: white !important;
+        border-color: #4CAF50 !important;
+        box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        cursor: default;
+        transform: scale(1.1);
+    }

@@ -1,0 +1,1164 @@
+﻿@model IEnumerable<Project_65131708.Models.UserBankAccount>
+@{
+    ViewBag.Title = "Ví của tôi";
+    string currentUserRole = (Session["UserRole"] as string) ?? "";
+
+    if (currentUserRole.Contains("Admin") || currentUserRole.Contains("Quản Lý"))
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else if (currentUserRole.Contains("Poster"))
+    {
+        Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Montserrat:wght@400;500;600;700;800&family=Krona+One&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* ================= 1. CARD STYLES ================= */
+    :root {
+        --card-ratio: 1.586;
+        --card-radius: 20px;
+    }
+
+    .bank-card-wrapper {
+        perspective: 1000px;
+    }
+
+    .bank-card-visual {
+        width: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+        border-radius: var(--card-radius);
+        position: relative;
+        padding: 5%;
+        color: #fff;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        aspect-ratio: var(--card-ratio);
+        border: 1px solid rgba(255,255,255,0.15);
+        z-index: 1;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .bank-card-wrapper:hover .bank-card-visual {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
+
+    /* SHINE & TEXTURE */
+    .card-shine {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.1) 60%, rgba(255,255,255,0) 100%);
+        transform: skewX(-20deg) translateX(-150%);
+        transition: transform 0s;
+        z-index: 10;
+        pointer-events: none;
+    }
+
+    .bank-card-wrapper:hover .card-shine {
+        transform: skewX(-20deg) translateX(200%);
+        transition: transform 0.8s ease-in-out;
+    }
+
+    .bank-card-visual::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.4;
+        mix-blend-mode: overlay;
+        z-index: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+
+    .bank-card-visual::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient( 115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 30%, rgba(255,255,255,0.3) 45%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100% );
+    }
+
+    /* --- [NEW] BANK COLORS (MÀU SẮC RIÊNG BIỆT) --- */
+
+    /* 1. Nhóm Ngân hàng phổ biến */
+    .bg-vietcombank {
+        background: linear-gradient(120deg, #004d26 0%, #006a35 40%, #003a1b 100%);
+    }
+    /* Xanh lá đậm */
+    .bg-techcombank {
+        background: radial-gradient(circle at 10% 20%, #3a3a3a 0%, #1a1a1a 60%, #000 100%);
+        border: 1px solid #c7000b;
+    }
+    /* Đen đỏ sang trọng */
+    .bg-mbbank {
+        background: linear-gradient(135deg, #101861 0%, #1c3694 100%);
+    }
+    /* Xanh dương đậm */
+    .bg-bidv {
+        background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+    }
+    /* Xanh ngọc */
+    .bg-agribank {
+        background: linear-gradient(135deg, #800000 0%, #A52A2A 100%);
+    }
+    /* Đỏ nâu */
+    .bg-acb {
+        background: linear-gradient(135deg, #005c97 0%, #363795 100%);
+    }
+    /* Xanh dương chuẩn */
+    .bg-tpbank {
+        background: linear-gradient(135deg, #8e44ad 0%, #c0392b 100%);
+    }
+    /* Tím sang Cam */
+    .bg-vpbank {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    /* Xanh lá tươi */
+    .bg-sacombank {
+        background: linear-gradient(135deg, #004e92 0%, #000428 100%);
+    }
+    /* Xanh biển sâu */
+    .bg-vib {
+        background: linear-gradient(135deg, #F2994A 0%, #F2C94C 100%);
+        color: #333 !important;
+    }
+    /* Cam Vàng */
+
+    /* 2. Nhóm màu ngẫu nhiên cho ngân hàng lạ (Dựa trên ID) */
+    .bg-random-0 {
+        background: linear-gradient(to right, #8360c3, #2ebf91);
+    }
+    /* Tím - Xanh mint */
+    .bg-random-1 {
+        background: linear-gradient(to right, #ff512f, #dd2476);
+    }
+    /* Cam - Hồng */
+    .bg-random-2 {
+        background: linear-gradient(to right, #4ca1af, #c4e0e5);
+        color: #333 !important;
+    }
+    /* Xám xanh nhạt */
+    .bg-random-3 {
+        background: linear-gradient(to right, #1fa2ff, #12d8fa, #a6ffcb);
+        color: #333 !important;
+    }
+    /* Cyan sáng */
+    .bg-random-4 {
+        background: linear-gradient(to right, #360033, #0b8793);
+    }
+    /* Tím than - Xanh */
+
+
+    .bank-brand {
+        position: absolute;
+        top: 8%;
+        left: 8%;
+        right: 8%;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 3;
+    }
+
+    .bank-name-text {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(12px, 2.5vw, 16px);
+        opacity: 0.9;
+        text-transform: uppercase;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .chip-container {
+        position: absolute;
+        top: 30%;
+        left: 8%;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        z-index: 3;
+    }
+
+    .chip {
+        width: clamp(40px, 10vw, 50px);
+        height: clamp(30px, 7.5vw, 38px);
+        background: linear-gradient(135deg, #dcdcdc 0%, #f7f7f7 50%, #c4c4c4 100%);
+        border-radius: 6px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        border: 1px solid rgba(0,0,0,0.15);
+    }
+
+        .chip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(to bottom, transparent 32%, rgba(0,0,0,0.3) 32%, rgba(0,0,0,0.3) 34%, transparent 34%), linear-gradient(to bottom, transparent 65%, rgba(0,0,0,0.3) 65%, rgba(0,0,0,0.3) 67%, transparent 67%);
+        }
+
+        .chip::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40%;
+            height: 50%;
+            border: 1px solid rgba(0,0,0,0.25);
+            border-radius: 5px;
+            background: linear-gradient(135deg, #e6e6e6 0%, #ffffff 100%);
+            z-index: 2;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.9);
+        }
+
+    .contactless {
+        font-size: clamp(20px, 5vw, 26px);
+        transform: rotate(90deg);
+        color: rgba(255,255,255,0.8);
+    }
+
+    .card-number {
+        position: absolute;
+        top: 55%;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        font-size: clamp(18px, 4.5vw, 26px);
+        letter-spacing: clamp(2px, 0.5vw, 4px);
+        /* color: #fff;  Bỏ đi để thừa kế từ class cha (cho trường hợp thẻ sáng màu) */
+        text-shadow: 0 2px 5px rgba(0,0,0,0.6);
+        z-index: 3;
+        white-space: nowrap;
+    }
+
+    .card-bottom {
+        position: absolute;
+        bottom: 8%;
+        left: 8%;
+        right: 8%;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        z-index: 3;
+    }
+
+    .holder-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .holder-label {
+        font-size: 8px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 2px;
+    }
+
+    .card-holder {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(10px, 2.5vw, 14px);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.95);
+        text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .network-logo {
+        height: clamp(25px, 6vw, 35px);
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .logo-visa {
+        font-size: clamp(20px, 5vw, 28px);
+        font-weight: 900;
+        font-style: italic;
+    }
+
+    .logo-napas {
+        font-size: clamp(16px, 4vw, 22px);
+        font-weight: 800;
+        font-style: italic;
+        text-transform: lowercase;
+    }
+
+    /* ================= 2. ACTION BAR & TOGGLE ================= */
+    .action-bar {
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin-top: 15px;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .toggle-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        padding: 5px;
+        user-select: none;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        pointer-events: none;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e1;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+    input:checked + .slider {
+        background-color: #10b981;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+    .toggle-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .toggle-active {
+        color: #10b981 !important;
+    }
+
+    .btn-delete-card {
+        color: #94a3b8;
+        transition: 0.3s;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+        .btn-delete-card:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+    /* ================= 3. TOAST & MODAL ================= */
+    .toast-animated-wrapper {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast-success-custom {
+        background: #ffffff;
+        border-left: 5px solid #10b981;
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 320px;
+        animation: slideInRight 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.5s ease 5s forwards;
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .toast-icon {
+        color: #10b981;
+        font-size: 20px;
+        background: rgba(16, 185, 129, 0.1);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .toast-content {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Inter', sans-serif;
+    }
+
+    @@keyframes slideInRight {
+        0% {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        100% {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @@keyframes fadeOut {
+        0% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        100% {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+    }
+
+    .modal-clean {
+        border-radius: 28px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .modal-header-clean {
+        border-bottom: none;
+        padding: 30px 30px 10px 30px;
+        background: #fff;
+    }
+
+    .btn-close-custom {
+        font-size: 20px;
+        color: #9ca3af;
+        opacity: 0.8;
+        transition: 0.2s;
+        background: none;
+        border: none;
+    }
+
+        .btn-close-custom:hover {
+            color: #111;
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+    .stepper-wrapper {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        margin: 25px 20px;
+    }
+
+    .stepper-line {
+        position: absolute;
+        top: 18px;
+        left: 20px;
+        right: 20px;
+        height: 2px;
+        background-color: #e5e7eb;
+        z-index: 0;
+    }
+
+    .step-item {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .step-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 8px;
+        border: 2px solid #e5e7eb;
+        background: #fff;
+        color: #9ca3af;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+    .step-item.active .step-circle {
+        background-color: #0061ff;
+        border-color: #0061ff;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(0,97,255,0.25);
+    }
+
+    .step-item.completed .step-circle {
+        background-color: #0061ff;
+        border-color: #0061ff;
+        color: #fff;
+    }
+
+    .step-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .step-item.active .step-label {
+        color: #111827;
+    }
+
+    /* FORM STYLES */
+    .form-group-clean {
+        margin-bottom: 24px;
+        position: relative;
+    }
+
+    .form-label-clean {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6b7280;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+        display: block;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .input-wrapper-clean {
+        position: relative;
+    }
+
+    .input-box-clean {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        height: 56px;
+        padding-left: 50px;
+        font-size: 15px;
+        color: #374151;
+        width: 100%;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+    }
+
+        .input-box-clean::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .input-box-clean:focus {
+            background: #fff;
+            border-color: #0061ff;
+            box-shadow: 0 0 0 4px rgba(0,97,255,0.1);
+            outline: none;
+        }
+
+    .icon-clean {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 18px;
+        transition: 0.2s;
+    }
+
+    .input-box-clean:focus + .icon-clean {
+        color: #0061ff;
+    }
+
+    .input-box-clean.is-invalid {
+        border-color: #ef4444;
+        background: #fef2f2;
+    }
+
+        .input-box-clean.is-invalid + .icon-clean {
+            color: #ef4444;
+        }
+
+    .error-msg {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 6px;
+        font-weight: 500;
+        display: none;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .error-msg.show {
+            display: flex;
+            animation: slideDown 0.2s;
+        }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn-clean-primary {
+        background: #0061ff;
+        border: none;
+        border-radius: 12px;
+        height: 52px;
+        width: 100%;
+        font-weight: 600;
+        font-size: 16px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: 0.2s;
+        font-family: 'Inter', sans-serif;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-clean-primary:hover {
+            background: #0050d5;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(0,97,255,0.25);
+            color: #fff;
+        }
+
+        .btn-clean-primary[style*="pointer-events: none"] {
+            cursor: not-allowed;
+        }
+
+    .btn-clean-back {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: none;
+        border-radius: 12px;
+        height: 52px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+        .btn-clean-back:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+    .step-content {
+        display: none;
+        animation: fadeIn 0.3s;
+    }
+
+        .step-content.active {
+            display: block;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark" style="font-family: 'Inter', sans-serif;">
+                <i class="fa-solid fa-wallet text-primary me-3"></i>Ví Của Tôi
+            </h2>
+            <p class="text-muted mb-0">Quản lý thẻ thanh toán an toàn</p>
+        </div>
+        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addBankModal" style="background: #0061ff; border:none;">
+            <i class="fa fa-plus me-2"></i> Thêm Thẻ
+        </button>
+    </div>
+
+    @if (ViewBag.SuccessMessage != null)
+    {
+        <div class="toast-animated-wrapper">
+            <div class="toast-success-custom">
+                <div class="toast-icon"><i class="fa fa-check"></i></div>
+                <div class="toast-content">@ViewBag.SuccessMessage</div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            // --- LOGIC CHỌN MÀU THẺ (KHÔNG TRÙNG) ---
+            string bgClass = "bg-random-" + (item.ID % 5); // Default random fallback
+            string logoType = "NAPAS";
+            string nameLower = item.BankName.ToLower();
+
+            // Định nghĩa màu cho các ngân hàng phổ biến
+            if (nameLower.Contains("vietcom")) { bgClass = "bg-vietcombank"; logoType = "NAPAS"; }
+            else if (nameLower.Contains("techcom")) { bgClass = "bg-techcombank"; logoType = "VISA"; }
+            else if (nameLower.Contains("mb")) { bgClass = "bg-mbbank"; logoType = "JCB"; }
+            else if (nameLower.Contains("bidv")) { bgClass = "bg-bidv"; logoType = "VISA"; }
+            else if (nameLower.Contains("agri")) { bgClass = "bg-agribank"; logoType = "NAPAS"; }
+            else if (nameLower.Contains("acb")) { bgClass = "bg-acb"; logoType = "VISA"; }
+            else if (nameLower.Contains("tp")) { bgClass = "bg-tpbank"; logoType = "VISA"; }
+            else if (nameLower.Contains("vp")) { bgClass = "bg-vpbank"; logoType = "MASTERCARD"; }
+            else if (nameLower.Contains("sacom")) { bgClass = "bg-sacombank"; logoType = "JCB"; }
+            else if (nameLower.Contains("vib")) { bgClass = "bg-vib"; logoType = "MASTERCARD"; }
+
+            <div class="col-md-6 col-lg-6 col-xl-4">
+                <div class="bank-card-wrapper">
+                    <div class="bank-card-visual @bgClass">
+                        <div class="card-shine"></div>
+                        <div class="bank-brand">
+                            @if (!string.IsNullOrEmpty(item.BankName))
+                            {
+                                <span class="bank-name-text">@item.BankName.ToUpper()</span>
+                            }
+                            else
+                            {
+                                <span class="bank-name-text">BANKING</span>
+                            }
+                            <span style="font-size: 10px; opacity: 0.7; border: 1px solid rgba(255,255,255,0.5); padding: 2px 6px; border-radius: 4px;">DEBIT</span>
+                        </div>
+                        <div class="chip-container">
+                            <div class="chip"></div><i class="fa-solid fa-wifi contactless"></i>
+                        </div>
+                        <div class="card-number">@FormatCardNumber(item.AccountNumber)</div>
+                        <div class="card-bottom">
+                            <div class="holder-info">
+                                <span class="holder-label">CARD HOLDER</span>
+                                <div class="card-holder">@item.AccountName</div>
+                            </div>
+                            <div class="network-logo">
+                                @if (logoType == "VISA")
+                                {<div class="logo-visa">VISA</div> }
+                                else if (logoType == "JCB")
+                                {
+                                    <div style="background:#fff; padding:2px; border-radius:3px; display:flex;">
+                                        <div style="background:#0060ad;width:8px;height:12px;"></div>
+                                        <div style="background:#e60012;width:8px;height:12px;"></div>
+                                        <div style="background:#007940;width:8px;height:12px;"></div>
+                                    </div>
+                                }
+                                else if (logoType == "MASTERCARD")
+                                {
+                                    <div style="display:flex; align-items:center;">
+                                        <div style="background:#eb001b;width:20px;height:20px;border-radius:50%;opacity:0.9;"></div>
+                                        <div style="background:#f79e1b;width:20px;height:20px;border-radius:50%;margin-left:-10px;opacity:0.9;"></div>
+                                    </div>
+                                }
+                                else
+                                { <div class="logo-napas">napas</div>}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        @* --- QUAN TRỌNG: GỌI HÀM VỚI THAM SỐ THỨ 4 LÀ TRẠNG THÁI GỐC --- *@
+                        <div class="toggle-wrapper" onclick="handleToggleClick(event, @item.ID, 'toggle-@item.ID', @(item.IsDefault.ToString().ToLower()))">
+                            <div class="switch">
+                                <input type="checkbox" id="toggle-@item.ID" @(item.IsDefault ? "checked" : "") />
+                                <span class="slider round"></span>
+                            </div>
+                            <span id="text-@item.ID" class="toggle-text @(item.IsDefault ? "toggle-active" : "")">
+                                @(item.IsDefault ? "Mặc định" : "Đặt mặc định")
+                            </span>
+                        </div>
+                        <div class="btn-delete-card" onclick="confirmDelete(@item.ID)" title="Xóa thẻ">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@* --- MODAL THÊM THẺ --- *@
+<div class="modal fade" id="addBankModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content modal-clean">
+            <div class="modal-header-clean">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold mb-0 text-dark" style="font-family: 'Inter', sans-serif;">Liên Kết Thẻ Mới</h4>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" onclick="resetModal()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="stepper-wrapper">
+                    <div class="stepper-line"></div>
+                    <div class="step-item active" id="dot-1-wrapper">
+                        <div class="step-circle" id="dot-1">1</div>
+                        <span class="step-label">Xác minh</span>
+                    </div>
+                    <div class="step-item" id="dot-2-wrapper">
+                        <div class="step-circle" id="dot-2">2</div>
+                        <span class="step-label">Thông tin thẻ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body px-4 pb-4 pt-0">
+                @using (Html.BeginForm("ThemNganHang", "TaiKhoan_65131708", FormMethod.Post, new { id = "formAddBank" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div id="step1" class="step-content active">
+                        <div class="text-center mb-4">
+                            <p class="text-muted small">Vui lòng nhập chính xác thông tin như trên giấy tờ tùy thân để đảm bảo an toàn.</p>
+                        </div>
+                        <div class="form-group-clean">
+                            <label class="form-label-clean">Họ và tên chủ thẻ</label>
+                            <div class="input-wrapper-clean">
+                                <input type="text" name="AccountName" id="inputName" class="input-box-clean" placeholder="VD: NGUYEN VAN A" oninput="validateNameRealtime()">
+                                <i class="fa-regular fa-user icon-clean"></i>
+                            </div>
+                            <div class="error-msg" id="err-name"><i class="fa-solid fa-circle-exclamation"></i> Tên không hợp lệ</div>
+                        </div>
+                        <div class="form-group-clean">
+                            <label class="form-label-clean">Số CCCD / CMND</label>
+                            <div class="input-wrapper-clean">
+                                <input type="text" name="CCCD" id="inputCCCD" class="input-box-clean" placeholder="Nhập 9 hoặc 12 chữ số" maxlength="12" oninput="validateCCCDRealtime()">
+                                <i class="fa-regular fa-id-card icon-clean"></i>
+                            </div>
+                            <div class="error-msg" id="err-cccd"><i class="fa-solid fa-circle-exclamation"></i> CCCD phải là 9 hoặc 12 số</div>
+                        </div>
+                        <button type="button" class="btn-clean-primary mt-4" onclick="goToStep2()">
+                            Tiếp Tục <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div id="step2" class="step-content">
+                        <div class="form-group-clean">
+                            <label class="form-label-clean">Ngân hàng thụ hưởng</label>
+                            <div class="input-wrapper-clean">
+                                <select name="BankName" id="inputBank" class="input-box-clean" onchange="validateBankRealtime()">
+                                    <option value="">-- Chọn ngân hàng --</option>
+                                    @if (ViewBag.ListNganHang != null)
+                                    {
+                                        foreach (var bank in ViewBag.ListNganHang)
+                                        {
+                                            <option value="@bank.BankName">@bank.BankName</option>
+                                        }
+                                    }
+                                </select>
+                                <i class="fa-solid fa-building-columns icon-clean"></i>
+                            </div>
+                            <div class="error-msg" id="err-bank"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng chọn ngân hàng</div>
+                        </div>
+                        <div class="form-group-clean">
+                            <label class="form-label-clean">Chi Nhánh (Tỉnh/Thành)</label>
+                            <div class="input-wrapper-clean">
+                                <select name="Branch" id="inputBranch" class="input-box-clean" onchange="validateBranchRealtime()">
+                                    <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                                    @if (ViewBag.ListChiNhanh != null)
+                                    {
+                                        foreach (var branch in ViewBag.ListChiNhanh)
+                                        {
+                                            <option value="@branch.Branch">@branch.Branch</option>
+                                        }
+                                    }
+                                </select>
+                                <i class="fa-solid fa-map-location-dot icon-clean"></i>
+                            </div>
+                            <div class="error-msg" id="err-branch"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng chọn chi nhánh</div>
+                        </div>
+                        <div class="form-group-clean">
+                            <label class="form-label-clean">Số tài khoản / Số thẻ</label>
+                            <div class="input-wrapper-clean">
+                                <input type="text" name="AccountNumber" id="inputAccNum" class="input-box-clean" placeholder="Nhập số tài khoản" oninput="validateAccNumRealtime()">
+                                <i class="fa-regular fa-credit-card icon-clean"></i>
+                            </div>
+                            <div class="error-msg" id="err-accnum"><i class="fa-solid fa-circle-exclamation"></i> Số tài khoản chỉ chứa số (min 6 số)</div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <button type="button" class="btn-clean-back" onclick="backToStep1()">
+                                    <i class="fa-solid fa-arrow-left"></i>
+                                </button>
+                            </div>
+                            <div class="col-8">
+                                @* --- NÚT SUBMIT ĐÃ CÓ ID ĐỂ JS ĐIỀU KHIỂN --- *@
+                                <button type="submit" id="btn-confirm-add" class="btn-clean-primary" onclick="return finalSubmitCheck(event)">
+                                    <i class="fa-solid fa-check me-2"></i> Hoàn Thành
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* =============================================== *@
+@* PHẦN SCRIPT LOGIC MỚI             *@
+@* =============================================== *@
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var isProcessing = false;
+
+    $(document).ready(function () {
+        setTimeout(function () {
+            $('.toast-animated-wrapper').fadeOut(500);
+        }, 4000);
+
+        $('#inputName').on('input', function() {
+            this.value = this.value.toUpperCase();
+            validateNameRealtime();
+        });
+    });
+
+    // --- LOGIC TOGGLE (Giữ nguyên) ---
+    function handleToggleClick(event, cardId, toggleId, currentState) {
+        if (isProcessing) return;
+        if (event) { event.preventDefault(); event.stopPropagation(); }
+        if (currentState === true) return;
+
+        isProcessing = true;
+        var $checkbox = $('#' + toggleId);
+        var $textSpan = $('#text-' + cardId);
+        var nextState = !currentState;
+
+        $('.switch input[type="checkbox"]').prop('checked', false);
+        $('.toggle-text').text("Đặt mặc định").removeClass('toggle-active').css('color', '#64748b');
+        $checkbox.prop('checked', true);
+        $textSpan.text("Đang lưu...").addClass('toggle-active').css('color', '#f59e0b');
+
+        $.ajax({
+            url: '/TaiKhoan_65131708/DatLamMacDinh',
+            type: 'POST',
+            data: { id: cardId, status: nextState },
+            success: function (res) {
+                if (res.success) {
+                    $textSpan.text("Thành công!").css('color', '#10b981');
+                    setTimeout(() => { window.location.href = window.location.href; }, 300);
+                } else {
+                    alert(res.message || "Lỗi hệ thống.");
+                    window.location.reload();
+                }
+            },
+            error: function () {
+                alert("Mất kết nối server.");
+                window.location.reload();
+            }
+        });
+    }
+
+    function confirmDelete(id) {
+        event.stopPropagation();
+        if (isProcessing) return;
+        if (confirm("Xóa vĩnh viễn thẻ này?")) {
+            location.href = "/TaiKhoan_65131708/XoaNganHang/" + id;
+        }
+    }
+
+    // --- VALIDATE (Giữ nguyên) ---
+    function validateNameRealtime() {
+        var val = $("#inputName").val();
+        var regex = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂưăạảấầẩẫậắằẳặẹẻẽềềểỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
+        if (val.trim() === "" || !regex.test(val)) {
+            $("#err-name").addClass("show"); $("#inputName").addClass("is-invalid"); return false;
+        } else {
+            $("#err-name").removeClass("show"); $("#inputName").removeClass("is-invalid"); return true;
+        }
+    }
+    function validateCCCDRealtime() {
+        var input = document.getElementById("inputCCCD");
+        // Restrict to numbers only
+        input.value = input.value.replace(/[^0-9]/g, '');
+        
+        var val = input.value;
+        // Check length 9 or 12
+        if (val.length !== 9 && val.length !== 12) {
+            $("#err-cccd").addClass("show"); $("#inputCCCD").addClass("is-invalid"); return false;
+        } else {
+            $("#err-cccd").removeClass("show"); $("#inputCCCD").removeClass("is-invalid"); return true;
+        }
+    }
+    function validateBankRealtime() {
+        if ($("#inputBank").val() === "") { $("#err-bank").addClass("show"); $("#inputBank").addClass("is-invalid"); return false; }
+        else { $("#err-bank").removeClass("show"); $("#inputBank").removeClass("is-invalid"); return true; }
+    }
+    function validateBranchRealtime() {
+        if ($("#inputBranch").val() === "") { $("#err-branch").addClass("show"); $("#inputBranch").addClass("is-invalid"); return false; }
+        else { $("#err-branch").removeClass("show"); $("#inputBranch").removeClass("is-invalid"); return true; }
+    }
+    function validateAccNumRealtime() {
+        var input = document.getElementById("inputAccNum");
+        // Restrict to numbers only
+        input.value = input.value.replace(/[^0-9]/g, '');
+
+        var val = input.value;
+        // Check min 6, max 15 (User req: Max 15)
+        if (val.length < 6 || val.length > 15) { 
+            $("#err-accnum").text("Số tài khoản phải từ 6 đến 15 số");
+            $("#err-accnum").addClass("show"); 
+            $("#inputAccNum").addClass("is-invalid"); 
+            return false; 
+        }
+        else { 
+            $("#err-accnum").removeClass("show"); 
+            $("#inputAccNum").removeClass("is-invalid"); 
+            return true; 
+        }
+    }
+
+    function goToStep2() {
+        if (validateNameRealtime() && validateCCCDRealtime()) {
+            $("#step1").removeClass("active"); $("#step2").addClass("active");
+            $("#dot-1-wrapper").removeClass("active").addClass("completed");
+            $("#dot-1").html('<i class="fa fa-check"></i>');
+            $("#dot-2-wrapper").addClass("active");
+        }
+    }
+    function backToStep1() {
+        $("#step2").removeClass("active"); $("#step1").addClass("active");
+        $("#dot-2-wrapper").removeClass("active");
+        $("#dot-1-wrapper").removeClass("completed").addClass("active");
+        $("#dot-1").text('1');
+    }
+
+    // =======================================================
+    // QUAN TRỌNG: HÀM NÀY ĐÃ ĐƯỢC VIẾT LẠI ĐỂ DÙNG AJAX
+    // =======================================================
+    function finalSubmitCheck(e) {
+        // 1. Chặn luôn hành vi submit mặc định để tránh ra trang trắng JSON
+        e.preventDefault();
+
+        // 2. Validate dữ liệu
+        if (!validateBankRealtime() || !validateBranchRealtime() || !validateAccNumRealtime()) {
+            return false;
+        }
+
+        // 3. Khóa nút & Hiển thị Loading
+        var btn = document.getElementById("btn-confirm-add");
+        var originalText = btn.innerHTML; // Lưu lại text cũ phòng khi lỗi
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i> Đang xử lý...';
+        btn.style.opacity = "0.7";
+        btn.style.pointerEvents = "none";
+
+        // 4. Lấy dữ liệu từ form
+        var formData = new FormData(document.getElementById('formAddBank'));
+
+        // 5. Gửi AJAX thủ công
+        $.ajax({
+            url: '@Url.Action("ThemNganHang", "TaiKhoan_65131708")', // URL Controller
+            type: 'POST',
+            data: formData,
+            processData: false, // Bắt buộc khi dùng FormData
+            contentType: false, // Bắt buộc khi dùng FormData
+            success: function (res) {
+                if (res.success) {
+                    // Nếu thành công -> Reload trang
+                    window.location.reload();
+                } else {
+                    // Nếu Server trả về lỗi (ví dụ: thẻ đã tồn tại)
+                    alert(res.message || "Có lỗi xảy ra khi thêm thẻ.");
+                    resetButtonState(btn);
+                }
+            },
+            error: function () {
+                alert("Không thể kết nối đến server.");
+                resetButtonState(btn);
+            }
+        });
+
+        return false;
+    }
+
+    // Hàm phụ để khôi phục nút nếu Ajax lỗi
+    function resetButtonState(btn) {
+        btn.innerHTML = '<i class="fa-solid fa-check me-2"></i> Hoàn Thành';
+        btn.style.opacity = "1";
+        btn.style.pointerEvents = "auto";
+    }
+
+    function resetModal() {
+        document.getElementById("formAddBank").reset();
+        backToStep1();
+        $(".is-invalid").removeClass("is-invalid");
+        $(".error-msg").removeClass("show");
+
+        // Reset nút submit về trạng thái ban đầu
+        var btn = document.getElementById("btn-confirm-add");
+        if(btn) resetButtonState(btn);
+    }
+</script>
+@functions {
+    public string FormatCardNumber(string number)
+    {
+        if (string.IsNullOrEmpty(number)) return "0000 0000 0000 0000";
+        var d = new string(number.Where(char.IsDigit).ToArray());
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < d.Length; i++)
+        {
+            if (i > 0 && i % 4 == 0) sb.Append(" ");
+            sb.Append(d[i]);
+        }
+        return sb.ToString();
+    }
+}

@@ -1,0 +1,204 @@
+﻿@using Project_65131708.Models
+@using System.Text.RegularExpressions
+@model Project_65131708.Models.DonHang
+
+@{
+    // --- ✅ 1. LOGIC FORMART MÃ HÓA ĐƠN ---
+    string maHoaDon = "HD" + Model.DonHangID.ToString("D5");
+
+    ViewBag.Title = "Xóa đơn hàng";
+    string currentUserRole = Session["UserRole"] as string;
+
+    if (currentUserRole == "Admin")
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+}
+
+<style>
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - TRANG XÓA ĐƠN HÀNG ⭐🌙 */
+    /* ========================================================= */
+
+    /* 1. Tiêu đề chính */
+    [data-theme="dark"] h2.text-danger {
+        color: #ff5252 !important; /* Đỏ sáng */
+        text-shadow: 0 0 10px rgba(255, 82, 82, 0.4);
+    }
+
+    /* 2. Alert (Cảnh báo) */
+    [data-theme="dark"] .alert-warning {
+        background-color: #332b00 !important; /* Vàng tối */
+        color: #ffecb3 !important; /* Chữ vàng sáng */
+        border: 1px solid #665c00;
+    }
+
+    /* 3. Card Thông tin */
+    [data-theme="dark"] .card {
+        background-color: #1e1e1e !important;
+        border-color: #333;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="dark"] .card-title {
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] hr {
+        border-color: #444 !important;
+    }
+
+    /* 4. Thông tin chi tiết (Labels & Values) */
+    [data-theme="dark"] dt {
+        color: #b0b0b0 !important; /* Xám sáng cho nhãn */
+    }
+
+    [data-theme="dark"] dd {
+        color: #ffffff !important; /* Trắng cho giá trị */
+    }
+
+    [data-theme="dark"] .text-danger.fw-bold {
+        color: #ff5252 !important; /* Tổng tiền đỏ sáng */
+        text-shadow: 0 0 5px rgba(255, 82, 82, 0.3);
+    }
+
+    /* 5. Chi tiết sản phẩm */
+    [data-theme="dark"] h6 {
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .text-muted {
+        color: #b0b0b0 !important;
+    }
+
+    /* 6. Nút Hủy/Quay lại */
+    [data-theme="dark"] .btn-secondary {
+        background-color: #4b5563;
+        border-color: #374151;
+        color: #ffffff;
+    }
+
+        [data-theme="dark"] .btn-secondary:hover {
+            background-color: #6b7280;
+        }
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-danger mb-3">
+        @* ✅ ĐÃ SỬA: Format mã đơn hàng thành HD + 5 số (VD: HD00015) *@
+        <i class="fa fa-trash"></i> Xóa đơn hàng @string.Format("HD{0:D5}", Model.DonHangID)
+    </h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="alert alert-warning">
+        <strong>Bạn có chắc muốn xóa đơn hàng này?</strong><br />
+        Hành động này không thể hoàn tác.
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Thông tin đơn hàng</h5>
+            <hr />
+
+            @* ✅ PHẦN THÔNG TIN *@
+            <dl class="row">
+                <dt class="col-sm-3">Người đặt</dt>
+                <dd class="col-sm-9">
+                    @(Model.User?.Username ?? "Không xác định")
+                </dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9">
+                    @(Model.User?.Email ?? "Không có")
+                </dd>
+
+                <dt class="col-sm-3">Số điện thoại</dt>
+                <dd class="col-sm-9">
+                    @(Model.User?.SDT ?? Model.SoDienThoai ?? "Không có")
+                </dd>
+
+                <dt class="col-sm-3">Ngày đặt hàng</dt>
+                <dd class="col-sm-9">@Model.NgayDatHang.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9"><span class="badge bg-info text-dark">@Model.TrangThai</span></dd>
+
+                <dt class="col-sm-3">Phương thức thanh toán</dt>
+                <dd class="col-sm-9">@Model.PhuongThucTT</dd>
+
+                <dt class="col-sm-3">Địa chỉ giao</dt>
+                <dd class="col-sm-9">@Model.DiaChiGiao</dd>
+
+                <dt class="col-sm-3">Tổng tiền</dt>
+                <dd class="col-sm-9 text-danger fw-bold">
+                    @String.Format("{0:N0} đ", Model.TongTien)
+                </dd>
+
+                <dt class="col-sm-3">Ghi chú</dt>
+                <dd class="col-sm-9">@Model.GhiChu</dd>
+            </dl>
+            <div class="card-body p-4">
+                @foreach (var item in Model.DonHang_ChiTiet)
+                {
+                    // Lấy thông tin an toàn, nếu NguyenLieu bị null thì dùng tên/ảnh mặc định
+                    string tenNguyenLieu = item.NguyenLieu?.TenNguyenLieu ?? "(Không có tên)";
+                    string hinhAnh = item.NguyenLieu?.HinhAnh;
+
+                    string imagePath = string.IsNullOrEmpty(hinhAnh)
+                        ? "/Images/default-image.png"
+                        : $"/Images/NguyenLieu/{hinhAnh}";
+
+                    <div class="row g-3 mb-3 align-items-center">
+                        <div class="col-auto">
+                            <img src="@imagePath" alt="@tenNguyenLieu" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;" />
+                        </div>
+
+                        <div class="col">
+                            <h6 class="mb-1">@tenNguyenLieu</h6>
+                            <p class="text-muted mb-1">Số lượng: @item.SoLuong</p>
+                        </div>
+
+                        <div class="col-auto text-end">
+                            <div>Tổng tiền hàng:</div>
+                            <span class="text-danger fw-bold">@string.Format("{0:N0}", item.GiaBanLucDatHang) đ</span>
+                        </div>
+
+                        <div class="col-auto text-end">
+                            <div>Phí vận chuyển:</div>
+                            <div class="fw-bold text-danger"><span id="shipping-fee-display">30.000 đ</span></div>
+                        </div>
+                    </div>
+                    <hr />
+                }
+            </div>
+        </div>
+
+        @* ✅ PHẦN NÚT BẤM *@
+        <div class="text-center p-3">
+            @using (Html.BeginForm("Delete", "QuanLyDonHang_65131708", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.DonHangID)
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa fa-trash"></i> Xóa đơn hàng
+                </button>
+                <a href="@Url.Action("AdminIndex", "QuanLyDonHang_65131708")" class="btn btn-secondary ms-2">
+                    <i class="fa fa-arrow-left"></i> Hủy và quay lại
+                </a>
+            }
+        </div>
+    </div>
+</div>

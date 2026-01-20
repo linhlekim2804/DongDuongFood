@@ -1,0 +1,952 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="QLKDNLTPDD_65131708Model.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="BgHT">
+    <Key>
+      <PropertyRef Name="MaBgHT" />
+    </Key>
+    <Property Name="MaBgHT" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ConversationID" Type="bigint" Nullable="false" />
+    <Property Name="DuLieuBgHT" Type="nvarchar(max)" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CongThuc">
+    <Key>
+      <PropertyRef Name="CongThucID" />
+    </Key>
+    <Property Name="CongThucID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="MonAnID" Type="bigint" Nullable="false" />
+    <Property Name="BuocSo" Type="int" Nullable="false" />
+    <Property Name="MoTa" Type="nvarchar(max)" Nullable="false" />
+  </EntityType>
+  <EntityType Name="ChatConversations">
+    <Key>
+      <PropertyRef Name="ConversationId" />
+    </Key>
+    <Property Name="ConversationId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserId" Type="bigint" Nullable="false" />
+    <Property Name="AssignedPosterId" Type="bigint" />
+    <Property Name="HasHumanResponded" Type="bit" Nullable="false" />
+    <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+    <Property Name="UpdatedAt" Type="datetime" Nullable="false" />
+    <Property Name="LastUserMessageAt" Type="datetime" />
+    <Property Name="LastHumanMessageAt" Type="datetime" />
+  </EntityType>
+  <EntityType Name="ChatMessages">
+    <Key>
+      <PropertyRef Name="MessageId" />
+    </Key>
+    <Property Name="MessageId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ConversationId" Type="bigint" Nullable="false" />
+    <Property Name="UserId" Type="bigint" Nullable="false" />
+    <Property Name="SenderRole" Type="nvarchar" MaxLength="20" Nullable="false" />
+    <Property Name="PayloadJson" Type="nvarchar(max)" />
+    <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="DanhGia">
+    <Key>
+      <PropertyRef Name="DanhGiaID" />
+    </Key>
+    <Property Name="DanhGiaID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="SoSao" Type="int" />
+    <Property Name="NoiDung" Type="nvarchar(max)" />
+    <Property Name="NgayDanhGia" Type="datetime" />
+    <Property Name="HinhAnhURL" Type="nvarchar" MaxLength="255" />
+    <Property Name="MonAnID" Type="bigint" />
+    <Property Name="NguyenLieuID" Type="bigint" />
+    <Property Name="TrangThai" Type="int" />
+    <Property Name="GhiChuKiemDuyet" Type="nvarchar" MaxLength="255" />
+    <Property Name="PhanHoiTuAdmin" Type="nvarchar(max)" />
+    <Property Name="NgayPhanHoi" Type="datetime" />
+    <Property Name="NguoiPhanHoiID" Type="bigint" />
+  </EntityType>
+  <EntityType Name="DanhMucNguyenLieu">
+    <Key>
+      <PropertyRef Name="DanhMucID" />
+    </Key>
+    <Property Name="DanhMucID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenDanhMuc" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="Icon" Type="nvarchar" MaxLength="50" />
+    <Property Name="ParentID" Type="bigint" />
+    <Property Name="IsDeleted" Type="bit" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="DmChiNhanh">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Branch" Type="nvarchar" MaxLength="200" Nullable="false" />
+  </EntityType>
+  <EntityType Name="DmNganHang">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="BankName" Type="nvarchar" MaxLength="100" Nullable="false" />
+  </EntityType>
+  <EntityType Name="DonHang">
+    <Key>
+      <PropertyRef Name="DonHangID" />
+    </Key>
+    <Property Name="DonHangID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="TenNguoiNhan" Type="nvarchar" MaxLength="100" />
+    <Property Name="SoDienThoai" Type="nvarchar" MaxLength="20" />
+    <Property Name="NgayDatHang" Type="datetime" />
+    <Property Name="TongTien" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="TrangThai" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="PhuongThucTT" Type="nvarchar" MaxLength="50" />
+    <Property Name="DiaChiGiao" Type="nvarchar" MaxLength="255" />
+    <Property Name="PhiShip" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="DaXoaNguoiDung" Type="bit" />
+    <Property Name="GhiChu" Type="nvarchar(max)" />
+    <Property Name="MaVanDon" Type="nvarchar" MaxLength="50" />
+    <Property Name="DonViVanChuyen" Type="nvarchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="DonHang_ChiTiet">
+    <Key>
+      <PropertyRef Name="ChiTietID" />
+    </Key>
+    <Property Name="ChiTietID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="DonHangID" Type="bigint" Nullable="false" />
+    <Property Name="NguyenLieuID" Type="bigint" Nullable="false" />
+    <Property Name="PhanLoaiID" Type="bigint" />
+    <Property Name="SoLuong" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+    <Property Name="GiaBanLucDatHang" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+    <Property Name="GiaGoc" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="KhuyenMaiID" Type="bigint" />
+    <Property Name="DaDanhGia" Type="bit" Nullable="false" />
+  </EntityType>
+  <EntityType Name="GioHang">
+    <Key>
+      <PropertyRef Name="GioHangID" />
+    </Key>
+    <Property Name="GioHangID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" />
+    <Property Name="PhiShip" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+  </EntityType>
+  <EntityType Name="GioHang_ChiTiet">
+    <Key>
+      <PropertyRef Name="ChiTietGioHangID" />
+    </Key>
+    <Property Name="ChiTietGioHangID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="GioHangID" Type="bigint" Nullable="false" />
+    <Property Name="NguyenLieuID" Type="bigint" Nullable="false" />
+    <Property Name="PhanLoaiID" Type="bigint" />
+    <Property Name="SoLuong" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="GiaLucThem" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+  </EntityType>
+  <EntityType Name="KhuyenMai">
+    <Key>
+      <PropertyRef Name="KhuyenMaiID" />
+    </Key>
+    <Property Name="KhuyenMaiID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="NguyenLieuID" Type="bigint" Nullable="false" />
+    <Property Name="TenChuongTrinh" Type="nvarchar" MaxLength="100" />
+    <Property Name="TiLeGiamGia" Type="int" />
+    <Property Name="GiaSauGiam" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="NgayBatDau" Type="datetime" Nullable="false" />
+    <Property Name="NgayKetThuc" Type="datetime" Nullable="false" />
+    <Property Name="SoLuongGioiHan" Type="int" />
+    <Property Name="SoLuongDaBan" Type="int" />
+  </EntityType>
+  <EntityType Name="LoaiMon">
+    <Key>
+      <PropertyRef Name="LoaiMonID" />
+    </Key>
+    <Property Name="LoaiMonID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenLoai" Type="nvarchar" MaxLength="50" Nullable="false" />
+  </EntityType>
+  <EntityType Name="MonAn">
+    <Key>
+      <PropertyRef Name="MonAnID" />
+    </Key>
+    <Property Name="MonAnID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenMon" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="MoTa" Type="nvarchar(max)" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+    <Property Name="MucDoID" Type="int" />
+    <Property Name="LoaiMonID" Type="int" />
+    <Property Name="LuotXem" Type="int" />
+    <Property Name="ThoiGianNau" Type="int" />
+    <Property Name="NguoiTaoID" Type="bigint" />
+    <Property Name="TrangThai" Type="int" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="MonAn_NguyenLieu">
+    <Key>
+      <PropertyRef Name="MonAnID" />
+      <PropertyRef Name="NguyenLieuID" />
+    </Key>
+    <Property Name="MonAnID" Type="bigint" Nullable="false" />
+    <Property Name="NguyenLieuID" Type="bigint" Nullable="false" />
+    <Property Name="SoLuong" Type="decimal" Precision="10" Scale="2" />
+  </EntityType>
+  <EntityType Name="MucDo">
+    <Key>
+      <PropertyRef Name="MucDoID" />
+    </Key>
+    <Property Name="MucDoID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenMucDo" Type="nvarchar" MaxLength="50" Nullable="false" />
+  </EntityType>
+  <EntityType Name="NguyenLieu">
+    <Key>
+      <PropertyRef Name="NguyenLieuID" />
+    </Key>
+    <Property Name="NguyenLieuID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenNguyenLieu" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="MoTa" Type="nvarchar(max)" />
+    <Property Name="DonVi" Type="nvarchar" MaxLength="20" />
+    <Property Name="Gia" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="GiaCu" Type="decimal" Precision="10" Scale="2" />
+    <Property Name="DanhMucID" Type="bigint" Nullable="false" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+    <Property Name="SoLuong" Type="int" />
+    <Property Name="LuotXem" Type="int" />
+    <Property Name="LuotMua" Type="int" />
+    <Property Name="IsDeleted" Type="bit" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="PasswordResetTokens">
+    <Key>
+      <PropertyRef Name="TokenID" />
+    </Key>
+    <Property Name="TokenID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="Token" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Expiration" Type="datetime" Nullable="false" />
+    <Property Name="IsUsed" Type="bit" Nullable="false" />
+    <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+  </EntityType>
+  <EntityType Name="PhanLoai">
+    <Key>
+      <PropertyRef Name="PhanLoaiID" />
+    </Key>
+    <Property Name="PhanLoaiID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="NguyenLieuID" Type="bigint" Nullable="false" />
+    <Property Name="TenPhanLoai" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Gia" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+    <Property Name="SoLuongTon" Type="int" Nullable="false" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="Roles">
+    <Key>
+      <PropertyRef Name="RoleID" />
+    </Key>
+    <Property Name="RoleID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="RoleName" Type="nvarchar" MaxLength="20" Nullable="false" />
+    <Property Name="Description" Type="nvarchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="SoThich">
+    <Key>
+      <PropertyRef Name="MaST" />
+    </Key>
+    <Property Name="MaST" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="SPYeuThich" Type="nvarchar(max)" />
+    <Property Name="DanhMucYeuThich" Type="nvarchar" MaxLength="500" />
+    <Property Name="GiaTriTB" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="NgayMuaCuoi" Type="datetime" />
+    <Property Name="TinhTrangSK" Type="nvarchar(max)" />
+    <Property Name="HanCheChe" Type="nvarchar(max)" />
+    <Property Name="LoaiMonYeuThich" Type="nvarchar" MaxLength="500" />
+    <Property Name="TanSuatMua" Type="int" />
+    <Property Name="NgayTao" Type="datetime" Nullable="false" />
+    <Property Name="NgayCapNhat" Type="datetime" />
+  </EntityType>
+  <EntityType Name="TinTuc">
+    <Key>
+      <PropertyRef Name="TinTucID" />
+    </Key>
+    <Property Name="TinTucID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TieuDe" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="MoTaNgan" Type="nvarchar" MaxLength="1000" />
+    <Property Name="NoiDung" Type="nvarchar(max)" Nullable="false" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+    <Property Name="Slug" Type="varchar" MaxLength="255" Nullable="false" />
+    <Property Name="NguoiDangID" Type="bigint" />
+    <Property Name="NgayDang" Type="datetime" Nullable="false" />
+    <Property Name="NgayCapNhat" Type="datetime" />
+    <Property Name="LuotXem" Type="int" Nullable="false" />
+    <Property Name="TrangThai" Type="int" Nullable="false" />
+    <Property Name="IsNoiBat" Type="bit" Nullable="false" />
+    <Property Name="MetaTitle" Type="nvarchar" MaxLength="255" />
+    <Property Name="MetaDescription" Type="nvarchar" MaxLength="500" />
+  </EntityType>
+  <EntityType Name="TuViPham">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TuKhoa" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="LoaiTu" Type="nvarchar" MaxLength="50" />
+    <Property Name="MucDo" Type="int" />
+    <Property Name="ThayTheBang" Type="nvarchar" MaxLength="100" />
+    <Property Name="NgayTao" Type="datetime" />
+  </EntityType>
+  <EntityType Name="ThongBao">
+    <Key>
+      <PropertyRef Name="ThongBaoID" />
+    </Key>
+    <Property Name="ThongBaoID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" />
+    <Property Name="DonHangID" Type="bigint" />
+    <Property Name="TieuDe" Type="nvarchar" MaxLength="200" Nullable="false" />
+    <Property Name="NoiDung" Type="nvarchar" MaxLength="255" />
+    <Property Name="LoaiThongBao" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="DaDoc" Type="bit" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" />
+    <Property Name="LienKet" Type="nvarchar" MaxLength="500" />
+  </EntityType>
+  <EntityType Name="UserBankAccounts">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="bigint" Nullable="false" />
+    <Property Name="HoTenThat" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="CCCD" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="BankName" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="AccountNumber" Type="varchar" MaxLength="50" Nullable="false" />
+    <Property Name="AccountName" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Branch" Type="nvarchar" MaxLength="200" />
+    <Property Name="IsDefault" Type="bit" Nullable="false" />
+    <Property Name="CreatedDate" Type="datetime" />
+  </EntityType>
+  <EntityType Name="Users">
+    <Key>
+      <PropertyRef Name="UserID" />
+    </Key>
+    <Property Name="UserID" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Username" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="Password" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="Email" Type="nvarchar" MaxLength="100" />
+    <Property Name="RoleID" Type="int" />
+    <Property Name="NgayTao" Type="datetime" />
+    <Property Name="HoTen" Type="nvarchar" MaxLength="100" />
+    <Property Name="NgaySinh" Type="date" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+    <Property Name="SDT" Type="nvarchar" MaxLength="20" />
+    <Property Name="DiaChi" Type="nvarchar" MaxLength="255" />
+    <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" />
+    <Property Name="IsActive" Type="bit" />
+  </EntityType>
+  <Association Name="FK__CongThuc__MonAnI__74AE54BC">
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="1" />
+    <End Role="CongThuc" Type="Self.CongThuc" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="MonAn">
+        <PropertyRef Name="MonAnID" />
+      </Principal>
+      <Dependent Role="CongThuc">
+        <PropertyRef Name="MonAnID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__DanhGia__MonAnID__339FAB6E">
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="0..1" />
+    <End Role="DanhGia" Type="Self.DanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="MonAn">
+        <PropertyRef Name="MonAnID" />
+      </Principal>
+      <Dependent Role="DanhGia">
+        <PropertyRef Name="MonAnID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__DanhGia__NguyenL__3493CFA7">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="0..1" />
+    <End Role="DanhGia" Type="Self.DanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="DanhGia">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__DanhGia__UserID__32AB8735">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="DanhGia" Type="Self.DanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="DanhGia">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__DanhMucNg__Paren__44FF419A">
+    <End Role="DanhMucNguyenLieu" Type="Self.DanhMucNguyenLieu" Multiplicity="0..1" />
+    <End Role="DanhMucNguyenLieu1" Type="Self.DanhMucNguyenLieu" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="DanhMucNguyenLieu">
+        <PropertyRef Name="DanhMucID" />
+      </Principal>
+      <Dependent Role="DanhMucNguyenLieu1">
+        <PropertyRef Name="ParentID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__DonHang__UserID__7C4F7684">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="DonHang" Type="Self.DonHang" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="DonHang">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__KhuyenMai__Nguye__5FB337D6">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="KhuyenMai" Type="Self.KhuyenMai" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="KhuyenMai">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__MonAn__LoaiMonID__6D0D32F4">
+    <End Role="LoaiMon" Type="Self.LoaiMon" Multiplicity="0..1" />
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="LoaiMon">
+        <PropertyRef Name="LoaiMonID" />
+      </Principal>
+      <Dependent Role="MonAn">
+        <PropertyRef Name="LoaiMonID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__MonAn__MucDoID__6C190EBB">
+    <End Role="MucDo" Type="Self.MucDo" Multiplicity="0..1" />
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="MucDo">
+        <PropertyRef Name="MucDoID" />
+      </Principal>
+      <Dependent Role="MonAn">
+        <PropertyRef Name="MucDoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__MonAn__NguoiTaoI__6B24EA82">
+    <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="MonAn">
+        <PropertyRef Name="NguoiTaoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__MonAn_Ngu__MonAn__70DDC3D8">
+    <End Role="MonAn" Type="Self.MonAn" Multiplicity="1" />
+    <End Role="MonAn_NguyenLieu" Type="Self.MonAn_NguyenLieu" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="MonAn">
+        <PropertyRef Name="MonAnID" />
+      </Principal>
+      <Dependent Role="MonAn_NguyenLieu">
+        <PropertyRef Name="MonAnID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__MonAn_Ngu__Nguye__71D1E811">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="1" />
+    <End Role="MonAn_NguyenLieu" Type="Self.MonAn_NguyenLieu" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="MonAn_NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__NguyenLie__DanhM__5812160E">
+    <End Role="DanhMucNguyenLieu" Type="Self.DanhMucNguyenLieu" Multiplicity="1" />
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="DanhMucNguyenLieu">
+        <PropertyRef Name="DanhMucID" />
+      </Principal>
+      <Dependent Role="NguyenLieu">
+        <PropertyRef Name="DanhMucID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__ThongBao__UserID__151B244E">
+    <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+    <End Role="ThongBao" Type="Self.ThongBao" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ThongBao">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Users__RoleID__4D94879B">
+    <End Role="Roles" Type="Self.Roles" Multiplicity="0..1" />
+    <End Role="Users" Type="Self.Users" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Roles">
+        <PropertyRef Name="RoleID" />
+      </Principal>
+      <Dependent Role="Users">
+        <PropertyRef Name="RoleID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_BgHT_Conversations">
+    <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="BgHT" Type="Self.BgHT" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ChatConversations">
+        <PropertyRef Name="ConversationId" />
+      </Principal>
+      <Dependent Role="BgHT">
+        <PropertyRef Name="ConversationID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ChatConv_Poster">
+    <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+    <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ChatConversations">
+        <PropertyRef Name="AssignedPosterId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ChatConv_User">
+    <End Role="Users" Type="Self.Users" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ChatConversations">
+        <PropertyRef Name="UserId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ChatMsg_Conversation">
+    <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="ChatMessages" Type="Self.ChatMessages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ChatConversations">
+        <PropertyRef Name="ConversationId" />
+      </Principal>
+      <Dependent Role="ChatMessages">
+        <PropertyRef Name="ConversationId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ChatMsg_User">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="ChatMessages" Type="Self.ChatMessages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ChatMessages">
+        <PropertyRef Name="UserId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DanhGia_NguoiPhanHoi">
+    <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+    <End Role="DanhGia" Type="Self.DanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="DanhGia">
+        <PropertyRef Name="NguoiPhanHoiID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DonHangChiTiet_DonHang">
+    <End Role="DonHang" Type="Self.DonHang" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="DonHang_ChiTiet" Type="Self.DonHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="DonHang">
+        <PropertyRef Name="DonHangID" />
+      </Principal>
+      <Dependent Role="DonHang_ChiTiet">
+        <PropertyRef Name="DonHangID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DonHangChiTiet_KhuyenMai">
+    <End Role="KhuyenMai" Type="Self.KhuyenMai" Multiplicity="0..1" />
+    <End Role="DonHang_ChiTiet" Type="Self.DonHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="KhuyenMai">
+        <PropertyRef Name="KhuyenMaiID" />
+      </Principal>
+      <Dependent Role="DonHang_ChiTiet">
+        <PropertyRef Name="KhuyenMaiID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DonHangChiTiet_NguyenLieu">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="1" />
+    <End Role="DonHang_ChiTiet" Type="Self.DonHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="DonHang_ChiTiet">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DonHangChiTiet_PhanLoai">
+    <End Role="PhanLoai" Type="Self.PhanLoai" Multiplicity="0..1" />
+    <End Role="DonHang_ChiTiet" Type="Self.DonHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="PhanLoai">
+        <PropertyRef Name="PhanLoaiID" />
+      </Principal>
+      <Dependent Role="DonHang_ChiTiet">
+        <PropertyRef Name="PhanLoaiID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHang_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="GioHang" Type="Self.GioHang" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="GioHang">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHangChiTiet_GioHang">
+    <End Role="GioHang" Type="Self.GioHang" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="GioHang_ChiTiet" Type="Self.GioHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="GioHang">
+        <PropertyRef Name="GioHangID" />
+      </Principal>
+      <Dependent Role="GioHang_ChiTiet">
+        <PropertyRef Name="GioHangID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHangChiTiet_NguyenLieu">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="1" />
+    <End Role="GioHang_ChiTiet" Type="Self.GioHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="GioHang_ChiTiet">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHangChiTiet_PhanLoai">
+    <End Role="PhanLoai" Type="Self.PhanLoai" Multiplicity="0..1" />
+    <End Role="GioHang_ChiTiet" Type="Self.GioHang_ChiTiet" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="PhanLoai">
+        <PropertyRef Name="PhanLoaiID" />
+      </Principal>
+      <Dependent Role="GioHang_ChiTiet">
+        <PropertyRef Name="PhanLoaiID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_PasswordResetTokens_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="PasswordResetTokens" Type="Self.PasswordResetTokens" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="PasswordResetTokens">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_PhanLoai_NguyenLieu">
+    <End Role="NguyenLieu" Type="Self.NguyenLieu" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="PhanLoai" Type="Self.PhanLoai" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NguyenLieu">
+        <PropertyRef Name="NguyenLieuID" />
+      </Principal>
+      <Dependent Role="PhanLoai">
+        <PropertyRef Name="NguyenLieuID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SoThich_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="SoThich" Type="Self.SoThich" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="SoThich">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_TinTuc_NguoiDang">
+    <End Role="Users" Type="Self.Users" Multiplicity="0..1" />
+    <End Role="TinTuc" Type="Self.TinTuc" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="TinTuc">
+        <PropertyRef Name="NguoiDangID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ThongBao_DonHang">
+    <End Role="DonHang" Type="Self.DonHang" Multiplicity="0..1" />
+    <End Role="ThongBao" Type="Self.ThongBao" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="DonHang">
+        <PropertyRef Name="DonHangID" />
+      </Principal>
+      <Dependent Role="ThongBao">
+        <PropertyRef Name="DonHangID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_UserBankAccounts_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="UserBankAccounts" Type="Self.UserBankAccounts" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="UserBankAccounts">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Function Name="ThongKe_DoanhThuLoiNhuan" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="ReportType" Type="nvarchar" Mode="In" />
+    <Parameter Name="NgayBatDau" Type="date" Mode="In" />
+    <Parameter Name="NgayKetThuc" Type="date" Mode="In" />
+    <Parameter Name="Nam" Type="int" Mode="In" />
+  </Function>
+  <Function Name="TimKiemMonAnNguyenLieu" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="TuKhoa" Type="nvarchar" Mode="In" />
+  </Function>
+  <EntityContainer Name="QLKDNLTPDD_65131708ModelStoreContainer">
+    <EntitySet Name="BgHT" EntityType="Self.BgHT" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="CongThuc" EntityType="Self.CongThuc" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ChatConversations" EntityType="Self.ChatConversations" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ChatMessages" EntityType="Self.ChatMessages" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DanhGia" EntityType="Self.DanhGia" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DanhMucNguyenLieu" EntityType="Self.DanhMucNguyenLieu" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DmChiNhanh" EntityType="Self.DmChiNhanh" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DmNganHang" EntityType="Self.DmNganHang" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DonHang" EntityType="Self.DonHang" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="DonHang_ChiTiet" EntityType="Self.DonHang_ChiTiet" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="GioHang" EntityType="Self.GioHang" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="GioHang_ChiTiet" EntityType="Self.GioHang_ChiTiet" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="KhuyenMai" EntityType="Self.KhuyenMai" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="LoaiMon" EntityType="Self.LoaiMon" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="MonAn" EntityType="Self.MonAn" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="MonAn_NguyenLieu" EntityType="Self.MonAn_NguyenLieu" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="MucDo" EntityType="Self.MucDo" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="NguyenLieu" EntityType="Self.NguyenLieu" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="PasswordResetTokens" EntityType="Self.PasswordResetTokens" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="PhanLoai" EntityType="Self.PhanLoai" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Roles" EntityType="Self.Roles" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SoThich" EntityType="Self.SoThich" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="TinTuc" EntityType="Self.TinTuc" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="TuViPham" EntityType="Self.TuViPham" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ThongBao" EntityType="Self.ThongBao" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="UserBankAccounts" EntityType="Self.UserBankAccounts" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK__CongThuc__MonAnI__74AE54BC" Association="Self.FK__CongThuc__MonAnI__74AE54BC">
+      <End Role="MonAn" EntitySet="MonAn" />
+      <End Role="CongThuc" EntitySet="CongThuc" />
+    </AssociationSet>
+    <AssociationSet Name="FK__DanhGia__MonAnID__339FAB6E" Association="Self.FK__DanhGia__MonAnID__339FAB6E">
+      <End Role="MonAn" EntitySet="MonAn" />
+      <End Role="DanhGia" EntitySet="DanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK__DanhGia__NguyenL__3493CFA7" Association="Self.FK__DanhGia__NguyenL__3493CFA7">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="DanhGia" EntitySet="DanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK__DanhGia__UserID__32AB8735" Association="Self.FK__DanhGia__UserID__32AB8735">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="DanhGia" EntitySet="DanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK__DanhMucNg__Paren__44FF419A" Association="Self.FK__DanhMucNg__Paren__44FF419A">
+      <End Role="DanhMucNguyenLieu" EntitySet="DanhMucNguyenLieu" />
+      <End Role="DanhMucNguyenLieu1" EntitySet="DanhMucNguyenLieu" />
+    </AssociationSet>
+    <AssociationSet Name="FK__DonHang__UserID__7C4F7684" Association="Self.FK__DonHang__UserID__7C4F7684">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="DonHang" EntitySet="DonHang" />
+    </AssociationSet>
+    <AssociationSet Name="FK__KhuyenMai__Nguye__5FB337D6" Association="Self.FK__KhuyenMai__Nguye__5FB337D6">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="KhuyenMai" EntitySet="KhuyenMai" />
+    </AssociationSet>
+    <AssociationSet Name="FK__MonAn__LoaiMonID__6D0D32F4" Association="Self.FK__MonAn__LoaiMonID__6D0D32F4">
+      <End Role="LoaiMon" EntitySet="LoaiMon" />
+      <End Role="MonAn" EntitySet="MonAn" />
+    </AssociationSet>
+    <AssociationSet Name="FK__MonAn__MucDoID__6C190EBB" Association="Self.FK__MonAn__MucDoID__6C190EBB">
+      <End Role="MucDo" EntitySet="MucDo" />
+      <End Role="MonAn" EntitySet="MonAn" />
+    </AssociationSet>
+    <AssociationSet Name="FK__MonAn__NguoiTaoI__6B24EA82" Association="Self.FK__MonAn__NguoiTaoI__6B24EA82">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="MonAn" EntitySet="MonAn" />
+    </AssociationSet>
+    <AssociationSet Name="FK__MonAn_Ngu__MonAn__70DDC3D8" Association="Self.FK__MonAn_Ngu__MonAn__70DDC3D8">
+      <End Role="MonAn" EntitySet="MonAn" />
+      <End Role="MonAn_NguyenLieu" EntitySet="MonAn_NguyenLieu" />
+    </AssociationSet>
+    <AssociationSet Name="FK__MonAn_Ngu__Nguye__71D1E811" Association="Self.FK__MonAn_Ngu__Nguye__71D1E811">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="MonAn_NguyenLieu" EntitySet="MonAn_NguyenLieu" />
+    </AssociationSet>
+    <AssociationSet Name="FK__NguyenLie__DanhM__5812160E" Association="Self.FK__NguyenLie__DanhM__5812160E">
+      <End Role="DanhMucNguyenLieu" EntitySet="DanhMucNguyenLieu" />
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+    </AssociationSet>
+    <AssociationSet Name="FK__ThongBao__UserID__151B244E" Association="Self.FK__ThongBao__UserID__151B244E">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="ThongBao" EntitySet="ThongBao" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Users__RoleID__4D94879B" Association="Self.FK__Users__RoleID__4D94879B">
+      <End Role="Roles" EntitySet="Roles" />
+      <End Role="Users" EntitySet="Users" />
+    </AssociationSet>
+    <AssociationSet Name="FK_BgHT_Conversations" Association="Self.FK_BgHT_Conversations">
+      <End Role="ChatConversations" EntitySet="ChatConversations" />
+      <End Role="BgHT" EntitySet="BgHT" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ChatConv_Poster" Association="Self.FK_ChatConv_Poster">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="ChatConversations" EntitySet="ChatConversations" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ChatConv_User" Association="Self.FK_ChatConv_User">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="ChatConversations" EntitySet="ChatConversations" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ChatMsg_Conversation" Association="Self.FK_ChatMsg_Conversation">
+      <End Role="ChatConversations" EntitySet="ChatConversations" />
+      <End Role="ChatMessages" EntitySet="ChatMessages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ChatMsg_User" Association="Self.FK_ChatMsg_User">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="ChatMessages" EntitySet="ChatMessages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DanhGia_NguoiPhanHoi" Association="Self.FK_DanhGia_NguoiPhanHoi">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="DanhGia" EntitySet="DanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DonHangChiTiet_DonHang" Association="Self.FK_DonHangChiTiet_DonHang">
+      <End Role="DonHang" EntitySet="DonHang" />
+      <End Role="DonHang_ChiTiet" EntitySet="DonHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DonHangChiTiet_KhuyenMai" Association="Self.FK_DonHangChiTiet_KhuyenMai">
+      <End Role="KhuyenMai" EntitySet="KhuyenMai" />
+      <End Role="DonHang_ChiTiet" EntitySet="DonHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DonHangChiTiet_NguyenLieu" Association="Self.FK_DonHangChiTiet_NguyenLieu">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="DonHang_ChiTiet" EntitySet="DonHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DonHangChiTiet_PhanLoai" Association="Self.FK_DonHangChiTiet_PhanLoai">
+      <End Role="PhanLoai" EntitySet="PhanLoai" />
+      <End Role="DonHang_ChiTiet" EntitySet="DonHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHang_Users" Association="Self.FK_GioHang_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="GioHang" EntitySet="GioHang" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHangChiTiet_GioHang" Association="Self.FK_GioHangChiTiet_GioHang">
+      <End Role="GioHang" EntitySet="GioHang" />
+      <End Role="GioHang_ChiTiet" EntitySet="GioHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHangChiTiet_NguyenLieu" Association="Self.FK_GioHangChiTiet_NguyenLieu">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="GioHang_ChiTiet" EntitySet="GioHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHangChiTiet_PhanLoai" Association="Self.FK_GioHangChiTiet_PhanLoai">
+      <End Role="PhanLoai" EntitySet="PhanLoai" />
+      <End Role="GioHang_ChiTiet" EntitySet="GioHang_ChiTiet" />
+    </AssociationSet>
+    <AssociationSet Name="FK_PasswordResetTokens_Users" Association="Self.FK_PasswordResetTokens_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="PasswordResetTokens" EntitySet="PasswordResetTokens" />
+    </AssociationSet>
+    <AssociationSet Name="FK_PhanLoai_NguyenLieu" Association="Self.FK_PhanLoai_NguyenLieu">
+      <End Role="NguyenLieu" EntitySet="NguyenLieu" />
+      <End Role="PhanLoai" EntitySet="PhanLoai" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SoThich_Users" Association="Self.FK_SoThich_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="SoThich" EntitySet="SoThich" />
+    </AssociationSet>
+    <AssociationSet Name="FK_TinTuc_NguoiDang" Association="Self.FK_TinTuc_NguoiDang">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="TinTuc" EntitySet="TinTuc" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ThongBao_DonHang" Association="Self.FK_ThongBao_DonHang">
+      <End Role="DonHang" EntitySet="DonHang" />
+      <End Role="ThongBao" EntitySet="ThongBao" />
+    </AssociationSet>
+    <AssociationSet Name="FK_UserBankAccounts_Users" Association="Self.FK_UserBankAccounts_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="UserBankAccounts" EntitySet="UserBankAccounts" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

@@ -1,0 +1,418 @@
+﻿@model IEnumerable<Project_65131708.Models.DanhGia>
+
+@{
+    ViewBag.Title = "Lịch sử đánh giá";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+}
+
+<style>
+    :root {
+        --primary-green: #2d6a4f;
+        --primary-light: #40916c;
+        --soft-green: #d8f3dc;
+        --text-dark: #081c15;
+        --text-gray: #52665e;
+        --bg-light: #f8fcf9;
+        --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.05);
+        --shadow-hover: 0 15px 35px rgba(45, 106, 79, 0.15);
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-top: 20px;
+    }
+
+    .page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+        color: var(--text-gray);
+        font-size: 1rem;
+    }
+
+    /* Review Card */
+    .review-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+
+    .review-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid rgba(45, 106, 79, 0.05);
+        box-shadow: var(--shadow-soft);
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+    }
+
+    .review-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+        border-color: rgba(45, 106, 79, 0.15);
+    }
+
+    /* Card Header: Product Info */
+    .card-header-custom {
+        padding: 20px;
+        background: linear-gradient(to right, #ffffff, #fbfdfc);
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .product-thumb {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        flex-shrink: 0;
+    }
+
+    .product-details {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .product-type {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+        margin-bottom: 5px;
+    }
+
+    .type-monan {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .type-nguyenlieu {
+        background-color: var(--soft-green);
+        color: var(--dark-green);
+    }
+
+    .product-link {
+        display: block;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 0.2s;
+    }
+
+    .product-link:hover {
+        color: var(--primary-light);
+    }
+
+    /* Card Body */
+    .card-body-custom {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .rating-wrapper {
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .star-rating {
+        color: #ffc107;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+    }
+
+    .review-date {
+        font-size: 0.8rem;
+        color: #999;
+        font-weight: 500;
+    }
+
+    .review-content-box {
+        background-color: #f8fcf9;
+        border-radius: 12px;
+        padding: 15px;
+        font-style: italic;
+        color: var(--text-dark);
+        line-height: 1.6;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        position: relative;
+    }
+    
+    .review-content-box::before {
+        content: '"';
+        font-family: serif;
+        font-size: 3rem;
+        color: rgba(45, 106, 79, 0.1);
+        position: absolute;
+        top: -10px;
+        left: 10px;
+        pointer-events: none;
+    }
+
+    /* Customer Image */
+    .customer-photo-wrapper {
+        margin-top: auto;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        height: 180px;
+        width: 100%;
+    }
+
+    .customer-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .review-card:hover .customer-photo {
+        transform: scale(1.05);
+    }
+
+    .photo-tag {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.6);
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        backdrop-filter: blur(4px);
+    }
+
+    /* Card Footer: Actions */
+    .card-footer-custom {
+        padding: 15px 20px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        background: #fff;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #eee;
+        color: var(--text-gray);
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-edit:hover {
+        background-color: #fff3cd;
+        border-color: #ffc107;
+        color: #856404;
+    }
+
+    .btn-delete:hover {
+        background-color: #ffebee;
+        border-color: #ffcdd2;
+        color: #c62828;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .btn-cta {
+        background: var(--primary-green);
+        color: #fff;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 10px 20px rgba(45, 106, 79, 0.2);
+        transition: all 0.3s;
+        display: inline-block;
+        margin-top: 20px;
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(45, 106, 79, 0.3);
+        color: #fff;
+        background: var(--primary-light);
+    }
+
+    /* Alert Styling */
+    .alert-custom {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="page-header">
+        <h1 class="page-title">@ViewBag.Title</h1>
+        <p class="page-subtitle">Chia sẻ trải nghiệm của bạn giúp cộng đồng tốt hơn mỗi ngày</p>
+    </div>
+
+    @* Notifications *@
+    @if (TempData["ReviewSuccess"] != null)
+    {
+        <div class="alert alert-success alert-custom mb-5">
+            <i class="bi bi-check-circle-fill me-3 fs-5"></i> @TempData["ReviewSuccess"]
+        </div>
+    }
+    @if (TempData["ReviewError"] != null)
+    {
+        <div class="alert alert-danger alert-custom mb-5">
+            <i class="bi bi-exclamation-triangle-fill me-3 fs-5"></i> @TempData["ReviewError"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-star"></i>
+                </div>
+                <h3 class="mb-3" style="font-family: 'Playfair Display', serif; font-weight: 700; color: var(--text-dark);">Chưa có đánh giá nào</h3>
+                <p class="text-muted mb-4">Bạn chưa viết đánh giá nào. Hãy mua sắm và chia sẻ cảm nhận của bạn ngay!</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="@Url.Action("Index", "CongThuc_65131708")" class="btn-cta">Khám Phá Món Ăn</a>
+                    <a href="@Url.Action("Index", "SanPham_65131708")" class="btn-cta" style="background: #1b4332;">Mua Nguyên Liệu</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="review-grid">
+            @foreach (var item in Model)
+            {
+                <div class="review-card">
+                    @* Header *@
+                    <div class="card-header-custom">
+                        @if (item.MonAn != null)
+                        {
+                            <img src="@Url.Content("~/Images/" + item.MonAn.HinhAnh)" class="product-thumb" alt="@item.MonAn.TenMon" onerror="this.src='https://via.placeholder.com/60'" />
+                            <div class="product-details">
+                                <span class="product-type type-monan">Món Ăn</span>
+                                <a href="@Url.Action("Details", "CongThuc_65131708", new { id = item.MonAnID, area = "User_65131708" })" class="product-link">
+                                    @item.MonAn.TenMon
+                                </a>
+                            </div>
+                        }
+                        else if (item.NguyenLieu != null)
+                        {
+                            <img src="@Url.Content("~/Images/NguyenLieu/" + item.NguyenLieu.HinhAnh)" class="product-thumb" alt="@item.NguyenLieu.TenNguyenLieu" onerror="this.src='https://via.placeholder.com/60'" />
+                            <div class="product-details">
+                                <span class="product-type type-nguyenlieu">Nguyên Liệu</span>
+                                <a href="@Url.Action("Details", "SanPham_65131708", new { id = item.NguyenLieuID, area = "User_65131708" })" class="product-link">
+                                    @item.NguyenLieu.TenNguyenLieu
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="product-thumb bg-light d-flex align-items-center justify-content-center">
+                                <i class="bi bi-question-lg text-muted"></i>
+                            </div>
+                            <div class="product-details">
+                                <span class="text-muted small">Sản phẩm không tồn tại</span>
+                            </div>
+                        }
+                    </div>
+
+                    @* Body *@
+                    <div class="card-body-custom">
+                        <div class="rating-wrapper">
+                            <div class="star-rating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= item.SoSao)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star" style="color: #e0e0e0;"></i>
+                                    }
+                                }
+                            </div>
+                            <div class="review-date">
+                                <i class="bi bi-clock me-1"></i> @(item.NgayDanhGia.HasValue ? item.NgayDanhGia.Value.ToString("dd/MM/yyyy") : "")
+                            </div>
+                        </div>
+
+                        <div class="review-content-box">
+                            @item.NoiDung
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(item.HinhAnhURL))
+                        {
+                            <div class="customer-photo-wrapper">
+                                <img src="@Url.Content("~/Images/Reviews/" + item.HinhAnhURL)" class="customer-photo" alt="Ảnh review" />
+                                <div class="photo-tag"><i class="bi bi-camera me-1"></i>Ảnh thực tế</div>
+                            </div>
+                        }
+                    </div>
+
+                    @* Footer *@
+                    <div class="card-footer-custom">
+                        <a href="@Url.Action("Edit", "DanhGia_65131708", new { id = item.DanhGiaID })" class="btn-action btn-edit" title="Chỉnh sửa">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="@Url.Action("Delete", "DanhGia_65131708", new { id = item.DanhGiaID })" class="btn-action btn-delete" title="Xóa">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

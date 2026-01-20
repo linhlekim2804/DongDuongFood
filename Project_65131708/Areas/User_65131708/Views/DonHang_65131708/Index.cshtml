@@ -1,0 +1,896 @@
+﻿@model IEnumerable<Project_65131708.Models.DonHang>
+@{
+    ViewBag.Title = "Lịch Sử Đơn Hàng";
+    string currentUserRole = Session["UserRole"] as string;
+
+    if (currentUserRole == "Admin")
+    {
+        Layout = "~/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+
+    // Trạng thái hiện tại
+    string currentFilter = ViewBag.CurrentFilter as string ?? "Tất cả";
+
+    // Danh sách trạng thái
+    var statuses = new List<string> {
+        "Tất cả", "Chờ xác nhận", "Vận chuyển", "Chờ giao hàng",
+        "Hoàn thành", "Đã hủy", "Trả hàng/Hoàn tiền"
+    };
+    
+    // Helper: Check if user has reviewed a product
+    var db = new Project_65131708.Models.QLKDNLTPDD_65131708Entities();
+    long? currentUserId = Session["UserID"] as long?;
+    
+    Func<long?, bool> DaReviewNguyenLieu = (nguyenLieuId) =>
+    {
+        if (!currentUserId.HasValue || !nguyenLieuId.HasValue) return false;
+        return db.DanhGias.Any(dg => dg.UserID == currentUserId.Value && dg.NguyenLieuID == nguyenLieuId.Value);
+    };
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    .status-nav {
+        display: flex;
+        justify-content: space-between;
+        padding: 0;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #ddd;
+        background-color: #fff;
+        border-radius: 8px 8px 0 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,.05);
+    }
+
+    .status-item {
+        flex-grow: 1;
+        text-align: center;
+        list-style: none;
+        padding: 15px 10px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.2s, border-bottom 0.2s;
+        color: #666;
+        border-bottom: 3px solid transparent;
+        text-decoration: none;
+    }
+
+        .status-item:hover {
+            color: #f60;
+        }
+
+        .status-item.active {
+            color: #ff471a;
+            border-bottom: 3px solid #ff471a;
+            font-weight: 600;
+        }
+
+    .order-card {
+        margin-bottom: 20px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+    }
+
+    .order-header-custom {
+        padding: 15px 20px;
+        border-bottom: 1px dashed #eee;
+        background-color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .order-status-right {
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    .order-item-detail {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        background-color: #fcfcfc;
+    }
+
+    .order-summary-footer {
+        padding: 15px 20px;
+        background-color: #fff;
+        text-align: right;
+    }
+
+    .final-amount {
+        font-size: 1.4em;
+        color: #ff471a;
+        margin-left: 10px;
+    }
+
+    .status-chờ-xác-nhận {
+        color: #ff9900;
+    }
+
+    .status-icon {
+        margin-right: 5px;
+    }
+
+    /* ✅ CSS MỚI CHO PHÂN TRANG */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .custom-pagination {
+        display: flex;
+        list-style: none;
+        padding: 0;
+        gap: 5px;
+    }
+
+    .page-btn {
+        padding: 8px 16px;
+        border: 1px solid #dee2e6;
+        background-color: #fff;
+        color: #0d6efd;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+        .page-btn:hover {
+            background-color: #e9ecef;
+            color: #0a58ca;
+        }
+
+        .page-btn.active {
+            background-color: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+        }
+
+        .page-btn.disabled {
+            color: #6c757d;
+            pointer-events: none;
+            background-color: #fff;
+            border-color: #dee2e6;
+        }
+
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - LỊCH SỬ ĐƠN HÀNG ⭐🌙 */
+    /* ========================================================= */
+
+    [data-theme="dark"] .status-nav {
+        background-color: #1e1e1e !important;
+        border-bottom-color: #333;
+        box-shadow: 0 2px 4px rgba(255, 255, 255, 0.05);
+    }
+
+    [data-theme="dark"] .status-item {
+        color: #b0b0b0;
+    }
+
+        [data-theme="dark"] .status-item:hover,
+        [data-theme="dark"] .status-item.active {
+            color: #ff6e40;
+            text-shadow: 0 0 8px rgba(255, 110, 64, 0.4);
+            border-bottom-color: #ff6e40;
+        }
+
+    [data-theme="dark"] .input-group {
+        background-color: #1e1e1e !important;
+    }
+
+        [data-theme="dark"] .input-group input {
+            background-color: #1e1e1e !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="dark"] .input-group span i {
+            color: #e0e0e0;
+        }
+
+    [data-theme="dark"] .order-card {
+        background-color: #1e1e1e !important;
+        border-color: #333;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="dark"] .order-header-custom {
+        background-color: #252525 !important;
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .fw-bold.text-dark {
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .fw-bold.text-primary {
+        color: #00e676 !important;
+        text-shadow: 0 0 5px rgba(0, 230, 118, 0.5);
+    }
+
+    [data-theme="dark"] .order-item-detail {
+        background-color: #1e1e1e !important;
+        border-bottom-color: #333;
+    }
+
+    [data-theme="dark"] h6 {
+        color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .text-muted {
+        color: #b0b0b0 !important;
+    }
+
+    [data-theme="dark"] .text-danger.fw-bold {
+        color: #ff5252 !important;
+        text-shadow: 0 0 5px rgba(255, 82, 82, 0.3);
+    }
+
+    [data-theme="dark"] .order-summary-footer {
+        background-color: #252525 !important;
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .final-amount {
+        color: #ff6e40 !important;
+        text-shadow: 0 0 8px rgba(255, 110, 64, 0.4);
+    }
+
+    [data-theme="dark"] .page-btn {
+        background-color: #2d2d2d;
+        border-color: #444;
+        color: #e0e0e0;
+    }
+
+        [data-theme="dark"] .page-btn:hover {
+            background-color: #3d3d3d;
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .page-btn.active {
+            background-color: #00e676;
+            color: #000000;
+            border-color: #00e676;
+            box-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+        }
+
+    [data-theme="dark"] h3 {
+        color: #ffffff !important;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    /* ========================================================= */
+    /* 🌟 REVIEW MODAL STYLING 🌟 */
+    /* ========================================================= */
+    #reviewModal .modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+    }
+
+    #reviewModal .modal-header {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        padding: 20px 30px;
+    }
+
+    #reviewModal .modal-title {
+        color: white !important;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+    }
+
+    #reviewModal .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+        opacity: 0.8;
+    }
+
+    #reviewModal .btn-close:hover {
+        opacity: 1;
+    }
+
+    #modalStarRating i {
+        font-size: 2.5rem;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: inline-block;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    #modalStarRating i.bi-star-fill {
+        color: #ffc107;
+        filter: drop-shadow(0 0 5px rgba(255, 193, 7, 0.4));
+    }
+
+    #modalContent {
+        background-color: #f8f9fa;
+        border-left: 4px solid #198754;
+        padding: 20px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #495057;
+        position: relative;
+    }
+
+    #modalContent::before {
+        content: '"';
+        font-family: serif;
+        font-size: 4rem;
+        position: absolute;
+        top: -10px;
+        left: 10px;
+        color: rgba(25, 135, 84, 0.1);
+        pointer-events: none;
+    }
+
+    #modalResponse {
+        background-color: #e8f5e9;
+        border-radius: 12px;
+        transition: transform 0.3s;
+    }
+
+    #modalResponse:hover {
+        transform: translateY(-2px);
+    }
+
+    [data-theme="dark"] #reviewModal .modal-content {
+        background-color: #2d2d2d;
+        color: #e0e0e0;
+    }
+    
+    [data-theme="dark"] #reviewModal .modal-header {
+        background: linear-gradient(135deg, #0f5132 0%, #157347 100%);
+    }
+
+    [data-theme="dark"] #modalContent {
+        background-color: #383838;
+        color: #e0e0e0;
+        border-left-color: #20c997;
+    }
+    
+    [data-theme="dark"] #modalContent::before {
+        color: rgba(32, 201, 151, 0.1);
+    }
+
+    [data-theme="dark"] #modalResponse {
+        background-color: rgba(25, 135, 84, 0.2);
+    }
+    
+    [data-theme="dark"] #modalDate {
+        color: #adb5bd !important;
+    }
+    
+    [data-theme="dark"] .text-dark {
+        color: #e0e0e0 !important;
+    }
+</style>
+
+<div class="container my-5">
+    <h3 class="">📜 Lịch Sử Đơn Hàng Của Bạn</h3>
+
+    @* === 1. THANH TRẠNG THÁI === *@
+    @* === 1. THANH TRẠNG THÁI === *@
+    <div class="status-nav d-none d-md-flex">
+        @foreach (var status in statuses)
+        {
+            <a href="@Url.Action("Index", new { filter = status })" class="status-item @(status == currentFilter ? "active" : "")">
+                @status
+            </a>
+        }
+    </div>
+
+    @* --- THÔNG BÁO --- *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mt-3">@TempData["ErrorMessage"]</div>
+    }
+
+    @* === 2. DANH SÁCH SẢN PHẨM ĐÃ MUA (SHOPEE STYLE) === *@
+    <div id="order-list-container">
+        @if (Model != null && Model.Any())
+        {
+            // FLATTEN: Lấy tất cả sản phẩm từ tất cả đơn hàng
+            var allPurchasedProducts = Model
+                .Where(d => d.DonHang_ChiTiet != null)
+                .SelectMany(d => d.DonHang_ChiTiet.Select(item => new {
+                    DonHang = d,
+                    ChiTiet = item
+                }))
+                .OrderByDescending(x => x.DonHang.NgayDatHang)
+                .ToList();
+
+            foreach (var productItem in allPurchasedProducts)
+            {
+                var donHang = productItem.DonHang;
+                var item = productItem.ChiTiet;
+
+                // === LOGIC ẢNH & PHÂN LOẠI ===
+                string tenPhanLoaiHienThi = "";
+                decimal giaGocThamKhao = 0;
+                string rawImage = item.NguyenLieu.HinhAnh;
+
+                if (item.PhanLoai != null)
+                {
+                    tenPhanLoaiHienThi = item.PhanLoai.TenPhanLoai;
+                    giaGocThamKhao = item.PhanLoai.Gia;
+                    if (!string.IsNullOrEmpty(item.PhanLoai.HinhAnh))
+                    {
+                        rawImage = item.PhanLoai.HinhAnh;
+                    }
+                }
+                else
+                {
+                    tenPhanLoaiHienThi = item.NguyenLieu.DonVi;
+                    giaGocThamKhao = item.NguyenLieu.Gia ?? 0;
+                }
+
+                string finalImagePath = "";
+                if (!string.IsNullOrEmpty(rawImage) && rawImage.StartsWith("~/"))
+                {
+                    finalImagePath = Url.Content(rawImage);
+                }
+                else
+                {
+                    string imgName = string.IsNullOrEmpty(rawImage) ? "placeholder.png" : rawImage;
+                    finalImagePath = Url.Content("~/Images/NguyenLieu/" + imgName);
+                }
+
+                bool coGiamGia = item.GiaBanLucDatHang < giaGocThamKhao;
+                decimal thanhTien = item.GiaBanLucDatHang * item.SoLuong;
+
+                // Status styling
+                string statusBadge = "";
+                string statusIcon = "";
+                switch (donHang.TrangThai)
+                {
+                    case "Hoàn thành":
+                        statusBadge = "bg-success bg-opacity-10 text-success";
+                        statusIcon = "bi-check-circle-fill";
+                        break;
+                    case "Đã hủy":
+                        statusBadge = "bg-danger bg-opacity-10 text-danger";
+                        statusIcon = "bi-x-circle-fill";
+                        break;
+                    case "Chờ xác nhận":
+                        statusBadge = "bg-warning bg-opacity-10 text-warning";
+                        statusIcon = "bi-clock-fill";
+                        break;
+                    default:
+                        statusBadge = "bg-primary bg-opacity-10 text-primary";
+                        statusIcon = "bi-box-seam";
+                        break;
+                }
+
+                @* === BALANCED DESIGN CARD === *@
+                <div class="card border-0 shadow-sm mb-3" style="transition: transform 0.2s, box-shadow 0.2s;"
+                     onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'"
+                     onmouseout="this.style.transform=''; this.style.boxShadow=''">
+                    
+                    @* CARD HEADER *@
+                    <div class="card-header bg-white border-bottom py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge @statusBadge px-3 py-2">
+                                <i class="@statusIcon me-1"></i>@donHang.TrangThai
+                            </span>
+                            <a href="@Url.Action("Details", "DonHang_65131708", new { area = "User_65131708", id = donHang.DonHangID })" 
+                               class="text-decoration-none text-muted small">
+                                <i class="bi bi-receipt-cutoff me-1"></i>HD@(donHang.DonHangID.ToString("D5"))
+                            </a>
+                        </div>
+                    </div>
+
+                    @* CARD BODY *@
+                    <div class="card-body p-4">
+                        <div class="row">
+                            @* LEFT COLUMN: PRODUCT INFO *@
+                            <div class="col-lg-7 mb-3 mb-lg-0">
+                                <div class="d-flex gap-3">
+                                    @* PRODUCT IMAGE *@
+                                    <div class="flex-shrink-0">
+                                        <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = item.NguyenLieuID })">
+                                            <div class="position-relative rounded overflow-hidden shadow-sm" style="width: 110px; height: 110px;">
+                                                <img src="@finalImagePath"
+                                                     alt="@item.NguyenLieu.TenNguyenLieu"
+                                                     class="w-100 h-100"
+                                                     style="object-fit: cover; transition: transform 0.3s;"
+                                                     onerror="this.src='@Url.Content("~/Images/placeholder.png")'"
+                                                     onmouseover="this.style.transform='scale(1.1)'"
+                                                     onmouseout="this.style.transform='scale(1)'">
+                                                @* QUANTITY BADGE *@
+                                                <div class="position-absolute bottom-0 end-0 m-2">
+                                                    <span class="badge bg-dark bg-opacity-75 rounded-pill">x@(item.SoLuong)</span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+
+                                    @* PRODUCT DETAILS *@
+                                    <div class="flex-grow-1">
+                                        <a href="@Url.Action("Details", "SanPham_65131708", new { area = "User_65131708", id = item.NguyenLieuID })" 
+                                           class="text-decoration-none">
+                                            <h6 class="fw-semibold text-dark mb-2" style="line-height: 1.4;">
+                                                @item.NguyenLieu.TenNguyenLieu
+                                            </h6>
+                                        </a>
+                                        
+                                        <div class="mb-2">
+                                            <span class="badge bg-light text-dark border">
+                                                <i class="bi bi-tag me-1"></i>@tenPhanLoaiHienThi
+                                            </span>
+                                        </div>
+
+                                        <div class="text-muted small">
+                                            <div class="mb-1">
+                                                <i class="bi bi-calendar3 me-1"></i>
+                                                @(donHang.NgayDatHang.HasValue ? donHang.NgayDatHang.Value.ToString("dd/MM/yyyy HH:mm") : "N/A")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* RIGHT COLUMN: PRICE & ACTIONS *@
+                            <div class="col-lg-5">
+                                <div class="row h-100">
+                                    @* PRICE SECTION *@
+                                    <div class="col-6 col-lg-12 mb-lg-3">
+                                        <div class="text-lg-end">
+                                            @if (coGiamGia)
+                                            {
+                                                <div class="text-muted text-decoration-line-through small">
+                                                    @giaGocThamKhao.ToString("N0")đ
+                                                </div>
+                                            }
+                                            <div class="text-primary fw-bold fs-5">@item.GiaBanLucDatHang.ToString("N0")đ</div>
+                                            <div class="text-muted small">
+                                                Tổng: <span class="text-dark fw-semibold">@thanhTien.ToString("N0")đ</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @* ACTION BUTTONS *@
+                                    <div class="col-6 col-lg-12">
+                                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                            @if (donHang.TrangThai == "Hoàn thành")
+                                            {
+                                                bool daReview = DaReviewNguyenLieu(item.NguyenLieuID);
+                                                if (!daReview)
+                                                {
+                                                    <a href="@Url.Action("Create", "DanhGia_65131708", new { area = "", nguyenLieuId = item.NguyenLieuID, chiTietID = item.ChiTietID })" 
+                                                       class="btn btn-sm btn-warning text-white rounded-pill px-3 fw-semibold shadow-sm"
+                                                       style="transition: all 0.2s;">
+                                                        <i class="bi bi-star-fill me-1"></i>Đánh giá
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold view-review-btn"
+                                                       style="border-width: 2px; transition: all 0.2s;"
+                                                       data-nguyen-lieu-id="@item.NguyenLieuID">
+                                                        <i class="bi bi-eye-fill me-1"></i>Xem đánh giá
+                                                    </button>
+                                                }
+                                            }
+                                            
+                                            @* MUA LẠI - THÊM VÀO GIỎ HÀNG *@
+                                            <form method="post" action="@Url.Action("ThemVaoGio", "GioHang_65131708", new { area = "" })" class="d-inline add-to-cart-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="nguyenLieuID" value="@item.NguyenLieuID" />
+                                                <input type="hidden" name="soLuong" value="@item.SoLuong" />
+                                                @if (item.PhanLoaiID.HasValue)
+                                                {
+                                                    <input type="hidden" name="phanLoaiID" value="@item.PhanLoaiID" />
+                                                }
+                                                <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                                                        style="border-width: 2px; transition: all 0.2s;">
+                                                    <i class="bi bi-cart-plus me-1"></i>Mua lại
+                                                </button>
+                                            </form>
+                                            
+                                            @* HỦY ĐƠN - CHỜ XÁC NHẬN *@
+                                            @if (donHang.TrangThai == "Chờ xác nhận")
+                                            {
+                                                <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold shadow-sm btn-khach-huy" data-id="@donHang.DonHangID"
+                                                        style="transition: all 0.2s;">
+                                                    <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                                                </button>
+                                            }
+                                            
+                                            <a href="@Url.Action("Details", "DonHang_65131708", new { area = "User_65131708", id = donHang.DonHangID })" 
+                                               class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold"
+                                               style="border-width: 2px; transition: all 0.2s;">
+                                                <i class="bi bi-file-text me-1"></i>Chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-warning text-center mt-4">
+                <i class="bi bi-box-seam me-2"></i> Không tìm thấy đơn hàng nào ở trạng thái **@currentFilter**.
+            </div>
+        }
+    </div>
+
+    @* ✅ 3. CONTAINER CHỨA NÚT PHÂN TRANG *@
+    <div id="pagination-placeholder" class="pagination-container"></div>
+
+</div>
+
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 bg-light">
+                <h5 class="modal-title fw-bold text-success">
+                    <i class="bi bi-star-fill me-2"></i>Đánh giá của bạn
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-3">
+                    <div id="modalStarRating" class="fs-1 text-warning mb-2"></div>
+                    <div id="modalDate" class="text-muted small"></div>
+                </div>
+                <div id="modalContent" class="p-3 bg-light rounded mb-3 fst-italic text-center"></div>
+                <div id="modalImage" class="text-center mb-3 d-none">
+                    <img src="" class="img-fluid rounded shadow-sm" style="max-height: 200px" />
+                </div>
+                
+                <div id="modalResponse" class="d-none mt-3 border-top pt-3">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-arrow-return-right text-primary me-2 mt-1"></i>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded w-100">
+                            <h6 class="fw-bold text-primary mb-1">Phản hồi từ cửa hàng</h6>
+                            <p class="mb-0 small text-dark" id="modalResponseContent"></p>
+                            <small class="text-muted mt-1 d-block" id="modalResponseDate"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // View Review Logic
+            $('.view-review-btn').click(function(e) {
+                e.preventDefault();
+                const btn = $(this);
+                const nguyenLieuId = btn.data('nguyen-lieu-id');
+                const originalHtml = btn.html();
+                
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+                
+                $.ajax({
+                    url: '@Url.Action("GetReviewDetail", "DanhGia_65131708", new { area = "" })',
+                    data: { nguyenLieuId: nguyenLieuId },
+                    success: function(res) {
+                        btn.prop('disabled', false).html(originalHtml);
+                        
+                        if (res.success) {
+                            const data = res.data;
+                            
+                            // Render stars
+                            let starsHtml = '';
+                            for(let i=1; i<=5; i++) {
+                                if(i <= data.soSao) starsHtml += '<i class="bi bi-star-fill mx-1"></i>';
+                                else starsHtml += '<i class="bi bi-star mx-1 text-secondary opacity-25"></i>';
+                            }
+                            $('#modalStarRating').html(starsHtml);
+                            
+                            $('#modalDate').text(data.ngayDanhGia);
+                            $('#modalContent').text(data.noiDung || "Không có nội dung");
+                            
+                            if (data.hinhAnh) {
+                                $('#modalImage img').attr('src', '/Images/Reviews/' + data.hinhAnh);
+                                $('#modalImage').removeClass('d-none');
+                            } else {
+                                $('#modalImage').addClass('d-none');
+                            }
+                            
+                            if (data.phanHoi) {
+                                $('#modalResponseContent').text(data.phanHoi);
+                                $('#modalResponseDate').text(data.ngayPhanHoi);
+                                $('#modalResponse').removeClass('d-none');
+                            } else {
+                                $('#modalResponse').addClass('d-none');
+                            }
+                            
+                            var myModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+                            myModal.show();
+                        } else {
+                            Swal.fire('Lỗi', res.message || 'Không tìm thấy đánh giá', 'error');
+                        }
+                    },
+                    error: function() {
+                        btn.prop('disabled', false).html(originalHtml);
+                        Swal.fire('Lỗi', 'Không thể kết nối đến server', 'error');
+                    }
+                });
+            });
+
+            // --- CẤU HÌNH PHÂN TRANG ---
+            var itemsPerPage = 5; // 5 sản phẩm mỗi trang
+            var $orderItems = $('.card.border-0.shadow-sm.mb-3');
+            var totalItems = $orderItems.length;
+            var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            if (totalItems > itemsPerPage) {
+                // Modern pagination HTML
+                var paginationHtml = '<nav aria-label="Order pagination"><ul class="pagination justify-content-center">';
+                paginationHtml += '<li class="page-item" id="btn-first"><a href="#" class="page-link"><i class="bi bi-chevron-double-left"></i></a></li>';
+                paginationHtml += '<li class="page-item" id="btn-prev"><a href="#" class="page-link"><i class="bi bi-chevron-left"></i></a></li>';
+                for (var i = 1; i <= totalPages; i++) {
+                    var activeClass = (i === 1) ? 'active' : '';
+                    paginationHtml += '<li class="page-item ' + activeClass + '"><a href="#" class="page-link page-btn" data-page="' + i + '">' + i + '</a></li>';
+                }
+                paginationHtml += '<li class="page-item" id="btn-next"><a href="#" class="page-link"><i class="bi bi-chevron-right"></i></a></li>';
+                paginationHtml += '<li class="page-item" id="btn-last"><a href="#" class="page-link"><i class="bi bi-chevron-double-right"></i></a></li>';
+                paginationHtml += '</ul></nav>';
+                paginationHtml += '<div class="text-center text-muted small mt-2">Trang <span id="current-page">1</span> / ' + totalPages + '</div>';
+
+                $('#pagination-placeholder').html(paginationHtml);
+
+                function showPage(pageNumber) {
+                    var start = (pageNumber - 1) * itemsPerPage;
+                    var end = start + itemsPerPage;
+                    $orderItems.hide();
+                    $orderItems.slice(start, end).show();
+
+                    $('.pagination .page-item').removeClass('active');
+                    $('.pagination .page-btn[data-page="' + pageNumber + '"]').parent().addClass('active');
+                    
+                    $('#btn-prev, #btn-first').toggleClass('disabled', pageNumber === 1);
+                    $('#btn-next, #btn-last').toggleClass('disabled', pageNumber === totalPages);
+                    $('#current-page').text(pageNumber);
+                }
+
+                showPage(1);
+                var currentPage = 1;
+
+                $(document).on('click', '.page-btn', function (e) {
+                    e.preventDefault();
+                    if ($(this).parent().hasClass('disabled')) return;
+                    var page = $(this).data('page');
+                    currentPage = page;
+                    showPage(page);
+                    $('html, body').animate({ scrollTop: $("#order-list-container").offset().top - 100 }, 300);
+                });
+
+                $('#btn-prev').click(function (e) {
+                    e.preventDefault();
+                    if (currentPage > 1) { currentPage--; showPage(currentPage); }
+                });
+
+                $('#btn-next').click(function (e) {
+                    e.preventDefault();
+                    if (currentPage < totalPages) { currentPage++; showPage(currentPage); }
+                });
+
+                $('#btn-first').click(function (e) {
+                    e.preventDefault();
+                    currentPage = 1;
+                    showPage(currentPage);
+                });
+
+                $('#btn-last').click(function (e) {
+                    e.preventDefault();
+                    currentPage = totalPages;
+                    showPage(currentPage);
+                });
+            }
+        });
+
+        $(document).ready(function () {
+            $('.btn-khach-huy').click(function () {
+                var donHangId = $(this).data('id');
+                var maDonHienThi = 'HD' + String(donHangId).padStart(5, '0');
+
+                Swal.fire({
+                    title: 'Tại sao bạn muốn hủy đơn hàng ' + maDonHienThi + '?',
+                    input: 'select',
+                    inputOptions: {
+                        'doiy': 'Đổi ý, không muốn mua nữa',
+                        'timthayrehon': 'Tìm thấy nơi khác rẻ hơn',
+                        'shipcao': 'Phí vận chuyển quá cao',
+                        'nhamlan': 'Đặt nhầm món/số lượng',
+                        'khac': 'Lý do khác'
+                    },
+                    inputPlaceholder: '--- Chọn lý do hủy đơn ---',
+                    showCancelButton: true,
+                    confirmButtonText: 'Xác nhận hủy',
+                    confirmButtonColor: '#d33',
+                    cancelButtonText: 'Không hủy nữa',
+                    inputValidator: (value) => {
+                        if (!value) { return 'Bạn cần chọn một lý do!' }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var reasonText = "";
+                        switch(result.value) {
+                            case 'doiy': reasonText = "Đổi ý, không muốn mua nữa"; break;
+                            case 'timthayrehon': reasonText = "Tìm thấy nơi khác rẻ hơn"; break;
+                            case 'shipcao': reasonText = "Phí vận chuyển quá cao"; break;
+                            case 'nhamlan': reasonText = "Đặt nhầm món/số lượng"; break;
+                            case 'khac': reasonText = "Lý do khác"; break;
+                            default: reasonText = result.value;
+                        }
+                        $.ajax({
+                            url: '@Url.Action("HuyDonHang", "DonHang_65131708")',
+                            type: 'POST',
+                            data: {
+                                id: donHangId,
+                                lyDo: reasonText,
+                                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                            },
+                            success: function (res) {
+                                if (res.success) {
+                                    Swal.fire({ title: 'Đã hủy!', text: res.message, icon: 'success' }).then(() => { location.reload(); });
+                                } else {
+                                    Swal.fire('Lỗi', res.message, 'error');
+                                }
+                            },
+                            error: function () {
+                                Swal.fire('Lỗi', 'Không thể kết nối đến server.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+
+        // === XỬ LÝ MUA LẠI - THÊM VÀO GIỎ HÀNG ===
+        $(document).on('submit', '.add-to-cart-form', function(e) {
+            e.preventDefault();
+            var $form = $(this);
+            var $btn = $form.find('button[type="submit"]');
+            var originalText = $btn.html();
+            
+            $btn.prop('disabled', true).html('<i class="bi bi-hourglass-split me-1"></i>Đang thêm...');
+            
+            // Serialize form data including AntiForgeryToken
+            var formData = $form.serialize();
+            
+            $.ajax({
+                url: $form.attr('action'),
+                type: 'POST',
+                data: formData,
+                dataType: 'json',
+                success: function(res) {
+                    if (res.success) {
+                        // Redirect to cart page immediately
+                        window.location.href = '@Url.Action("Index", "GioHang_65131708", new { area = "" })';
+                    } else {
+                        Swal.fire('Lỗi', res.message || 'Không thể thêm vào giỏ', 'error');
+                        $btn.prop('disabled', false).html(originalText);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('AJAX Error:', status, error, xhr.responseText);
+                    Swal.fire('Lỗi', 'Không thể kết nối đến server. Vui lòng thử lại.', 'error');
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+    </script>
+}

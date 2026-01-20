@@ -1,0 +1,460 @@
+﻿@model Project_65131708.Models.User
+
+@{
+    ViewBag.Title = "Tạo Người Dùng Mới";
+    Layout = null;
+}
+
+<style>
+    .pastel-scope {
+        --pastel-primary: #9D4EDD;
+        --pastel-light: #E0AAFF;
+        --pastel-bg-soft: #F3E5F5;
+        --pastel-text: #480CA8;
+        --pastel-white: #FFFFFF;
+        --pastel-shadow: rgba(157, 78, 221, 0.2);
+        padding: 10px;
+    }
+    .pastel-scope .form-title { color: var(--pastel-text); font-weight: 700; font-size: 1.5rem; margin-bottom: 20px; text-align: center; border-bottom: 2px dashed var(--pastel-light); padding-bottom: 10px; }
+    .pastel-scope .form-label { color: #5A189A !important; font-weight: 600 !important; margin-bottom: 5px; }
+    .pastel-scope .bi { color: var(--pastel-primary) !important; }
+    .pastel-scope .form-control, .pastel-scope .form-select { background-color: #FAFAFA !important; border: 2px solid #E9D5FF !important; color: #333 !important; border-radius: 12px !important; padding: 10px 15px; transition: all 0.3s ease; }
+    .pastel-scope .form-control:focus, .pastel-scope .form-select:focus { background-color: #fff !important; border-color: var(--pastel-primary) !important; box-shadow: 0 0 0 4px rgba(224, 170, 255, 0.3) !important; color: #000 !important; }
+    .pastel-scope h5.section-title { color: var(--pastel-primary) !important; font-family: 'Inter', sans-serif; font-weight: 600; margin-top: 15px; margin-bottom: 15px; }
+
+    .pastel-scope .avatar-ombre-container { width: 170px; height: 170px; padding: 4px; background: linear-gradient(45deg, #9D4EDD, #E0AAFF, #FF9A9E, #FECFEF); background-size: 300% 300%; border-radius: 50%; margin: 0 auto; position: relative; box-shadow: 0 8px 20px rgba(157, 78, 221, 0.4); animation: ombreAnim 4s ease infinite; }
+    @@keyframes ombreAnim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .pastel-scope #imagePreview { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #fff !important; object-fit: cover; background-color: #fff; cursor: pointer; transition: transform 0.3s ease; }
+    .pastel-scope #imagePreview:hover { transform: scale(1.02); }
+
+    .pastel-scope .btn-primary { background: linear-gradient(45deg, #9D4EDD, #C77DFF) !important; border: none !important; color: #fff !important; font-weight: 700; padding: 10px 30px; border-radius: 50px; box-shadow: 0 4px 15px rgba(157, 78, 221, 0.3); }
+    .pastel-scope .btn-primary:hover { background: linear-gradient(45deg, #7B2CBF, #9D4EDD) !important; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(157, 78, 221, 0.5); }
+    .pastel-scope .btn-outline-secondary { border-radius: 50px; padding: 10px 25px; border: 2px solid #E9D5FF; color: #7B2CBF; font-weight: 600; background: transparent; }
+    .pastel-scope .btn-outline-secondary:hover { background: #F3E5F5; border-color: #9D4EDD; }
+
+    .pastel-scope .password-wrapper { position: relative; }
+    .pastel-scope .btn-toggle-pass { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--pastel-primary); cursor: pointer; display: none; z-index: 10; }
+
+    /* Báo lỗi */
+    .is-invalid { border-color: #FF6B6B !important; background-color: #FFF5F5 !important; }
+    .realtime-error { font-size: 0.8rem; margin-top: 5px; font-weight: 600; color: #FF6B6B; display: none; }
+    /* Class lỗi mặc định của MVC */
+    .input-validation-error { border-color: #FF6B6B !important; background-color: #FFF5F5 !important; }
+</style>
+
+<div class="pastel-scope">
+
+    @using (Html.BeginForm("Create", "QuanLyNguoiDung_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "createForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.ErrorMessage
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="Username" class="form-label"><i class="bi bi-person-fill me-2"></i>Tên Đăng Nhập</label>
+                        @Html.EditorFor(model => model.Username, new { htmlAttributes = new { @class = "form-control", placeholder = "Ví dụ: user123", id = "usernameInput", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger small fw-bold" })
+                        <div id="usernameError" class="realtime-error">Tên đăng nhập đã tồn tại hoặc không hợp lệ.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Password" class="form-label"><i class="bi bi-key-fill me-2"></i>Mật Khẩu</label>
+                        <div class="password-wrapper">
+                            @Html.PasswordFor(model => model.Password, new { @class = "form-control", placeholder = "Tối thiểu 8 ký tự...", id = "passwordInput", required = "required" })
+                            <button type="button" class="btn-toggle-pass" id="togglePassBtn" tabindex="-1">
+                                <i class="bi bi-eye" id="togglePassIcon"></i>
+                            </button>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger small fw-bold" })
+                        <div id="passwordError" class="realtime-error">Mật khẩu phải có ít nhất 8 ký tự.</div>
+                    </div>
+                </div>
+
+                <h5 class="section-title"><i class="bi bi-info-circle me-2"></i>Thông tin Cá nhân</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="HoTen" class="form-label"><i class="bi bi-person-lines-fill me-2"></i>Họ Tên</label>
+                        @Html.EditorFor(model => model.HoTen, new { htmlAttributes = new { @class = "form-control", placeholder = "Nguyễn Văn A", id = "nameInput" } })
+                        <div id="nameError" class="realtime-error">Họ tên chỉ được chứa chữ cái và khoảng trắng.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Email" class="form-label"><i class="bi bi-envelope-fill me-2"></i>Email</label>
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", placeholder = "example@email.com", id = "emailInput", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger small fw-bold" })
+                        <div id="emailError" class="realtime-error">Email không đúng định dạng hoặc đã tồn tại.</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label for="SDT" class="form-label"><i class="bi bi-telephone-fill me-2"></i>Số Điện Thoại</label>
+                        <input type="tel" name="SDT" id="phoneInput" class="form-control" placeholder="0xxxxxxxxx" maxlength="10" inputmode="numeric" pattern="[0-9]*" required />
+                        @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small fw-bold" })
+                        <div id="phoneError" class="realtime-error">SĐT phải bắt đầu bằng 03, 05, 07, 08 hoặc 09 và có đúng 10 số.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="RoleID" class="form-label"><i class="bi bi-shield-lock-fill me-2"></i>Vai Trò</label>
+                        @Html.DropDownList("RoleID", null, "--- Chọn vai trò ---", new { @class = "form-select", required = "required" })
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-12">
+                        <label for="DiaChi" class="form-label"><i class="bi bi-geo-alt-fill me-2"></i>Địa Chỉ</label>
+                        @Html.EditorFor(model => model.DiaChi, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập địa chỉ...", id = "addressInput" } })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 d-flex flex-column align-items-center justify-content-start pt-3">
+                <div class="mb-3 text-center">
+                    <label for="HinhAnhFile" class="form-label d-block text-center mb-3 fw-bold" style="color: var(--pastel-text) !important;">
+                        <i class="bi bi-image me-2"></i>Ảnh Đại Diện
+                    </label>
+                    <div class="avatar-ombre-container">
+                        <img id="imagePreview" src="~/Images/employee.png" alt="Chọn ảnh"
+                             onclick="document.getElementById('HinhAnhFile').click()" />
+
+                        <div style="position: absolute; bottom: 10px; right: 15px; background: var(--pastel-primary); color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); pointer-events: none;">
+                            <i class="bi bi-camera-fill"></i>
+                        </div>
+                    </div>
+                    <input type="file" name="HinhAnhFile" id="HinhAnhFile" class="d-none" accept="image/*" onchange="showImagePreview(this)" />
+                    <p class="text-muted small mt-2">Nhấn vào ảnh để thay đổi</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end mt-4 pt-3 border-top border-light">
+            <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Hủy bỏ</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmit">
+                <i class="bi bi-magic me-2"></i>Tạo mới ngay
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    function showImagePreview(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('imagePreview').src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // 🔥 QUAN TRỌNG: Bọc logic trong hàm tự chạy ngay lập tức
+    (function initModalScript() {
+        console.log('🚀 Script started...');
+        
+        const inputs = {
+            username: document.getElementById('usernameInput'),
+            email: document.getElementById('emailInput'),
+            phone: document.getElementById('phoneInput'),
+            name: document.getElementById('nameInput'),
+            pass: document.getElementById('passwordInput')
+        };
+
+        const errors = {
+            username: document.getElementById('usernameError'),
+            email: document.getElementById('emailError'),
+            phone: document.getElementById('phoneError'),
+            name: document.getElementById('nameError'),
+            pass: document.getElementById('passwordError')
+        };
+
+        console.log('📱 Phone input found:', inputs.phone);
+        console.log('❗ Phone error element found:', errors.phone);
+
+        // 🔥 FIX LỖI SERVER: Kiểm tra nếu Server trả về class lỗi thì tô đỏ luôn
+        for (const key in inputs) {
+            if (inputs[key] && inputs[key].classList.contains("input-validation-error")) {
+                inputs[key].classList.add("is-invalid");
+            }
+        }
+
+        // 🔥 FIX NÚT MẮT: Kiểm tra xem có giá trị mật khẩu chưa để hiện nút
+        if (inputs.pass && inputs.pass.value.length > 0) {
+            document.getElementById('togglePassBtn').style.display = 'block';
+        }
+
+        async function checkDuplicate(field, value) {
+            if (!value) return false;
+            const response = await fetch(`/QuanLyNguoiDung_65131708/CheckDuplicate?field=${field}&value=${value}`);
+            const data = await response.json();
+            return data.isDuplicate;
+        }
+
+        if (inputs.username) {
+            inputs.username.addEventListener('input', async function () {
+                // Allow only letters and numbers
+                this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');
+                
+                const val = this.value.trim();
+                if (val.length < 3) {
+                    errors.username.innerText = "Tên đăng nhập quá ngắn.";
+                    errors.username.style.display = 'block';
+                    this.classList.add('is-invalid');
+                } else {
+                    const isDup = await checkDuplicate("Username", val);
+                    if (isDup) {
+                        errors.username.innerText = "Tên đăng nhập này đã bị trùng!";
+                        errors.username.style.display = 'block';
+                        this.classList.add('is-invalid');
+                    } else {
+                        errors.username.style.display = 'none';
+                        this.classList.remove('is-invalid');
+                    }
+                }
+            });
+        }
+
+        if (inputs.email) {
+            inputs.email.addEventListener('input', async function () {
+                // Strip invalid characters IMMEDIATELY (allow only: letters, numbers, at-sign, ., -, _)
+                const before = this.value;
+                this.value = this.value.replace(/[^a-zA-Z0-9@@._-]/g, '');
+                
+                const val = this.value.trim();
+                // Strict email validation: Gmail or .edu/.edu.vn domains only
+                // No leading/trailing dots, no consecutive dots, proper format
+                const regex = /^[a-zA-Z0-9]+([._-][a-zA-Z0-9]+)*@@(gmail\.com|[a-zA-Z0-9-]+\.edu(\.vn)?)$/;
+                if (!regex.test(val)) {
+                    errors.email.innerText = "Chỉ chấp nhận Gmail hoặc Email trường học (.edu.vn)";
+                    errors.email.style.display = 'block';
+                    this.classList.add('is-invalid');
+                } else {
+                    const isDup = await checkDuplicate("Email", val);
+                    if (isDup) {
+                        errors.email.innerText = "Email này đã có người sử dụng!";
+                        errors.email.style.display = 'block';
+                        this.classList.add('is-invalid');
+                    } else {
+                        errors.email.style.display = 'none';
+                        this.classList.remove('is-invalid');
+                    }
+                }
+            });
+        }
+
+        // VALIDATE NAME: Letters and spaces only (Vietnamese included)
+        if (inputs.name) {
+            // Only filter on BLUR to allow Vietnamese IME to work
+            inputs.name.addEventListener('blur', function() {
+                const vietnameseRegex = /[^a-zA-Z\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/g;
+                
+                // Strip special characters when done typing
+                if (vietnameseRegex.test(this.value)) {
+                    this.value = this.value.replace(vietnameseRegex, '');
+                }
+                
+                if(this.value.trim().length < 2 && this.value.length > 0) {
+                    errors.name.innerText = "Họ tên quá ngắn (tối thiểu 2 ký tự).";
+                    errors.name.style.display = 'block';
+                    this.classList.add('is-invalid');
+                } else {
+                    errors.name.style.display = 'none';
+                    this.classList.remove('is-invalid');
+                }
+            });
+            
+            // Clear error while typing
+            inputs.name.addEventListener('input', function() {
+                if(this.value.length > 0 && errors.name) {
+                    errors.name.style.display = 'none';
+                    this.classList.remove('is-invalid');
+                }
+            });
+        }
+        
+        // VALIDATE ADDRESS: Letters, numbers, and /,.-_ only
+        const addressInput = document.getElementById('addressInput');
+        if (addressInput) {
+            // Real-time: Remove strictly invalid characters that don't affect Vietnamese IME
+            addressInput.addEventListener('input', function() {
+                // Remove: at-sign # $ % ^ & * ( ) + = { } [ ] | \ < > ? " ' ~ ` !
+                const strictInvalidMatches = /[@@#$%^&*()+={\}[\]|\\<>?"'~`!]/g;
+                if (strictInvalidMatches.test(this.value)) {
+                    this.value = this.value.replace(strictInvalidMatches, '');
+                }
+            });
+
+            // Final cleanup on BLUR (removes anything else that slipped through)
+            addressInput.addEventListener('blur', function() {
+                // Regex allow: Vietnamese letters, numbers, spaces, and /,.-_
+                // Regex allow: Vietnamese letters, numbers, spaces, and /,.-_
+                const validRegex = /[^a-zA-Z0-9\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ/,\.\-_]/g;
+                
+                if (validRegex.test(this.value)) {
+                    this.value = this.value.replace(validRegex, '');
+                }
+            });
+        }
+
+        if (inputs.phone) {
+            console.log('📞 Phone validation initialized');
+            
+            inputs.phone.addEventListener('keydown', function(e) {
+                const allowedKeys = [8, 9, 27, 13, 46, 37, 38, 39, 40];
+                if (allowedKeys.indexOf(e.keyCode) !== -1 ||
+                    (e.ctrlKey === true && [65, 67, 86, 88].indexOf(e.keyCode) !== -1)) {
+                    return;
+                }
+                if (!((e.keyCode >= 48 && e.keyCode <= 57) || (e.keyCode >= 96 && e.keyCode <= 105))) {
+                    e.preventDefault();
+                }
+            });
+            
+            // BLOCK paste of non-numeric content
+            inputs.phone.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pasteData = (e.clipboardData || window.clipboardData).getData('text');
+                const numericOnly = pasteData.replace(/[^0-9]/g, '');
+                if(numericOnly.length > 0) {
+                    // Insert only the numeric part
+                    this.value = numericOnly.substring(0, 10);
+                    // Trigger input event manually
+                    const event = new Event('input', { bubbles: true });
+                    this.dispatchEvent(event);
+                }
+            });
+            
+            inputs.phone.addEventListener('input', async function () {
+                console.log('🔢 Input event fired, value:', this.value);
+                
+                // Sanitize: numbers only
+                this.value = this.value.replace(/[^0-9]/g, '');
+                
+                // Truncate to 10
+                if(this.value.length > 10) {
+                    this.value = this.value.substring(0, 10);
+                }
+                
+                const val = this.value;
+                console.log('📝 Sanitized value:', val, 'Length:', val.length);
+                
+                // ⚡ INSTANT CHECK 1: First digit must be 0
+                if (val.length === 1) {
+                    console.log('✅ Checking first digit:', val);
+                    if (val !== '0') {
+                        console.log('❌ First digit is NOT 0! Showing error...');
+                        errors.phone.innerText = "SĐT phải bắt đầu bằng số 0!";
+                        errors.phone.style.display = 'block';
+                        this.classList.add('is-invalid');
+                        return;
+                    } else {
+                        console.log('✅ First digit is 0, good!');
+                        // First digit is 0, good so far
+                        errors.phone.style.display = 'none';
+                        this.classList.remove('is-invalid');
+                        return;
+                    }
+                }
+                
+                // ⚡ INSTANT CHECK 2: Check prefix after 2 digits
+                if (val.length >= 2) {
+                    const prefix = val.substring(0, 2);
+                    const validPrefixes = ['03', '05', '07', '08', '09'];
+                    console.log('✅ Checking prefix:', prefix);
+                    
+                    if (!validPrefixes.includes(prefix)) {
+                        console.log('❌ Invalid prefix! Showing error...');
+                        // Invalid prefix - show error IMMEDIATELY
+                        errors.phone.innerText = "SĐT phải bắt đầu bằng 03, 05, 07, 08 hoặc 09!";
+                        errors.phone.style.display = 'block';
+                        this.classList.add('is-invalid');
+                        return;
+                    } else {
+                        console.log('✅ Valid prefix!');
+                        // Valid prefix - clear error
+                        errors.phone.style.display = 'none';
+                        this.classList.remove('is-invalid');
+                    }
+                }
+                
+                // Check duplicate when exactly 10 digits
+                if (val.length === 10) {
+                    const phoneRegex = /^(03|05|07|08|09)[0-9]{8}$/;
+                    if(phoneRegex.test(val)) {
+                        // Valid format, check duplicate
+                        const isDup = await checkDuplicate("SDT", val);
+                        if (isDup) {
+                            errors.phone.innerText = "Số điện thoại này đã đăng ký rồi!";
+                            errors.phone.style.display = 'block';
+                            this.classList.add('is-invalid');
+                        } else {
+                            errors.phone.style.display = 'none';
+                            this.classList.remove('is-invalid');
+                        }
+                    }
+                }
+            });
+            
+            // On BLUR: Show error if incomplete or invalid
+            inputs.phone.addEventListener('blur', async function() {
+                const val = this.value;
+                // Regex cho đầu số Việt Nam hợp lệ
+                const phoneRegex = /^(03|05|07|08|09)[0-9]{8}$/;
+                
+                if(val.length > 0 && !phoneRegex.test(val)) {
+                    errors.phone.innerText = "SĐT phải bắt đầu bằng 03, 05, 07, 08 hoặc 09 và có đúng 10 số.";
+                    errors.phone.style.display = 'block';
+                    this.classList.add('is-invalid');
+                }
+            });
+        }
+
+        if (inputs.pass) {
+            inputs.pass.addEventListener('input', function () {
+                const toggleBtn = document.getElementById('togglePassBtn');
+                toggleBtn.style.display = this.value.length > 0 ? 'block' : 'none';
+                if (this.value.length < 8) {
+                    errors.pass.style.display = 'block';
+                    this.classList.add('is-invalid');
+                } else {
+                    errors.pass.style.display = 'none';
+                    this.classList.remove('is-invalid');
+                }
+            });
+        }
+
+        const toggleBtn = document.getElementById('togglePassBtn');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function () {
+                const type = inputs.pass.getAttribute('type') === 'password' ? 'text' : 'password';
+                inputs.pass.setAttribute('type', type);
+                document.getElementById('togglePassIcon').className = type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        }
+
+        const form = document.getElementById('createForm');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                const hasError = document.querySelectorAll('.is-invalid').length > 0;
+                if (hasError) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Chưa xong!',
+                        text: 'Vui lòng sửa các lỗi màu đỏ trước khi tạo mới.',
+                        confirmButtonColor: '#9D4EDD'
+                    });
+                }
+            });
+        }
+        
+        console.log('✅ All validation initialized!');
+    })();
+</script>

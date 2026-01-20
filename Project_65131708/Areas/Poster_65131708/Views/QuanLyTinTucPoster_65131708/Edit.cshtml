@@ -1,0 +1,332 @@
+﻿@model Project_65131708.Models.TinTuc
+@{
+    ViewBag.Title = "Cập nhật bài viết";
+    Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+}
+
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+
+<style>
+    .upload-glow-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 1rem;
+        overflow: hidden;
+        background-color: #f8fafc;
+        box-shadow: 0 0 0 4px white, 0 0 0 6px #e0e7ff;
+        transition: all 0.3s ease;
+        border: 2px dashed #c7d2fe;
+    }
+
+    .upload-glow-box:hover {
+        border-color: #818cf8;
+        transform: scale(1.01);
+        box-shadow: 0 0 0 4px white, 0 0 0 8px #c7d2fe;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .status-badge.approved {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .status-badge.pending {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .status-badge.rejected {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .hot-badge {
+        background: linear-gradient(45deg, #FF512F 0%, #DD2476 51%, #FF512F 100%);
+        background-size: 200% auto;
+        color: white;
+        transition: 0.5s;
+    }
+
+    .hot-badge:hover {
+        background-position: right center;
+    }
+
+    .cke_notification_warning {
+        display: none !important;
+    }
+
+    /* Animation cho nút xóa */
+    @@keyframes shake {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-10deg); }
+        75% { transform: rotate(10deg); }
+    }
+
+    .btn-delete {
+        transition: all 0.3s ease;
+    }
+
+    .btn-delete:hover {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+        color: white !important;
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-delete:hover i {
+        animation: shake 0.5s ease-in-out infinite;
+    }
+</style>
+
+<div class="min-h-screen p-6 md:p-10 flex justify-center items-start pt-10">
+    <div class="alice-card p-8 md:p-12 w-full max-w-6xl relative">
+
+        <div class="flex justify-between items-center mb-10 pb-6 border-b border-slate-100">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Cập nhật bài viết ✏️</h2>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-mono font-bold">
+                        <i class="bi bi-hash text-slate-400"></i> @Model.TinTucID
+                    </span>
+                    @if (Model.TrangThai == 1)
+                    {
+                        <span class="status-badge approved">
+                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                            Đã đăng
+                        </span>
+                    }
+                    else if (Model.TrangThai == 0)
+                    {
+                        <span class="status-badge pending">
+                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                            Chờ duyệt
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="status-badge rejected">
+                            <span class="w-2 h-2 rounded-full bg-white"></span>
+                            Đã từ chối
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" class="btn-delete px-4 py-2 bg-rose-50 text-rose-600 rounded-xl font-bold transition text-sm flex items-center gap-2">
+                    <i class="bi bi-trash"></i> Xóa
+                </button>
+                <a href="@Url.Action("Index")" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition text-sm flex items-center gap-2 hover:scale-105">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Edit", "QuanLyTinTucPoster_65131708", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.TinTucID)
+            @Html.HiddenFor(m => m.HinhAnh)
+            @Html.HiddenFor(m => m.NguoiDangID)
+            @Html.HiddenFor(m => m.NgayDang)
+            @Html.HiddenFor(m => m.LuotXem)
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Tiêu đề bài viết <span class="text-rose-500">*</span></label>
+                        @Html.TextBoxFor(m => m.TieuDe, new { @class = "alice-input text-lg font-bold text-slate-800 placeholder-slate-300", placeholder = "Nhập tiêu đề hấp dẫn tại đây..." })
+                        @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "text-rose-500 text-xs mt-1 ml-1" })
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Mô tả ngắn (Sapo)</label>
+                        @Html.TextAreaFor(m => m.MoTaNgan, new { @class = "alice-input h-28 resize-none text-slate-600", placeholder = "Tóm tắt nội dung chính của bài viết..." })
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">Nội dung chi tiết</label>
+                        <div class="rounded-2xl border border-slate-200">
+                            @Html.TextAreaFor(m => m.NoiDung, new { @id = "txtNoiDung", @class = "w-full p-4 h-96 focus:outline-none" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 space-y-6">
+
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl border-2 border-blue-100 shadow-sm">
+                        <label class="block text-sm font-bold text-blue-900 mb-3 flex items-center gap-2">
+                            <i class="bi bi-shield-check text-blue-600"></i> Trạng thái (Admin)
+                        </label>
+                        <div class="relative">
+                            @Html.DropDownList("TrangThai", (SelectList)ViewBag.TrangThai, new { @class = "alice-input bg-white border-2 border-blue-200 text-blue-900 font-bold cursor-pointer focus:ring-blue-300 appearance-none hover:border-blue-300" })
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-blue-600">
+                                <i class="bi bi-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <label class="block text-sm font-bold text-slate-700 mb-4 ml-1">Ảnh bìa</label>
+                        <div class="relative group cursor-pointer">
+                            <div class="upload-glow-box">
+                                <img id="previewImg" src="@Url.Content("~/Images/TinTuc/" + Model.HinhAnh)" class="absolute inset-0 w-full h-full object-cover z-10 rounded-2xl" />
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/30 to-transparent z-20 flex items-end justify-center p-4 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                    <span class="bg-white/90 backdrop-blur-sm text-slate-800 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                                        <i class="bi bi-camera text-indigo-500"></i> Đổi ảnh mới
+                                    </span>
+                                </div>
+                            </div>
+                            <input type="file" name="HinhAnhUpload" onchange="previewFile(this);" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30" />
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/60">
+                        <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Thông tin bài viết</h3>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600">Lượt xem:</span>
+                                <span class="font-bold text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200">
+                                    <i class="bi bi-eye text-slate-400 mr-1"></i> @Model.LuotXem.ToString("N0")
+                                </span>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-600">Ngày đăng:</span>
+                                <span class="font-medium text-slate-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
+                                    @Model.NgayDang.ToString("dd/MM/yyyy")
+                                </span>
+                            </div>
+
+                            @if (Model.NgayCapNhat.HasValue)
+                            {
+                                <div class="flex justify-between items-center">
+                                    <span class="text-slate-600">Cập nhật:</span>
+                                    <span class="font-medium text-slate-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
+                                        @Model.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-alice w-full mt-6 flex items-center justify-center gap-2 text-lg shadow-lg hover:shadow-indigo-500/30 transform hover:scale-[1.02] transition-all">
+                        <i class="bi bi-save text-sm"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal Xác nhận xóa -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-2xl rounded-3xl overflow-hidden">
+            <div class="modal-header bg-gradient-to-r from-rose-500 to-red-600 text-white border-0 pb-4">
+                <div class="w-full text-center">
+                    <div class="warning-icon inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 mb-3">
+                        <i class="bi bi-exclamation-triangle text-white text-3xl"></i>
+                    </div>
+                    <h5 class="modal-title text-2xl font-bold" id="deleteModalLabel">Xác nhận xóa bài viết</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-6">
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-4">
+                    <p class="text-slate-700 mb-3"><i class="bi bi-newspaper text-rose-500 mr-2"></i><strong>Tiêu đề:</strong></p>
+                    <p class="font-bold text-slate-800 text-lg mb-3">@Model.TieuDe</p>
+                    <div class="flex gap-4 text-sm text-slate-600">
+                        <span><i class="bi bi-calendar3 text-rose-500 mr-1"></i> @Model.NgayDang.ToString("dd/MM/yyyy")</span>
+                        <span><i class="bi bi-eye text-rose-500 mr-1"></i> @Model.LuotXem.ToString("N0") lượt xem</span>
+                    </div>
+                </div>
+                
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-lg">
+                    <div class="flex items-start gap-3">
+                        <i class="bi bi-info-circle text-amber-600 text-xl mt-1"></i>
+                        <div class="text-sm text-amber-800">
+                            <p class="font-bold mb-1">Lưu ý quan trọng:</p>
+                            <p>Hành động này không thể hoàn tác. Bài viết sẽ bị xóa vĩnh viễn khỏi hệ thống.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-slate-50 p-4">
+                <button type="button" class="px-6 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg mr-1"></i> Hủy bỏ
+                </button>
+                <form method="post" action="@Url.Action("Delete", "QuanLyTinTucPoster_65131708", new { id = Model.TinTucID })" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="px-6 py-2 bg-gradient-to-r from-rose-500 to-red-600 text-white rounded-xl font-bold hover:from-rose-600 hover:to-red-700 transition shadow-lg hover:shadow-xl">
+                        <i class="bi bi-trash mr-1"></i> Xác nhận xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // CKEditor 4 initialization with full build
+        CKEDITOR.replace('txtNoiDung', {
+            // Upload configuration
+            filebrowserUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTucPoster_65131708")',
+            filebrowserImageUploadUrl: '@Url.Action("UploadImage", "QuanLyTinTucPoster_65131708")',
+            
+            // Full toolbar configuration
+            toolbar: [
+                { name: 'document', items: ['Source', '-', 'Save', 'NewPage', 'Preview', 'Print', '-', 'Templates'] },
+                { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
+                { name: 'editing', items: ['Find', 'Replace', '-', 'SelectAll', '-', 'Scayt'] },
+                '/',
+                { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', '-', 'CopyFormatting', 'RemoveFormat'] },
+                { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'CreateDiv', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
+                { name: 'links', items: ['Link', 'Unlink', 'Anchor'] },
+                { name: 'insert', items: ['Image', 'Table', 'HorizontalRule', 'SpecialChar', 'PageBreak', 'Iframe'] },
+                '/',
+                { name: 'styles', items: ['Styles', 'Format', 'Font', 'FontSize'] },
+                { name: 'colors', items: ['TextColor', 'BGColor'] },
+                { name: 'tools', items: ['Maximize', 'ShowBlocks'] }
+            ],
+            
+            height: 400,
+            allowedContent: true,
+            removePlugins: 'about',
+            language: 'vi',
+            
+            // Resize configuration
+            resize_enabled: true,
+            resize_dir: 'both',
+            resize_minWidth: 450,
+            resize_minHeight: 300
+        });
+
+        function previewFile(input) {
+            var file = input.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = document.getElementById('previewImg');
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,758 @@
+﻿@model IEnumerable<Project_65131708.Models.ThongBao>
+
+@{
+    ViewBag.Title = "Lịch sử thông báo";
+    // Kiểm tra quyền Admin và Poster
+    string currentUserRole = Session["UserRole"] as string;
+    bool isAdmin = !string.IsNullOrEmpty(currentUserRole) && (currentUserRole.Contains("Admin") || currentUserRole.Contains("Quản Lý"));
+    bool isPoster = !string.IsNullOrEmpty(currentUserRole) && currentUserRole.Contains("Poster");
+
+    if (isAdmin)
+    {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else if (isPoster)
+    {
+        Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+}
+
+<style>
+    /* === 1. CẤU HÌNH NỀN & FONT === */
+    .text-truncate-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* === 2. ICON 3D "CHÂN THẬT" (REALISTIC 3D BUTTONS) === */
+    .icon-3d-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        /* Hiệu ứng nổi khối 3D */
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 10px 15px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.4);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .icon-3d-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+            border-radius: 14px 14px 0 0;
+            pointer-events: none;
+        }
+
+        .icon-3d-box i {
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+            transform: scale(1);
+            transition: transform 0.3s;
+        }
+
+    .notification-item:hover .icon-3d-box {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 25px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+        .notification-item:hover .icon-3d-box i {
+            transform: scale(1.2);
+        }
+
+    /* === BẢNG MÀU 3D GRADIENT === */
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #FFC107, #FF8F00);
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #ff512f, #dd2476);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    }
+
+    .bg-gradient-purple {
+        background: linear-gradient(135deg, #c471ed, #f64f59);
+    }
+
+    .bg-gradient-pink {
+        background: linear-gradient(135deg, #ff9a9e, #fecfef);
+    }
+
+    /* === CÁC NÚT BẤM (BUTTONS) === */
+    .btn-custom-home {
+        background: #eff2f5;
+        color: #5e6c84;
+        border: none;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+        .btn-custom-home:hover {
+            background: #dfe1e6;
+            color: #172b4d;
+        }
+
+    .btn-custom-delete-all {
+        background: #ffe3e3;
+        color: #cf3721;
+        border: none;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+        .btn-custom-delete-all:hover {
+            background: #ffc5c5;
+            color: #a31400;
+        }
+
+    .delete-item-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: #fff0f0;
+        color: #ff4d4f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+        /* Hover thùng rác sẽ nghiêng nhẹ 1 chút */
+        .delete-item-btn:hover {
+            background: #ff4d4f;
+            color: white;
+            transform: rotate(15deg);
+        }
+
+    /* List Item */
+    .notification-item {
+        border-radius: 12px;
+        margin-bottom: 8px;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+        cursor: pointer;
+        padding: 12px;
+    }
+
+        .notification-item:hover {
+            background-color: #ffffff;
+            border-color: #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+    .is-unread {
+        background-color: #f7faff;
+        border-left: 4px solid #4facfe;
+    }
+
+    .is-read {
+        background-color: #ffffff;
+        border-left: 4px solid transparent;
+    }
+
+    /* Badge số lượng */
+    .badge-pill-custom {
+        border-radius: 50px;
+        padding: 0.35em 0.8em;
+        font-size: 0.75em;
+    }
+
+    /* 1. HIỆU ỨNG SHINE (Giữ nguyên) */
+    .btn-shine {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg);
+            animation: shine 3s infinite;
+            pointer-events: none;
+        }
+
+    @@keyframes shine {
+        0% {
+            left: -100%;
+        }
+
+        20% {
+            left: 200%;
+        }
+
+        100% {
+            left: 200%;
+        }
+    }
+
+    /* Pagination */
+    .pagination .page-link {
+        border: none;
+        color: #6c757d;
+        margin: 0 3px;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        background-color: #f8f9fa;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: var(--bs-primary);
+        color: white;
+        box-shadow: 0 3px 8px rgba(13, 110, 253, 0.3);
+    }
+
+    .pagination .page-link:hover:not(.active) {
+        background-color: #e2e6ea;
+        color: var(--bs-primary);
+    }
+
+    /* Dark Mode */
+    [data-theme="dark"] .bg-white, [data-theme="dark"] .card {
+        background-color: #1f1f1f !important;
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .notification-item:hover {
+        background-color: #2a2a2a;
+        border-color: #444;
+    }
+
+    [data-theme="dark"] .is-unread {
+        background-color: #2c2c3a;
+        border-left-color: #4facfe;
+    }
+
+    [data-theme="dark"] .is-read {
+        background-color: #1f1f1f;
+    }
+</style>
+
+<div class="container mt-4 mb-5" style="padding-bottom:100px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0 fw-bold text-dark d-flex align-items-center">
+            <div class="icon-3d-box bg-gradient-warning me-3" style="width: 40px; height: 40px; font-size: 1.2rem;">
+                <i class="bi bi-bell-fill"></i>
+            </div>
+            Lịch sử thông báo
+        </h3>
+        <a href="@Url.Action("Index", "CongThuc_65131708")" class="btn btn-custom-home px-3 py-2 btn-shine">
+            <i class="bi bi-house-door-fill me-1"></i> Trang chủ
+        </a>
+    </div>
+
+    @* THANH CÔNG CỤ *@
+    <div class="card border-0 shadow-sm mb-4 rounded-3 bg-white">
+        <div class="card-body p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div id="filter-buttons" class="btn-group shadow-sm rounded-3" role="group">
+                <button type="button" data-filter="all" class="filter-btn btn btn-sm btn-primary fw-bold">
+                    Tất cả <span class="badge bg-white text-primary ms-1 rounded-pill" id="count-all">0</span>
+                </button>
+                <button type="button" data-filter="unread" class="filter-btn btn btn-sm btn-outline-secondary fw-bold">
+                    Chưa đọc <span class="badge bg-secondary text-white ms-1 rounded-pill" id="count-unread">0</span>
+                </button>
+                <button type="button" data-filter="read" class="filter-btn btn btn-sm btn-outline-secondary fw-bold">
+                    Đã đọc <span class="badge bg-secondary text-white ms-1 rounded-pill" id="count-read">0</span>
+                </button>
+            </div>
+
+            <button type="button" class="btn btn-sm btn-custom-delete-all px-3 btn-shine" id="btn-delete-all-history" onclick="prepareDeleteAll()">
+                <i class="bi bi-trash3-fill me-1"></i> Xóa tất cả
+            </button>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="icon-3d-box bg-gradient-warning mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.5rem; border-radius: 20px;">
+                <i class="bi bi-inbox-fill"></i>
+            </div>
+            <h5 class="text-muted fw-light">Hộp thư thông báo đang trống</h5>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-body p-2">
+                <ul class="list-group list-group-flush" id="notificationHistoryList">
+                    @{
+                        var grouped = Model
+                            .Where(tb => tb.NgayTao.HasValue)
+                            .GroupBy(tb => tb.NgayTao.Value.Date)
+                            .OrderByDescending(g => g.Key);
+                    }
+
+                    @foreach (var group in grouped)
+                    {
+                        <li class="list-group-item bg-transparent text-uppercase text-muted small fw-bold border-0 py-3 ps-3 group-header">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            @if (group.Key == DateTime.Today)
+                            {<span>Hôm nay</span> }
+                            else if (group.Key == DateTime.Today.AddDays(-1))
+                            { <span>Hôm qua</span> }
+                            else
+                            { @group.Key.ToString("dd/MM/yyyy")}
+                        </li>
+
+                        foreach (var tb in group.OrderByDescending(x => x.NgayTao))
+                        {
+                            // 1. Xử lý an toàn cho Tiêu Đề
+                            string rawTitle = tb.TieuDe ?? "";
+                            string type = tb.LoaiThongBao ?? "";
+
+                            // 2. Lấy Icon & Màu Sắc từ hàm @functions
+                            var iconConfig = GetIconConfig(type, rawTitle);
+
+                            var isUnread = !tb.DaDoc;
+                            var statusClass = isUnread ? "is-unread" : "is-read";
+                            string maDonHangDisplay = "";
+                            string primaryText = rawTitle;
+                            string secondaryText = tb.NoiDung ?? "";
+
+                            if (tb.DonHang != null)
+                            {
+                                maDonHangDisplay = "#" + tb.DonHang.DonHangID.ToString().PadLeft(5, '0');
+                                if (type == "DonHang")
+                                {
+                                    primaryText = "Đơn hàng mới " + maDonHangDisplay;
+                                    secondaryText = $"Khách: {tb.DonHang.TenNguoiNhan} • {string.Format("{0:N0}đ", tb.DonHang.TongTien)}";
+                                }
+                            }
+
+                            <li class="list-group-item notification-item @statusClass"
+                                data-id="@tb.ThongBaoID"
+                                data-lienket="@tb.LienKet">
+                                <div class="d-flex w-100 align-items-center">
+
+                                    @* CỘT ICON 3D NỔI KHỐI *@
+                                    <div class="me-3 position-relative">
+                                        <div class="icon-3d-box @iconConfig.BgClass">
+                                            <i class="bi @iconConfig.IconClass"></i>
+                                        </div>
+                                        @if (isUnread)
+                                        {
+                                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-2 border-white rounded-circle">
+                                                <span class="visually-hidden">Mới</span>
+                                            </span>
+                                        }
+                                    </div>
+
+                                    @* CỘT NỘI DUNG *@
+                                    <div class="flex-grow-1 px-2" style="min-width: 0;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <h6 class="mb-0 text-truncate @(isUnread ? "fw-bold text-dark" : "text-secondary")" style="max-width: 85%;">
+                                                @Html.Raw(primaryText)
+                                            </h6>
+                                            <small class="text-muted" style="font-size: 0.75rem;">@tb.NgayTao.Value.ToString("HH:mm")</small>
+                                        </div>
+
+                                        <p class="mb-1 text-muted small text-truncate-2">@Html.Raw(secondaryText)</p>
+
+                                        @if (!string.IsNullOrEmpty(tb.LienKet) && tb.DonHang != null)
+                                        {
+                                            <div class="mt-2">
+                                                <span class="badge bg-light text-dark border">@maDonHangDisplay</span>
+                                                @if (!string.IsNullOrEmpty(tb.DonHang.TrangThai))
+                                                {
+                                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 ms-1">
+                                                        @tb.DonHang.TrangThai
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                    @* 🔥 CỘT NÚT XÓA (ĐÃ SỬA THÀNH ICON THÙNG RÁC) 🔥 *@
+                                    <div class="ms-2">
+                                        <button type="button" class="delete-item-btn shadow-sm"
+                                                data-bs-toggle="tooltip" title="Xóa" 
+                                                onclick="prepareDelete(@tb.ThongBaoID, event)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+
+            @* Phân trang *@
+            <div class="card-footer bg-white border-0 py-3">
+                <nav><ul class="pagination justify-content-center mb-0" id="pagination-controls"></ul></nav>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="confirmDeleteAllModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white border-0">
+                <h5 class="modal-title">Cảnh báo xóa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-trash3-fill text-danger display-4 mb-3 d-block"></i>
+                <p>Bạn có chắc chắn muốn xóa <strong>TẤT CẢ</strong> thông báo không?</p>
+            </div>
+            <div class="modal-footer border-0 bg-light justify-content-center">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger px-4 btn-shine" id="btn-confirm-delete-all">Xóa hết</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDeleteSingleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3 text-danger"><i class="bi bi-trash-fill fs-1"></i></div>
+                <h6 class="mb-3">Xóa thông báo này?</h6>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger btn-sm px-3" id="btn-confirm-delete-single">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    // Class chứa cấu hình Icon
+    public class IconConfig
+    {
+        public string IconClass { get; set; }
+        public string BgClass { get; set; }
+    }
+
+    public IconConfig GetIconConfig(string type, string title)
+    {
+        // Mặc định: Chuông vàng
+        var config = new IconConfig { IconClass = "bi-bell-fill", BgClass = "bg-gradient-warning" };
+
+        if (string.IsNullOrWhiteSpace(type)) return config;
+
+        // Xử lý đặc biệt: Nếu tiêu đề có chữ "Hoàn tiền" -> Con heo đất màu hồng
+        if ((title ?? "").ToLower().Contains("hoàn tiền"))
+        {
+            return new IconConfig { IconClass = "bi-piggy-bank-fill", BgClass = "bg-gradient-pink" };
+        }
+
+        switch (type.Trim())
+        {
+            // 📦 Đơn hàng: Túi mua sắm trái tim (Xanh dương)
+            case "DonHang":
+                config.IconClass = "bi-bag-heart-fill";
+                config.BgClass = "bg-gradient-primary";
+                break;
+
+            // 🚚 Giao hàng: Xe tải trực diện (Xanh lá)
+            case "GiaoHang":
+                config.IconClass = "bi-truck-front-fill";
+                config.BgClass = "bg-gradient-success";
+                break;
+
+            // 💳 Thanh toán: Thẻ tín dụng (Xanh lơ)
+            case "ThanhToan":
+                config.IconClass = "bi-credit-card-2-front-fill";
+                config.BgClass = "bg-gradient-info";
+                break;
+
+            // ❌ Hủy đơn: Mặt buồn / Cấm (Đỏ)
+            case "HuyDon":
+                config.IconClass = "bi-file-earmark-x-fill";
+                config.BgClass = "bg-gradient-danger";
+                break;
+
+            // 🎁 Khuyến mãi: Hộp quà (Tím)
+            case "KhuyenMai":
+                config.IconClass = "bi-gift-fill";
+                config.BgClass = "bg-gradient-purple";
+                break;
+
+            // 💰 Hoàn tiền (Nếu loại set cứng là HoanTien): Con heo đất màu hồng
+            case "HoanTien":
+                config.IconClass = "bi-piggy-bank-fill";
+                config.BgClass = "bg-gradient-pink";
+                break;
+
+            default: break;
+        }
+        return config;
+    }
+}
+
+@section Scripts {
+    <script>
+        (function ($) {
+            "use strict";
+            const itemsPerPage = 5; let currentPage = 1; let currentFilter = 'all';
+            let deleteAllModal, deleteSingleModal;
+            var notificationIdToDelete = 0; // Global variable to store ID safely
+
+            function initializeTooltips() {
+                $('[data-bs-toggle="tooltip"]').tooltip('dispose');
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
+            }
+
+            function renderNotifications() {
+                const allItems = $('.notification-item');
+                let visibleItems = [];
+                allItems.each(function() {
+                    const $item = $(this);
+                    let shouldShow = false;
+                    if (currentFilter === 'all') shouldShow = true;
+                    else if (currentFilter === 'unread') shouldShow = $item.hasClass('is-unread');
+                    else if (currentFilter === 'read') shouldShow = $item.hasClass('is-read');
+                    if (shouldShow) visibleItems.push($item); else $item.hide();
+                });
+
+                const totalItems = visibleItems.length;
+                const totalPages = Math.ceil(totalItems / itemsPerPage);
+                if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+                if (totalPages === 0) currentPage = 1;
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+
+                allItems.hide();
+                visibleItems.forEach((item, index) => {
+                    if (index >= startIndex && index < endIndex) item.fadeIn(200);
+                });
+
+                $('.group-header').each(function() {
+                    const $header = $(this);
+                    const $nextItems = $header.nextUntil('.group-header');
+                    const hasVisibleChildren = $nextItems.filter(':visible').length > 0;
+                    if (hasVisibleChildren) $header.show(); else $header.hide();
+                });
+
+                renderPaginationControls(totalPages);
+                updateBadges(); initializeTooltips();
+            }
+
+            function renderPaginationControls(totalPages) {
+                const $pagination = $('#pagination-controls'); $pagination.empty();
+                if (totalPages <= 1) return;
+                let prevDisabled = currentPage === 1 ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${prevDisabled}"><a class="page-link" href="#" data-page="${currentPage - 1}">&laquo;</a></li>`);
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, currentPage + 2);
+                if (currentPage <= 3) endPage = Math.min(totalPages, 5);
+                if (currentPage > totalPages - 2) startPage = Math.max(1, totalPages - 4);
+
+                if (startPage > 1) $pagination.append('<li class="page-item disabled"><a class="page-link" href="#">...</a></li>');
+                for (let i = startPage; i <= endPage; i++) {
+                    let activeClass = i === currentPage ? 'active' : '';
+                    $pagination.append(`<li class="page-item ${activeClass}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
+                }
+                if (endPage < totalPages) $pagination.append('<li class="page-item disabled"><a class="page-link" href="#">...</a></li>');
+
+                let nextDisabled = currentPage === totalPages ? 'disabled' : '';
+                $pagination.append(`<li class="page-item ${nextDisabled}"><a class="page-link" href="#" data-page="${currentPage + 1}">&raquo;</a></li>`);
+            }
+
+            function updateBadges() {
+                const total = $('.notification-item').length;
+                const unread = $('.notification-item.is-unread').length;
+                const read = $('.notification-item.is-read').length;
+                
+                console.log('Badge Update:', { total, unread, read });
+                console.log('All items:', $('.notification-item'));
+                console.log('Unread items:', $('.notification-item.is-unread'));
+                console.log('Read items:', $('.notification-item.is-read'));
+                
+                $('#count-all').text(total); 
+                $('#count-unread').text(unread); 
+                $('#count-read').text(read);
+            }
+
+            $('#pagination-controls').on('click', '.page-link', function(e) {
+                e.preventDefault(); const page = $(this).data('page');
+                if (page && page > 0) { currentPage = page; renderNotifications(); $('html, body').animate({ scrollTop: $("#filter-buttons").offset().top - 20 }, 300); }
+            });
+
+            $('.filter-btn').on('click', function () {
+                currentFilter = $(this).data('filter'); currentPage = 1;
+                $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
+                $('.filter-btn span').removeClass('bg-white text-primary').addClass('bg-secondary text-white');
+                $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+                $(this).find('span').removeClass('bg-secondary text-white').addClass('bg-white text-primary');
+                renderNotifications();
+            });
+
+            // Global function for delete (bypasses jQuery event delegation issues)
+            window.prepareDelete = function(id, event) {
+                if (event) {
+                     event.preventDefault();
+                     event.stopPropagation();
+                }
+                console.log("Prepare Delete called for ID:", id);
+                notificationIdToDelete = id;
+                
+                // Initialize modal if missing
+                if (!deleteSingleModal && typeof bootstrap !== 'undefined') {
+                     const el = document.getElementById('confirmDeleteSingleModal');
+                     if (el) deleteSingleModal = new bootstrap.Modal(el);
+                }
+                
+                if (deleteSingleModal) {
+                    deleteSingleModal.show();
+                } else {
+                    alert("Lỗi: Không thể mở hộp thoại xóa. Vui lòng tải lại trang.");
+                }
+            };
+
+            // 🔥 SỰ KIỆN XÓA 1 MỤC: ĐÃ SỬA THÀNH RELOAD TRANG & DÙNG DELEGATED EVENT 🔥
+            $(document).on('click', '#btn-confirm-delete-single', function() {
+                const btn = $(this); 
+                // Use the global variable
+                const id = notificationIdToDelete;
+                
+                if (!id) {
+                    alert('Lỗi: Không tìm thấy ID thông báo (ID=0). Vui lòng thử lại.');
+                    return;
+                }
+
+                btn.prop('disabled', true).text('Đang xóa...');
+                
+                $.post('@Url.Action("XoaThongBao", "ThongBaos_65131708", new { area = "" })', { maThongBao: id })
+                    .done(res => {
+                        if(res && res.success) {
+                            window.location.reload();
+                        } else { 
+                            alert('Lỗi: ' + (res ? res.message : 'Phản hồi không hợp lệ')); 
+                            btn.prop('disabled', false).text('Xóa');
+                        }
+                    })
+                    .fail(function() {
+                        alert('Lỗi kết nối server.');
+                        btn.prop('disabled', false).text('Xóa');
+                    })
+                    .always(() => { 
+                        if (deleteSingleModal) deleteSingleModal.hide(); 
+                    });
+            });
+
+            // Global function for DELETE ALL
+            window.prepareDeleteAll = function() {
+                // Initialize modal if missing
+                if (!deleteAllModal && typeof bootstrap !== 'undefined') {
+                     const el = document.getElementById('confirmDeleteAllModal');
+                     if (el) deleteAllModal = new bootstrap.Modal(el);
+                }
+                
+                if (deleteAllModal) {
+                    deleteAllModal.show();
+                } else {
+                    alert("Lỗi: Không thể mở hộp thoại xóa tất cả. Vui lòng tải lại trang.");
+                }
+            };
+            
+            // 🔥 SỰ KIỆN XÓA TẤT CẢ: DÙNG DELEGATED EVENT 🔥
+            $(document).on('click', '#btn-confirm-delete-all', function() {
+                const btn = $(this); 
+                btn.prop('disabled', true).text('Đang xóa...');
+                
+                $.post('@Url.Action("XoaTatCaLichSu", "ThongBaos_65131708", new { area = "" })')
+                    .done(res => {
+                        if(res && res.success) { 
+                            location.reload(); 
+                        }
+                        else { 
+                            alert('Lỗi: ' + (res ? res.message : 'Phản hồi không hợp lệ')); 
+                            btn.prop('disabled', false).text('Xóa hết'); 
+                        }
+                    })
+                    .fail(function() {
+                        alert('Lỗi kết nối server.');
+                        btn.prop('disabled', false).text('Xóa hết');
+                    });
+            });
+
+            $('#notificationHistoryList').on('click', '.notification-item', function (e) {
+                if ($(e.target).closest('button').length) return;
+                const $item = $(this); const id = $item.data('id'); const link = $item.data('lienket');
+                if ($item.hasClass('is-unread')) {
+                     $.post('@Url.Action("DanhDauDaDoc", "ThongBaos_65131708")', { maThongBao: id })
+                        .done(() => {
+                            $item.removeClass('is-unread').addClass('is-read');
+                            $item.find('.position-absolute').remove(); // Xóa chấm đỏ
+                            $item.find('h6').removeClass('fw-bold text-dark').addClass('text-secondary');
+                            updateBadges();
+                        });
+                }
+                if (link && link !== '#') { setTimeout(() => { window.location.href = link; }, 100); }
+            });
+
+            $(document).ready(function() {
+                // Initialize modals after bootstrap is ready
+                if (typeof bootstrap !== 'undefined') {
+                    // Move modals to body to avoid z-index/backdrop issues
+                    const deleteAllModalEl = document.getElementById('confirmDeleteAllModal');
+                    if (deleteAllModalEl) document.body.appendChild(deleteAllModalEl);
+                    deleteAllModal = new bootstrap.Modal(deleteAllModalEl);
+
+                    const deleteSingleModalEl = document.getElementById('confirmDeleteSingleModal');
+                    if (deleteSingleModalEl) document.body.appendChild(deleteSingleModalEl);
+                    deleteSingleModal = new bootstrap.Modal(deleteSingleModalEl);
+                }
+                
+                // Render notifications (this will also call updateBadges)
+                renderNotifications(); 
+                
+                // Listen for notification updates from layout dropdown
+                // When "mark all read" is clicked in layout, this will trigger
+                $(window).on('focus', function() {
+                    // Reload the page when user comes back to this tab
+                    // This ensures counts are updated after marking as read in dropdown
+                    if (document.hidden === false) {
+                        // Check if we should reload (set flag in sessionStorage)
+                        const shouldReload = sessionStorage.getItem('notification-updated');
+                        if (shouldReload === 'true') {
+                            sessionStorage.removeItem('notification-updated');
+                            location.reload();
+                        }
+                    }
+                });
+            });
+        })(jQuery);
+    </script>
+}

@@ -1,0 +1,106 @@
+﻿@model Project_65131708.Models.DanhGia
+
+@{
+    ViewBag.Title = "Xác nhận xóa bình luận";
+    if (ViewBag.IsAdmin == true)
+    {
+        Layout = "~/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        // Giả sử layout cho người dùng thường của bạn là _Layout.cshtml
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+}
+
+@* ✅✅✅ BỔ SUNG CSS DARK MODE ✅✅✅ *@
+<style>
+    /* ========================================================= */
+    /* 🌙⭐ CSS DARK MODE (CHẾ ĐỘ TỐI) - XÓA BÌNH LUẬN ⭐🌙 */
+    /* ========================================================= */
+
+    /* 1. Card chứa nội dung */
+    [data-theme="dark"] .card {
+        background-color: #1e1e1e !important;
+        border: 1px solid #333;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+        color: #e0e0e0;
+    }
+
+    /* 2. Tiêu đề Cảnh báo (Màu đỏ) */
+    [data-theme="dark"] h2.text-danger,
+    [data-theme="dark"] h4.text-danger {
+        color: #ff5252 !important; /* Đỏ sáng hơn */
+        text-shadow: 0 0 10px rgba(255, 82, 82, 0.4); /* Hiệu ứng phát sáng đỏ */
+    }
+
+    /* 3. Khung xem trước bình luận (Alert) */
+    [data-theme="dark"] .alert-warning {
+        background-color: #332b00 !important; /* Nền vàng tối sẫm */
+        border-color: #665c00;
+        color: #ffecb3 !important; /* Chữ vàng kem sáng */
+    }
+
+        [data-theme="dark"] .alert-warning p,
+        [data-theme="dark"] .alert-warning strong {
+            color: inherit !important;
+        }
+
+    /* 4. Ngôi sao */
+    [data-theme="dark"] .text-warning {
+        color: #ffd700 !important; /* Vàng kim loại */
+        text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    }
+
+    /* 5. Text phụ (Ngày tháng) */
+    [data-theme="dark"] .text-muted {
+        color: #b0b0b0 !important; /* Xám sáng */
+    }
+
+    /* 6. Nút Hủy (Secondary) */
+    [data-theme="dark"] .btn-secondary {
+        background-color: #4b5563 !important;
+        border-color: #374151 !important;
+        color: #ffffff !important;
+    }
+
+        [data-theme="dark"] .btn-secondary:hover {
+            background-color: #6b7280 !important;
+        }
+</style>
+
+<h2 class="text-center text-danger">Xác nhận xóa bình luận</h2>
+<hr />
+
+<div class="row d-flex justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm p-4 border-danger">
+
+            <h4 class="text-danger">Bạn có chắc chắn muốn xóa bình luận này?</h4>
+            <p>Hành động này không thể hoàn tác.</p>
+
+            <div class="alert alert-warning mt-3">
+                <p>
+                    <strong>@(Model.User != null ? Model.User.Username : "Người dùng ẩn danh")</strong> -
+                    <span class="text-warning">⭐ @Model.SoSao/5</span>
+                </p>
+                <p>@Model.NoiDung</p>
+                <small class="text-muted">
+                    @(Model.NgayDanhGia != null ? Model.NgayDanhGia.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                </small>
+            </div>
+
+
+            @using (Html.BeginForm("Delete", "DanhGia_65131708", new { id = Model.DanhGiaID }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mt-4">
+                    <input type="submit" value="Xác nhận Xóa" class="btn btn-danger rounded-pill px-4" />
+                    @Html.ActionLink("Hủy", "Details", "CongThuc_65131708", new { id = Model.MonAnID }, new { @class = "btn btn-secondary rounded-pill px-4 ms-2" })
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

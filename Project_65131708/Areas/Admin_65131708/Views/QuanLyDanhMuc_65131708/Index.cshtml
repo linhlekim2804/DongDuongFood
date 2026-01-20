@@ -1,0 +1,645 @@
+﻿@{
+    ViewBag.Title = "Quản lý Danh Mục Hệ Thống";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    // Cập nhật tên Project trong Model
+    var listBank = ViewBag.ListNganHang as List<Project_65131708.Models.DmNganHang>;
+    var listBranch = ViewBag.ListChiNhanh as List<Project_65131708.Models.DmChiNhanh>;
+
+    int bankCount = listBank?.Count ?? 0;
+    int branchCount = listBranch?.Count ?? 0;
+    string searchBankValue = ViewBag.SearchBank ?? "";
+    string searchBranchValue = ViewBag.SearchBranch ?? "";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* ======================================================== */
+    /* STYLES SẮC SẢO & HIỆN ĐẠI (FINAL OPTIMIZATION) */
+    /* ======================================================== */
+    :root {
+        --primary-brand: #007bff; /* Blue */
+        --success-brand: #28a745; /* Green (Màu nút Thêm theo hình mẫu 7d7165) */
+        --delete-color: #dc3545;
+        --border-light: #e0e0e0;
+        --text-dark: #3c4043;
+        --bg-hover-light: #f1f8ff;
+    }
+
+    .admin-container {
+        padding: 30px;
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .main-title-section {
+        color: var(--primary-brand);
+        font-weight: 700;
+        margin-bottom: 35px;
+        font-size: 1.8rem;
+        border-bottom: 1px solid var(--border-light);
+        padding-bottom: 15px;
+    }
+
+    /* Card Blocks */
+    .category-card {
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-light);
+    }
+
+    .card-header-custom {
+        color: white;
+        font-weight: 600;
+        padding: 15px 20px;
+        border-radius: 9px 9px 0 0;
+        font-size: 1.1rem;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .header-bank {
+        background-color: var(--primary-brand);
+    }
+
+    .header-branch {
+        background-color: var(--success-brand);
+    }
+
+    .header-icon {
+        margin-right: 10px;
+    }
+
+    .header-count {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    /* Forms & Inputs */
+    .form-control {
+        border-radius: 4px;
+        height: 38px;
+        border-color: #ddd;
+    }
+
+    /* FIX: FORM THÊM (Sử dụng input-group chuẩn Bootstrap) */
+    .input-group-add {
+        width: 100%;
+        margin-bottom: 20px;
+        /* Sử dụng input-group-custom cho khối thêm */
+    }
+
+        .input-group-add .form-control {
+            border-radius: 4px 0 0 4px !important;
+        }
+
+    .btn-add-custom {
+        font-size: 0.95rem;
+        padding: 0 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        background-color: var(--success-brand);
+        border-color: var(--success-brand);
+        border-radius: 0 4px 4px 0 !important;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        /* Thêm hiệu ứng shine cho nút Thêm */
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+        .btn-add-custom:hover {
+            background-color: #0b7055;
+            border-color: #0b7055;
+        }
+    /* End Fix */
+
+    /* Search Input */
+    .input-group-search .form-control {
+        border-radius: 4px 0 0 4px;
+    }
+
+    .input-group-search .btn {
+        background-color: var(--primary-brand);
+        border-color: var(--primary-brand);
+        color: white;
+        border-radius: 0 4px 4px 0;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    /* Table styles */
+    .table-container {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid var(--border-light);
+        border-radius: 0 0 10px 10px;
+    }
+
+    .table-custom {
+        margin-bottom: 0;
+    }
+
+        .table-custom thead th {
+            background-color: #f7f7f7;
+            color: var(--text-dark);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .table-custom td {
+            padding: 10px 15px;
+            vertical-align: middle;
+            border-top: 1px solid var(--border-light);
+            font-size: 0.9rem;
+        }
+
+        .table-custom tbody tr:hover {
+            background-color: var(--bg-hover-light);
+        }
+
+    /* Action buttons (Sửa/Xóa) */
+    .btn-action-base {
+        font-size: 12px;
+        padding: 4px 8px;
+        margin-left: 5px;
+        border-radius: 4px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .btn-edit-link {
+        color: var(--primary-brand);
+        background-color: #e6f0ff;
+    }
+
+        .btn-edit-link:hover {
+            background-color: var(--primary-brand);
+            color: white;
+        }
+
+    .btn-delete-link {
+        color: var(--delete-color);
+        background-color: #ffe8e8;
+    }
+
+        .btn-delete-link:hover {
+            background-color: var(--delete-color);
+            color: white;
+        }
+
+    /* Inline Edit */
+    .input-edit {
+        width: 100%;
+        padding: 5px;
+        border: 1px solid var(--primary-brand);
+        border-radius: 4px;
+        display: none;
+        font-size: 0.9rem;
+    }
+
+    .save-btn {
+        background-color: var(--success-brand);
+        color: white;
+        border: none;
+        margin-right: 5px;
+        display: none;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+        /* ======================================================== */
+        /* KEYFRAMES VÀ SHINE EFFECT */
+        /* ======================================================== */
+        /* Tạo lớp giả cho ánh sáng */
+        .btn-add-custom::before, .btn-action-base::before, .save-btn::before, .input-group-search .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 30%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: skewX(-20deg);
+            transition: transform 0s;
+            z-index: 2;
+        }
+        /* Kích hoạt animation khi hover */
+        .btn-add-custom:hover::before, .btn-action-base:hover::before, .save-btn:hover::before, .input-group-search .btn:hover::before {
+            transform: skewX(-20deg) translateX(350%);
+            transition: transform 0.6s ease-in-out;
+        }
+
+    /* Toast Styles */
+    .toast-wrapper {
+        position: fixed;
+        top: 90px;
+        right: 20px;
+        z-index: 999999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .custom-toast {
+        min-width: 300px;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        transform: translateX(100%);
+        animation: slideIn 0.3s forwards, fadeOut 0.5s ease 4.5s forwards;
+    }
+
+    .toast-success {
+        background-color: #d4edda;
+        color: #155724;
+        border-left: 5px solid var(--success-brand);
+    }
+
+    .toast-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-left: 5px solid var(--delete-color);
+    }
+
+    .toast-icon {
+        margin-right: 15px;
+        font-size: 1.2rem;
+    }
+
+    @@keyframes slideIn {
+        100% {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes fadeOut {
+        0% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+            display: none;
+        }
+    }
+
+    /* --- SWEETALERT2 PREMIUM CUSTOMIZATION --- */
+    div:where(.swal2-container) div:where(.swal2-popup) {
+        border-radius: 24px;
+        font-family: 'Inter', sans-serif;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        padding: 30px;
+    }
+
+    div:where(.swal2-icon) {
+        border-width: 3px;
+        transform: scale(1.1);
+        margin-bottom: 20px;
+    }
+
+    div:where(.swal2-container) button:where(.swal2-styled) {
+        border-radius: 12px;
+        padding: 12px 28px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    div:where(.swal2-container) button:where(.swal2-styled):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    div:where(.swal2-container) button:where(.swal2-confirm) {
+        background: linear-gradient(135deg, #FF6B6B 0%, #EF4444 100%) !important;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4) !important;
+    }
+
+    div:where(.swal2-container) button:where(.swal2-cancel) {
+        background: #F3F4F6 !important;
+        color: #4B5563 !important;
+    }
+    
+    div:where(.swal2-container) button:where(.swal2-cancel):hover {
+        background: #E5E7EB !important;
+    }
+
+    div:where(.swal2-title) {
+        font-size: 1.6rem !important;
+        color: #1F2937 !important;
+        font-weight: 800 !important;
+    }
+
+    div:where(.swal2-html-container) {
+        font-size: 1.05rem !important;
+        color: #6B7280 !important;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="admin-container">
+    <h2 class="main-title-section">
+        <i class="fa fa-cogs me-2" style="color: #6c757d;"></i> QUẢN LÝ DANH MỤC HỆ THỐNG
+    </h2>
+
+    @* --- VỊ TRÍ ĐẶT TOAST --- *@
+    <div class="toast-wrapper" id="toastWrapper">
+        @if (TempData["Success"] != null)
+        {
+            <div class="custom-toast toast-success">
+                <i class="fa fa-check-circle toast-icon"></i>
+                @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="custom-toast toast-danger">
+                <i class="fa fa-exclamation-triangle toast-icon"></i>
+                @TempData["Error"]
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+
+        @* ======================================================== *@
+        @* KHỐI 1: QUẢN LÝ NGÂN HÀNG *@
+        @* ======================================================== *@
+        <div class="col-md-6">
+            <div class="category-card">
+                <div class="card-header-custom header-bank">
+                    <div><i class="fa fa-bank header-icon"></i> DANH SÁCH NGÂN HÀNG</div>
+                    <span class="header-count">(@bankCount mục)</span>
+                </div>
+
+                <div class="card-body p-4 pb-0">
+                    <form action="@Url.Action("ThemNganHang", "QuanLyDanhMuc_65131708")" method="post" class="input-group input-group-add">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="bankName" class="form-control" placeholder="Nhập tên ngân hàng (VD: MB Bank)" required>
+                        <button class="btn btn-primary btn-add-custom" type="submit"><i class="fa fa-plus me-1"></i> Thêm</button>
+                    </form>
+
+                    <form action="@Url.Action("Index", "QuanLyDanhMuc_65131708")" method="get" class="input-group input-group-search mb-4">
+                        <input type="hidden" name="searchBranch" value="@searchBranchValue" />
+                        <input type="text" name="searchBank" class="form-control" placeholder="Tìm kiếm ngân hàng..." value="@searchBankValue">
+                        <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+                    </form>
+
+                    <div class="table-container">
+                        <table class="table table-custom table-hover" id="bankTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%">TÊN NGÂN HÀNG</th>
+                                    <th style="width: 50%" class="text-center">TÙY CHỌN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (listBank != null && listBank.Count > 0)
+                                {
+                                    foreach (var item in listBank)
+                                    {
+                                        <tr data-id="@item.ID" data-type="bank">
+                                            <td>
+                                                <span class="display-name" id="bankName-@item.ID">@item.BankName</span>
+                                                <input type="text" class="form-control input-edit" id="inputBankName-@item.ID" value="@item.BankName">
+                                            </td>
+                                            <td class="text-center action-group">
+                                                <button class="btn btn-sm save-btn btn-success" data-id="@item.ID" onclick="saveEdit(@item.ID, 'bank')"><i class="fa fa-save me-1"></i> Lưu</button>
+
+                                                <button class="btn-action-base btn-edit-link" onclick="toggleEdit('@item.ID', 'bank')">
+                                                    <i class="fa fa-edit me-1"></i> Sửa
+                                                </button>
+
+                                                <a href="@Url.Action("XoaNganHang", "QuanLyDanhMuc_65131708", new { id = item.ID })" class="btn-action-base btn-delete-link" onclick="return confirmDelete('@Url.Action("XoaNganHang", "QuanLyDanhMuc_65131708", new { id = item.ID })', '@item.BankName')">
+                                                    <i class="fa fa-trash-alt me-1"></i> Xóa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="2" class="text-center text-muted py-3">Không có ngân hàng nào được tìm thấy.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ======================================================== *@
+        @* KHỐI 2: QUẢN LÝ CHI NHÁNH *@
+        @* ======================================================== *@
+        <div class="col-md-6">
+            <div class="category-card">
+                <div class="card-header-custom header-branch">
+                    <div><i class="fa fa-map-marker-alt header-icon"></i> DANH SÁCH CHI NHÁNH</div>
+                    <span class="header-count">(@branchCount mục)</span>
+                </div>
+
+                <div class="card-body p-4 pb-0">
+                    <form action="@Url.Action("ThemChiNhanh", "QuanLyDanhMuc_65131708")" method="post" class="input-group input-group-add">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="branchName" class="form-control" placeholder="Nhập tên Tỉnh/Thành (VD: Hà Nội)" required>
+                        <button class="btn btn-success btn-add-custom" type="submit"><i class="fa fa-plus me-1"></i> Thêm</button>
+                    </form>
+
+                    <form action="@Url.Action("Index", "QuanLyDanhMuc_65131708")" method="get" class="input-group input-group-search mb-4 d-flex">
+                        <input type="hidden" name="searchBank" value="@searchBankValue" />
+                        <input type="text" name="searchBranch" class="form-control" placeholder="Tìm kiếm chi nhánh..." value="@searchBranchValue">
+                        <button class="btn btn-outline-secondary" type="submit"><i class="fa fa-search"></i></button>
+                    </form>
+
+                    <div class="table-container">
+                        <table class="table table-custom table-hover" id="branchTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%">TÊN CHI NHÁNH</th>
+                                    <th style="width: 50%" class="text-center">TÙY CHỌN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (listBranch != null && listBranch.Count > 0)
+                                {
+                                    foreach (var item in listBranch)
+                                    {
+                                        <tr data-id="@item.ID" data-type="branch">
+                                            <td>
+                                                <span class="display-name" id="branchName-@item.ID">@item.Branch</span>
+                                                <input type="text" class="form-control input-edit" id="inputBranchName-@item.ID" value="@item.Branch">
+                                            </td>
+                                            <td class="text-center action-group">
+                                                <button class="btn btn-sm save-btn btn-success" data-id="@item.ID" onclick="saveEdit(@item.ID, 'branch')"><i class="fa fa-save me-1"></i> Lưu</button>
+                                                <button class="btn-action-base btn-edit-link" onclick="toggleEdit('@item.ID', 'branch')">
+                                                    <i class="fa fa-edit me-1"></i> Sửa
+                                                </button>
+                                                <a href="@Url.Action("XoaChiNhanh", "QuanLyDanhMuc_65131708", new { id = item.ID })" class="btn-action-base btn-delete-link" onclick="return confirmDelete('@Url.Action("XoaChiNhanh", "QuanLyDanhMuc_65131708", new { id = item.ID })', '@item.Branch')">
+                                                    <i class="fa fa-trash-alt me-1"></i> Xóa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="2" class="text-center text-muted py-3">Không có chi nhánh nào được tìm thấy.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- HÀM XỬ LÝ LOGIC UI VÀ AJAX ---
+
+    $(document).ready(function() {
+        const toastElements = $('.custom-toast');
+        if (toastElements.length > 0) {
+            setTimeout(() => {
+                toastElements.fadeOut(500);
+            }, 5000);
+        }
+    });
+
+    // Hàm hiển thị Toast động
+    function showToast(message, type) {
+        var wrapper = $('#toastWrapper');
+        var iconClass = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        var toastClass = type === 'success' ? 'toast-success' : 'toast-danger';
+
+        var html = `
+            <div class="custom-toast ${toastClass}">
+                <i class="fa ${iconClass} toast-icon"></i>
+                ${message}
+            </div>
+        `;
+
+        var $toast = $(html);
+        wrapper.append($toast);
+
+        // Tự động xóa sau 5s
+        setTimeout(() => {
+            $toast.fadeOut(500, function() { $(this).remove(); });
+        }, 5000);
+    }
+
+    // Hàm xác nhận xóa tùy chỉnh (Nâng cấp với SweetAlert2)
+    function confirmDelete(deleteUrl, itemName) {
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: `Bạn có chắc chắn muốn xóa "${itemName}"?\nDữ liệu này không thể khôi phục!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="fa fa-trash-alt"></i> Xóa ngay',
+            cancelButtonText: 'Hủy bỏ',
+            reverseButtons: true,
+            focusCancel: true,
+            backdrop: `rgba(0,0,0,0.25) left top no-repeat`
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Hiệu ứng chờ trước khi chuyển trang
+                Swal.fire({
+                    title: 'Đang xử lý...',
+                    text: 'Vui lòng chờ trong giây lát.',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                window.location.href = deleteUrl;
+            }
+        });
+        return false; // Ngăn chặn thẻ <a> chuyển trang ngay lập tức
+    }
+
+    // 1. Chuyển đổi trạng thái hiển thị/chỉnh sửa
+    function toggleEdit(id, type) {
+        const row = $(`tr[data-id=${id}][data-type=${type}]`);
+
+        row.find('.display-name').toggle();
+        row.find('.input-edit').toggle().focus();
+
+        row.find('.save-btn').toggle();
+        row.find('.btn-edit-link').toggle();
+        row.find('.btn-delete-link').toggle();
+    }
+
+    // 2. Gửi yêu cầu AJAX để lưu thay đổi
+    function saveEdit(id, type) {
+        const newName = $(`#input${type === 'bank' ? 'Bank' : 'Branch'}Name-${id}`).val().trim();
+        const url = type === 'bank' ? '@Url.Action("SuaNganHang", "QuanLyDanhMuc_65131708")' : '@Url.Action("SuaChiNhanh", "QuanLyDanhMuc_65131708")';
+        const displayNameSpan = $(`#${type}Name-${id}`);
+        const saveBtn = $(`tr[data-id=${id}][data-type=${type}]`).find('.save-btn');
+        const originalText = displayNameSpan.text().trim();
+
+        if (newName === "") {
+             showToast("Tên không được để trống!", "error");
+             return;
+        }
+
+        if (newName === originalText) {
+            toggleEdit(id, type);
+            showToast("Không có thay đổi nào được lưu.", "success"); /* success or info */
+            return;
+        }
+
+        saveBtn.html('<i class="fa fa-spinner fa-spin"></i> Đang Lưu');
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: { id: id, newName: newName },
+            dataType: 'json',
+            success: function (res) {
+                if (res.success) {
+                    // Cập nhật tên hiển thị
+                    displayNameSpan.text(newName);
+                    
+                    // Reset nút và đóng edit
+                    saveBtn.html('<i class="fa fa-save me-1"></i> Lưu');
+                    toggleEdit(id, type);
+
+                    // Hiện thông báo thành công
+                    showToast("Cập nhật thành công!", "success");
+                } else {
+                    showToast("Lỗi: " + res.message, "error");
+                    saveBtn.html('<i class="fa fa-save me-1"></i> Lưu');
+                }
+            },
+            error: function () {
+                showToast("Lỗi kết nối máy chủ.", "error");
+                saveBtn.html('<i class="fa fa-save me-1"></i> Lưu');
+            }
+        });
+    }
+</script>

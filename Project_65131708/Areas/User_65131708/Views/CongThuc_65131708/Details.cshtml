@@ -1,0 +1,1239 @@
+﻿@model Project_65131708.Models.MonAn
+
+@{
+    ViewBag.Title = "Chi tiết món ăn";
+
+    // Lấy vai trò và ID từ Session ra trước
+    string currentUserRole = Session["UserRole"] as string;
+    long? currentUserID = null;
+    bool isLoggedIn = Session["UserID"] != null;
+    if (Session["UserID"] != null)
+    {
+        try { currentUserID = Convert.ToInt64(Session["UserID"]); } catch { }
+    }
+
+    // KIỂM TRA VAI TRÒ ĐỂ CHỌN LAYOUT (Tối ưu)
+    if (currentUserRole == "Admin")
+    {
+        Layout = "~/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml"; // Layout cho người dùng thường/khách
+    }
+
+    // Xử lý ảnh
+    string fileName = string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh;
+    string imagePath = Url.Content("~/Images/" + fileName) + "?v=" + DateTime.Now.Ticks;
+    
+    // Tính toán đánh giá
+    int totalReviews = Model.DanhGias != null ? Model.DanhGias.Count() : 0;
+    double averageRating = 0;
+    if (totalReviews > 0)
+    {
+        averageRating = Model.DanhGias.Average(d => d.SoSao) ?? 0;
+    }
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-green: #28a745;
+        --primary-dark: #1e7e34;
+        --bg-light: #f8f9fa;
+        --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+        --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-light);
+    }
+
+    .recipe-container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .recipe-header {
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .recipe-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .recipe-body {
+        padding: 0;
+    }
+
+    .recipe-sidebar {
+        background: var(--bg-light);
+        padding: 2rem;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.5rem;
+    }
+
+    .recipe-meta {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .meta-item:last-child {
+        border-bottom: none;
+    }
+
+    .meta-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .meta-value {
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+
+    .nav-tabs {
+        border-bottom: 2px solid #e0e0e0;
+        padding: 0 2rem;
+        background: #fafafa;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #666;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+        margin-bottom: -2px;
+        transition: all 0.3s;
+        border-radius: 0;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: var(--primary-green);
+        background: rgba(40, 167, 69, 0.05);
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--primary-green);
+        border-bottom: 3px solid var(--primary-green);
+        background: white;
+    }
+
+    .tab-content {
+        padding: 2rem;
+    }
+
+    .tab-pane {
+        animation: fadeIn 0.4s ease;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .overview-section {
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #333;
+    }
+
+    .ingredients-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .ingredients-table thead th {
+        background: var(--primary-green);
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+        text-align: left;
+        border: none;
+    }
+
+    .ingredients-table tbody td {
+        padding: 0.875rem 1rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ingredients-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .ingredients-table tbody tr:hover {
+        background: rgba(40, 167, 69, 0.05);
+    }
+
+    .steps-list {
+        counter-reset: step-counter;
+        list-style: none;
+        padding: 0;
+    }
+
+    .steps-list li {
+        counter-increment: step-counter;
+        position: relative;
+        padding-left: 4rem;
+        margin-bottom: 1.5rem;
+        font-size: 1.05rem;
+        line-height: 1.7;
+    }
+
+    .steps-list li::before {
+        content: counter(step-counter);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2.5rem;
+        height: 2.5rem;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .review-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border: 1px solid #e0e0e0;
+        transition: box-shadow 0.3s;
+    }
+
+    .review-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .review-author {
+        font-weight: 700;
+        color: #333;
+    }
+
+    .review-rating {
+        color: #ffc107;
+        font-size: 1.1rem;
+    }
+
+    .review-content {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 0.5rem;
+    }
+
+    .review-image {
+        max-height: 200px;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .admin-response {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(30, 126, 52, 0.1));
+        border-left: 4px solid var(--primary-green);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .review-form {
+        background: var(--bg-light);
+        padding: 2rem;
+        border-radius: 12px;
+        margin-top: 2rem;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .rating-stars i {
+        cursor: pointer;
+        color: #ddd;
+        transition: color 0.2s;
+    }
+
+    .rating-stars i.active,
+    .rating-stars i:hover {
+        color: #ffc107;
+    }
+
+    .stat-badge {
+        background: var(--primary-green);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .average-rating {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .avg-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+
+    .avg-stars {
+        color: #ffc107;
+        font-size: 1.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+
+    .alert-status {
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* Dark mode support */
+    [data-theme="dark"] .recipe-container {
+        background: #2d2d2d;
+    }
+
+    [data-theme="dark"] .nav-tabs {
+        background: #1e1e1e;
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .nav-tabs .nav-link {
+        color: #ccc;
+    }
+
+    [data-theme="dark"] .nav-tabs .nav-link.active {
+        background: #2d2d2d;
+        color: var(--primary-green);
+    }
+
+    [data-theme="dark"] .tab-content {
+        background: #2d2d2d;
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .recipe-sidebar {
+        background: #1e1e1e;
+        border-right-color: #444;
+    }
+
+    [data-theme="dark"] .recipe-meta {
+        background: #2d2d2d;
+    }
+
+    [data-theme="dark"] .meta-item {
+        border-bottom-color: #444;
+    }
+
+    [data-theme="dark"] .overview-section {
+        color: #e0e0e0;
+    }
+
+    [data-theme="dark"] .review-card {
+        background: #2d2d2d;
+        border-color: #444;
+    }
+
+    [data-theme="dark"] .review-form {
+        background: #1e1e1e;
+    }
+</style>
+
+@* Hiển thị trạng thái *@
+@if (Model.TrangThai == 0)
+{
+    <div class="alert alert-warning alert-status">
+        <i class="bi bi-clock-history fs-4"></i>
+        <div>
+            <strong>Trạng thái:</strong> Món ăn này đang chờ Admin duyệt.
+        </div>
+    </div>
+}
+else if (Model.TrangThai == 2)
+{
+    <div class="alert alert-danger alert-status">
+        <i class="bi bi-x-circle fs-4"></i>
+        <div>
+            <strong>Trạng thái:</strong> Món ăn này đã bị từ chối. (Chỉ Admin và người đăng mới thấy)
+        </div>
+    </div>
+}
+
+<div class="recipe-container">
+    @* Header *@
+    <div class="recipe-header">
+        <h1 class="recipe-title">🍲 @Model.TenMon</h1>
+        @if (totalReviews > 0)
+        {
+            <div class="mt-3">
+                <span class="stat-badge">
+                    <i class="bi bi-star-fill"></i>
+                    @averageRating.ToString("0.0") / 5.0
+                </span>
+                <span class="stat-badge ms-2">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    @totalReviews lượt đánh giá
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="recipe-body row g-0">
+        @* Sidebar *@
+        <div class="col-md-4 recipe-sidebar">
+            <img src="~/Images/@Model.HinhAnh?v=@DateTime.Now.Ticks"
+                 alt="@Model.TenMon"
+                 class="recipe-image"
+                 onerror="this.src='~/Images/default-image.png'" />
+
+            <div class="recipe-meta">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-tag-fill me-2"></i>Danh mục</span>
+                    <span class="meta-value">@(Model.LoaiMon != null ? Model.LoaiMon.TenLoai : "Chưa phân loại")</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-speedometer2 me-2"></i>Độ khó</span>
+                    <span class="meta-value">@(Model.MucDo != null ? Model.MucDo.TenMucDo : "Chưa cập nhật")</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-clock me-2"></i>Thời gian</span>
+                    <span class="meta-value">@Model.ThoiGianNau phút</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-person-circle me-2"></i>Người tạo</span>
+                    <span class="meta-value">@(Model.User != null ? Model.User.HoTen ?? Model.User.Username : "Ẩn danh")</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="bi bi-eye me-2"></i>Lượt xem</span>
+                    <span class="meta-value">@(Model.LuotXem ?? 0)</span>
+                </div>
+            </div>
+        </div>
+
+        @* Main Content with Tabs *@
+        <div class="col-md-8">
+            <ul class="nav nav-tabs" id="recipeTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                        <i class="bi bi-info-circle me-2"></i>Tổng quan
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ingredients-tab" data-bs-toggle="tab" data-bs-target="#ingredients" type="button" role="tab">
+                        <i class="bi bi-basket me-2"></i>Nguyên liệu
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="steps-tab" data-bs-toggle="tab" data-bs-target="#steps" type="button" role="tab">
+                        <i class="bi bi-list-ol me-2"></i>Các bước
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                        <i class="bi bi-star me-2"></i>Đánh giá
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="recipeTabContent">
+                @* Tab 1: Overview *@
+                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                    <div class="overview-section">
+                        <h5 class="mb-3" style="color: var(--primary-green); font-weight: 700;">
+                            <i class="bi bi-file-text me-2"></i>Mô tả món ăn
+                        </h5>
+                        <p>@Model.MoTa</p>
+
+                        @if (Model.LoaiMon != null)
+                        {
+                            <div class="mt-4">
+                                <h6 style="color: var(--primary-green); font-weight: 600;">
+                                    <i class="bi bi-tag me-2"></i>Phân loại
+                                </h6>
+                                <span class="badge bg-success">@Model.LoaiMon.TenLoai</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Tab 2: Ingredients *@
+                <div class="tab-pane fade" id="ingredients" role="tabpanel">
+                    @if (Model.MonAn_NguyenLieu != null && Model.MonAn_NguyenLieu.Any())
+                    {
+                        <table class="ingredients-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%">Tên nguyên liệu</th>
+                                    <th style="width: 25%; text-align: center;">Số lượng</th>
+                                    <th style="width: 25%; text-align: center;">Đơn vị</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var nl in Model.MonAn_NguyenLieu)
+                                {
+                                    <tr>
+                                        <td><strong>@nl.NguyenLieu.TenNguyenLieu</strong></td>
+                                        <td style="text-align: center;">@nl.SoLuong</td>
+                                        <td style="text-align: center;">@nl.NguyenLieu.DonVi</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-basket3 fs-1 d-block mb-3"></i>
+                            <p>Chưa có nguyên liệu cho món này.</p>
+                        </div>
+                    }
+                </div>
+
+                @* Tab 3: Steps *@
+                <div class="tab-pane fade" id="steps" role="tabpanel">
+                    @if (Model.CongThucs != null && Model.CongThucs.Any())
+                    {
+                        <ol class="steps-list">
+                            @foreach (var ct in Model.CongThucs.OrderBy(c => c.BuocSo))
+                            {
+                                <li>@ct.MoTa</li>
+                            }
+                        </ol>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-list-check fs-1 d-block mb-3"></i>
+                            <p>Chưa có công thức cho món này.</p>
+                        </div>
+                    }
+                </div>
+
+                @* Tab 4: Reviews *@
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    @if (totalReviews > 0)
+                    {
+                        <div class="average-rating">
+                            <div class="avg-number">@averageRating.ToString("0.0")</div>
+                            <div>
+                                <div class="avg-stars">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Floor(averageRating))
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                        else if (i == Math.Ceiling(averageRating) && averageRating % 1 >= 0.5)
+                                        {
+                                            <i class="bi bi-star-half"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star"></i>
+                                        }
+                                    }
+                                </div>
+                                <div class="text-muted">@totalReviews lượt đánh giá</div>
+                            </div>
+                        </div>
+
+                        foreach (var dg in Model.DanhGias.OrderByDescending(d => d.NgayDanhGia))
+                        {
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <div>
+                                        <div class="review-author">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            @(dg.User != null ? dg.User.HoTen ?? dg.User.Username : "Người dùng ẩn danh")
+                                        </div>
+                                        <div class="review-rating">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= dg.SoSao)
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (currentUserID == dg.UserID || currentUserRole == "Admin")
+                                    {
+                                        <div>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary me-2" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editReviewModal_@dg.DanhGiaID">
+                                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#deleteReviewModal_@dg.DanhGiaID">
+                                                <i class="bi bi-trash me-1"></i>Xóa
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(dg.NoiDung))
+                                {
+                                    <p class="review-content">@dg.NoiDung</p>
+                                }
+
+                                @if (!string.IsNullOrEmpty(dg.HinhAnhURL))
+                                {
+                                    <img src="~/Images/Reviews/@dg.HinhAnhURL?v=@DateTime.Now.Ticks"
+                                         alt="Ảnh đánh giá"
+                                         class="review-image img-fluid" />
+                                }
+
+                                @if (!string.IsNullOrEmpty(dg.PhanHoiTuAdmin))
+                                {
+                                    <div class="admin-response">
+                                        <i class="bi bi-reply-fill me-2"></i>
+                                        <strong>Phản hồi từ người bán:</strong>
+                                        <p class="mb-0 mt-2">@dg.PhanHoiTuAdmin</p>
+                                    </div>
+                                }
+
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    @(dg.NgayDanhGia != null ? dg.NgayDanhGia.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                                </small>
+                            </div>
+
+                            @* Edit Review Modal *@
+                            <div class="modal fade" id="editReviewModal_@dg.DanhGiaID" tabindex="-1" aria-labelledby="editReviewModalLabel_@dg.DanhGiaID" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+                                        <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-green), var(--primary-dark)); color: white; border: none; border-radius: 16px 16px 0 0;">
+                                            <h5 class="modal-title" id="editReviewModalLabel_@dg.DanhGiaID">
+                                                <i class="bi bi-pencil-square me-2"></i>Chỉnh sửa đánh giá
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        @using (Html.BeginForm("Edit", "DanhGia_65131708", new { id = dg.DanhGiaID, area = "" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <div class="modal-body" style="padding: 2rem;">
+                                                @Html.Hidden("DanhGiaID", dg.DanhGiaID)
+                                                @Html.Hidden("MonAnID", Model.MonAnID)
+                                                
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Đánh giá của bạn</label>
+                                                    <div class="rating-stars" id="edit-rating-stars-@dg.DanhGiaID">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            <i class="bi bi-star @(i <= dg.SoSao ? "bi-star-fill active" : "")" data-rating="@i" style="cursor: pointer; color: @(i <= dg.SoSao ? "#ffc107" : "#ddd"); font-size: 1.5rem; transition: color 0.2s;"></i>
+                                                        }
+                                                    </div>
+                                                    @Html.Hidden("SoSao", dg.SoSao, new { id = "edit-rating-value-" + dg.DanhGiaID })
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Nhận xét</label>
+                                                    @Html.TextArea("NoiDung", dg.NoiDung, new { @class = "form-control", rows = 4, placeholder = "Chia sẻ trải nghiệm của bạn về món ăn này..." })
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Ảnh đánh giá</label>
+                                                    @if (!string.IsNullOrEmpty(dg.HinhAnhURL))
+                                                    {
+                                                        <div class="mb-2">
+                                                            <img src="~/Images/Reviews/@dg.HinhAnhURL?v=@DateTime.Now.Ticks" alt="Ảnh hiện tại" class="img-thumbnail" style="max-height: 100px;" />
+                                                        </div>
+                                                    }
+                                                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                                                    <small class="text-muted">Để trống nếu không muốn thay đổi ảnh</small>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer" style="border: none; padding: 1rem 2rem 2rem;">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    <i class="bi bi-x-circle me-1"></i>Hủy
+                                                </button>
+                                                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary-green), var(--primary-dark)); border: none;">
+                                                    <i class="bi bi-check-circle me-1"></i>Lưu thay đổi
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* Delete Review Modal *@
+                            <div class="modal fade" id="deleteReviewModal_@dg.DanhGiaID" tabindex="-1" aria-labelledby="deleteReviewModalLabel_@dg.DanhGiaID" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+                                        <div class="modal-header" style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; border-radius: 16px 16px 0 0;">
+                                            <h5 class="modal-title" id="deleteReviewModalLabel_@dg.DanhGiaID">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>Xác nhận xóa
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        @using (Html.BeginForm("Delete", "DanhGia_65131708", new { id = dg.DanhGiaID, area = "" }, FormMethod.Post))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <div class="modal-body" style="padding: 2rem;">
+                                                <div class="alert alert-warning" style="border-radius: 12px;">
+                                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                                    <strong>Cảnh báo:</strong> Bạn có chắc chắn muốn xóa đánh giá này? Hành động này không thể hoàn tác.
+                                                </div>
+                                                
+                                                <div class="review-preview p-3" style="background: #f8f9fa; border-radius: 12px; border-left: 4px solid #dc3545;">
+                                                    <div class="mb-2">
+                                                        <strong>Đánh giá:</strong>
+                                                        <span class="text-warning ms-2">
+                                                            @for (int i = 1; i <= 5; i++)
+                                                            {
+                                                                if (i <= dg.SoSao)
+                                                                {
+                                                                    <i class="bi bi-star-fill"></i>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="bi bi-star"></i>
+                                                                }
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(dg.NoiDung))
+                                                    {
+                                                        <div>
+                                                            <strong>Nhận xét:</strong>
+                                                            <p class="mb-0 mt-1">@dg.NoiDung</p>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer" style="border: none; padding: 1rem 2rem 2rem;">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    <i class="bi bi-x-circle me-1"></i>Hủy
+                                                </button>
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash me-1"></i>Xóa đánh giá
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat-left-quote fs-1 d-block mb-3"></i>
+                            <p>Chưa có đánh giá nào cho món này.</p>
+                        </div>
+                    }
+
+                    @* Review Form *@
+                    @if (isLoggedIn)
+                    {
+                        <div class="review-form">
+                            <h5 class="mb-3" style="color: var(--primary-green);">
+                                <i class="bi bi-pencil-square me-2"></i>Viết đánh giá của bạn
+                            </h5>
+                            @using (Html.BeginForm("AddReview", "DanhGia_65131708", new { area = "" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("MonAnID", Model.MonAnID)
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Đánh giá của bạn</label>
+                                    <div class="rating-stars" id="rating-stars">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi bi-star" data-rating="@i"></i>
+                                        }
+                                    </div>
+                                    @Html.Hidden("SoSao", null, new { id = "rating-value" })
+                                </div>
+
+                                <div class="mb-3 position-relative">
+                                    <label class="form-label fw-bold">Nhận xét</label>
+                                    @Html.TextArea("NoiDung", null, new { @class = "form-control", rows = 4, placeholder = "Chia sẻ trải nghiệm của bạn về món ăn này..." })
+                                    
+                                    <div class="position-absolute" style="bottom: 10px; right: 10px;">
+                                        <input type="file" name="imageFile" id="reviewImageInput" class="d-none" accept="image/*" onchange="previewReviewImage(this)" />
+                                        <label for="reviewImageInput" class="btn btn-light btn-sm rounded-circle shadow-sm" data-bs-toggle="tooltip" title="Thêm ảnh">
+                                            <i class="bi bi-camera-fill text-muted" style="font-size: 1.2rem;"></i>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div id="imagePreviewContainer" class="mb-3 d-none">
+                                    <div class="position-relative d-inline-block">
+                                        <img id="reviewImagePreview" src="#" alt="Preview" class="img-thumbnail" style="max-height: 100px;" />
+                                        <button type="button" class="btn-close position-absolute top-0 start-100 translate-middle rounded-circle bg-white shadow-sm p-1" onclick="removeReviewImage()"></button>
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send me-2"></i>Gửi đánh giá
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                <div class="alert alert-light border d-inline-block px-5 py-3 rounded-4 shadow-sm">
+                    <span class="text-muted">Bạn muốn viết đánh giá?</span>
+                    <a href="javascript:void(0);" onclick="showLoginModal()" class="fw-bold text-success text-decoration-none ms-2">
+                        Đăng nhập ngay
+                    </a>
+                </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Image preview logic
+    function previewReviewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('reviewImagePreview').src = e.target.result;
+                document.getElementById('imagePreviewContainer').classList.remove('d-none');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function removeReviewImage() {
+        document.getElementById('reviewImageInput').value = '';
+        document.getElementById('imagePreviewContainer').classList.add('d-none');
+    }
+
+    // Rating stars interaction
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Toasts from TempData
+        var reviewSuccess = "@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["ReviewSuccess"] as string ?? ""))";
+        var reviewError = "@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["ReviewError"] as string ?? ""))";
+        var reviewProfanity = "@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["ReviewProfanity"] as string ?? ""))";
+
+        console.log("Review Success:", reviewSuccess);
+        console.log("Review Error:", reviewError);
+
+        if (reviewSuccess && reviewSuccess.trim() !== "") {
+            console.log("Showing success toast");
+            showToast(reviewSuccess, 'success');
+        }
+        if (reviewError && reviewError.trim() !== "") {
+            console.log("Showing error toast");
+            showToast(reviewError, 'error');
+        }
+        if (reviewProfanity && reviewProfanity.trim() !== "") {
+            showToast(reviewProfanity, 'warning');
+        }
+
+        // Star rating (only if element exists - when user is logged in)
+        const stars = document.querySelectorAll('#rating-stars i');
+        const ratingValue = document.getElementById('rating-value');
+        const ratingContainer = document.getElementById('rating-stars');
+
+        if (stars.length > 0 && ratingValue && ratingContainer) {
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.getAttribute('data-rating');
+                    ratingValue.value = rating;
+
+                    stars.forEach(s => {
+                        const starRating = s.getAttribute('data-rating');
+                        if (starRating <= rating) {
+                            s.classList.remove('bi-star');
+                            s.classList.add('bi-star-fill', 'active');
+                        } else {
+                            s.classList.remove('bi-star-fill', 'active');
+                            s.classList.add('bi-star');
+                        }
+                    });
+                });
+
+                star.addEventListener('mouseenter', function() {
+                    const rating = this.getAttribute('data-rating');
+                    stars.forEach(s => {
+                        const starRating = s.getAttribute('data-rating');
+                        if (starRating <= rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            ratingContainer.addEventListener('mouseleave', function() {
+                const currentRating = ratingValue.value || 0;
+                stars.forEach(s => {
+                    const starRating = s.getAttribute('data-rating');
+                    if (starRating <= currentRating) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        // Init bootstrap tooltip
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // Handle star ratings in edit modals with modern styling
+        document.querySelectorAll('[id^="edit-rating-stars-"]').forEach(function(container) {
+            const reviewId = container.id.replace('edit-rating-stars-', '');
+            const stars = container.querySelectorAll('.star-icon');
+            const ratingValue = document.getElementById('edit-rating-value-' + reviewId);
+
+            if (!stars.length || !ratingValue) return;
+
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.getAttribute('data-rating');
+                    ratingValue.value = rating;
+
+                    stars.forEach(s => {
+                        const starRating = s.getAttribute('data-rating');
+                        if (starRating <= rating) {
+                            s.classList.remove('bi-star');
+                            s.classList.add('bi-star-fill');
+                        } else {
+                            s.classList.remove('bi-star-fill');
+                            s.classList.add('bi-star');
+                        }
+                    });
+                });
+
+                star.addEventListener('mouseenter', function() {
+                    const rating = this.getAttribute('data-rating');
+                    stars.forEach(s => {
+                        const starRating = s.getAttribute('data-rating');
+                        if (starRating <= rating) {
+                            s.style.color = '#ffc107';
+                        }
+                    });
+                });
+            });
+
+            container.addEventListener('mouseleave', function() {
+                const currentRating = ratingValue.value || 0;
+                stars.forEach(s => {
+                    const starRating = s.getAttribute('data-rating');
+                    if (s.classList.contains('bi-star-fill')) {
+                        s.style.color = '#ffc107';
+                    } else {
+                        s.style.color = '#d0d0d0';
+                    }
+                });
+            });
+        });
+    });
+     function submitAction(actionType, triggerEl) {
+     if (!isLoggedIn) {
+         // Show login modal instead of redirecting
+         showLoginModal();
+         return;
+     }
+ }
+
+    // Toast notification function
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) {
+            // Create container if it doesn't exist
+            const newContainer = document.createElement('div');
+            newContainer.id = 'toast-container';
+            newContainer.className = 'position-fixed top-0 end-0 p-3';
+            newContainer.style.zIndex = '9999';
+            document.body.appendChild(newContainer);
+        }
+
+        const toastContainer = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast-pill ${type}`;
+
+        let iconHtml = '';
+        let title = '';
+        if (type === 'success') {
+            iconHtml = '<div class="icon-box"><i class="bi bi-check-lg"></i></div>';
+            title = 'Thành công';
+        } else if (type === 'warning') {
+            iconHtml = '<div class="icon-box"><i class="bi bi-exclamation-triangle-fill"></i></div>';
+            title = 'Cảnh báo';
+        } else {
+            iconHtml = '<div class="icon-box"><i class="bi bi-x-lg"></i></div>';
+            title = 'Lỗi';
+        }
+
+        toast.innerHTML = `
+            ${iconHtml}
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button type="button" class="btn-close ms-auto" onclick="this.parentElement.remove()"></button>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'fadeOut 0.5s ease-out forwards';
+            toast.addEventListener('animationend', () => toast.remove());
+        }, 4000);
+    }
+    // Trigger the existing login button from layout to show modal
+function showLoginModal() {
+    // Find and click the existing "Đăng nhập" button from the navigation
+    const loginBtn = document.querySelector('.js-auth-modal[data-modal-target="#loginModal"]');
+    if (loginBtn) {
+        loginBtn.click();
+    } else {
+        // Fallback to redirect if button not found
+        window.location.href = '@Url.Action("Login", "TaiKhoan_65131708")';
+    }
+}
+
+</script>
+
+<!-- Toast Container -->
+<div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
+
+<style>
+    .toast-pill {
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 12px;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-weight: 500;
+        animation: slideInRight 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        min-width: 350px;
+        max-width: 450px;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .toast-pill::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+        pointer-events: none;
+    }
+
+    .toast-pill.success {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+    }
+
+    .toast-pill.error {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        color: white;
+    }
+
+    .toast-pill.warning {
+        background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+        color: #2d3436;
+    }
+
+    .toast-pill .icon-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        color: white;
+        font-size: 1.25rem;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .toast-pill.success .icon-box {
+        background: rgba(255, 255, 255, 0.25);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .toast-pill.error .icon-box {
+        background: rgba(255, 255, 255, 0.25);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .toast-pill.warning .icon-box {
+        background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .toast-pill .toast-content {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .toast-pill .toast-title {
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 3px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .toast-pill.success .toast-title,
+    .toast-pill.error .toast-title {
+        color: white;
+    }
+
+    .toast-pill.warning .toast-title {
+        color: #d63031;
+    }
+
+    .toast-pill .toast-message {
+        font-size: 0.9rem;
+        opacity: 0.95;
+    }
+
+    .toast-pill.success .toast-message,
+    .toast-pill.error .toast-message {
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .toast-pill.warning .toast-message {
+        color: #2d3436;
+    }
+
+    .toast-pill .btn-close {
+        filter: brightness(0) invert(1);
+        opacity: 0.8;
+        transition: opacity 0.2s;
+        position: relative;
+        z-index: 1;
+    }
+
+    .toast-pill.warning .btn-close {
+        filter: brightness(0);
+    }
+
+    .toast-pill .btn-close:hover {
+        opacity: 1;
+    }
+
+    @@keyframes slideInRight {
+        from { 
+            transform: translateX(120%); 
+            opacity: 0;
+        }
+        to { 
+            transform: translateX(0); 
+            opacity: 1;
+        }
+    }
+
+    @@keyframes fadeOut {
+        to { 
+            opacity: 0; 
+            transform: translateX(80px) scale(0.9);
+        }
+    }
+
+    /* Dark mode support */
+    [data-theme="dark"] .toast-pill.warning {
+        background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+        color: white;
+    }
+
+    [data-theme="dark"] .toast-pill.warning .toast-title {
+        color: white;
+    }
+
+    [data-theme="dark"] .toast-pill.warning .toast-message {
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    [data-theme="dark"] .toast-pill.warning .btn-close {
+        filter: brightness(0) invert(1);
+    }
+</style>

@@ -1,0 +1,412 @@
+﻿@model Project_65131708.Models.NguyenLieu
+
+@{
+    Layout = null;
+    var originalImageUrl = Url.Content("~/Images/NguyenLieu/" + (string.IsNullOrEmpty(Model.HinhAnh) ? "default-image.png" : Model.HinhAnh)) + "?v=" + DateTime.Now.Ticks;
+}
+
+<style>
+    /* === HIỆU ỨNG SHINE (ÁNH SÁNG CHẠY) === */
+    .btn-shine-effect {
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-shine-effect::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.3) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-25deg);
+        transition: none;
+    }
+    .btn-shine-effect:hover::after {
+        animation: shine-move 0.75s;
+    }
+    @@keyframes shine-move {
+        0% { left: -100%; }
+        100% { left: 200%; }
+    }
+
+    /* === SCROLLABLE MODAL CONTENT === */
+    .scrollable-area {
+        max-height: 65vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 5px 15px;
+    }
+    .scrollable-area::-webkit-scrollbar { width: 8px; }
+    .scrollable-area::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    .scrollable-area::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+    .scrollable-area::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+    /* Footer cố định */
+    .modal-footer-fixed {
+        border-top: 1px solid #eee;
+        padding: 15px;
+        background: #fff;
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        border-radius: 0 0 15px 15px;
+    }
+
+    /* === TAB NAVIGATION === */
+    .nav-tabs-custom {
+        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 15px;
+        padding: 0 15px;
+    }
+    .nav-tabs-custom .nav-item { margin-bottom: -2px; }
+    .nav-tabs-custom .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #757575;
+        font-weight: 600;
+        padding: 10px 20px;
+        transition: all 0.3s;
+    }
+    .nav-tabs-custom .nav-link:hover { color: #5e35b1; }
+    .nav-tabs-custom .nav-link.active {
+        color: #5e35b1;
+        border-bottom: 2px solid #5e35b1;
+        background: transparent;
+    }
+
+    /* === FORM INPUT STYLING === */
+    .form-control-modern {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background-color: #f9f9f9;
+        transition: all 0.3s;
+    }
+    .form-control-modern:focus {
+        background-color: #fff;
+        border-color: #5e35b1;
+        box-shadow: 0 0 0 3px rgba(94, 53, 177, 0.1);
+    }
+    .form-label-modern {
+        font-weight: 600;
+        color: #424242;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+
+    /* === IMAGE PREVIEW === */
+    .img-preview-container {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .img-preview-container img { transition: transform 0.5s; }
+    .img-preview-container:hover img { transform: scale(1.05); }
+
+    /* === PHÂN LOẠI ITEM === */
+    .pl-item-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s;
+    }
+    .pl-item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border-color: #d1c4e9;
+    }
+    .pl-img {
+        width: 50px; height: 50px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-right: 15px;
+        background: #f5f5f5;
+    }
+
+    /* === ERROR MESSAGE === */
+    .error-tooltip {
+        color: #e53935;
+        font-size: 0.75rem;
+        margin-top: 4px;
+        display: none;
+        font-weight: 500;
+        animation: fadeIn 0.3s;
+    }
+    .form-control-modern.is-invalid-custom {
+        border-color: #e53935;
+        background-color: #ffebee;
+    }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* === BUTTONS === */
+    .btn-save-modern {
+        background: linear-gradient(135deg, #5e35b1, #4527a0);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 25px;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(94, 53, 177, 0.3);
+        transition: all 0.3s;
+    }
+    .btn-save-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(94, 53, 177, 0.4);
+        color: white;
+    }
+    .btn-add-pl {
+        background: #e3f2fd;
+        color: #1565c0;
+        border: 1px dashed #1565c0;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-add-pl:hover {
+        background: #1565c0;
+        color: white;
+    }
+    .btn-secondary-3d {
+        background: #6c757d; color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-weight: 600;
+        box-shadow: 0 4px 0 rgba(0,0,0,0.2); transition: all 0.2s;
+    }
+    .btn-secondary-3d:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.25); }
+    .btn-secondary-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+</style>
+
+<div class="pt-2">
+    <ul class="nav nav-tabs nav-tabs-custom" id="editTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="info-tab" data-toggle="tab" href="#info" role="tab"><i class="fa fa-info-circle mr-2"></i>Thông tin chung</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="variant-tab" data-toggle="tab" href="#variant" role="tab"><i class="fa fa-tags mr-2"></i>Phân loại (@(Model.PhanLoais?.Count ?? 0))</a>
+        </li>
+    </ul>
+
+    <div class="scrollable-area">
+        <div class="tab-content" id="editTabsContent">
+
+            <div class="tab-pane fade show active" id="info" role="tabpanel">
+                @using (Html.BeginForm("Edit", "QuanLySanPham_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "formEditMain" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.NguyenLieuID)
+                    @Html.HiddenFor(m => m.HinhAnh)
+
+                    <div class="row">
+                        <div class="col-md-4 mb-4 mb-md-0">
+                            <label class="form-label-modern">Hình ảnh sản phẩm</label>
+                            <div class="img-preview-container mb-3">
+                                <img id="imagePreview" src="@Html.Raw(originalImageUrl)" class="w-100" style="height: 220px; object-fit: cover;" />
+                            </div>
+                            <div class="custom-file">
+                                <input type="file" name="HinhAnhUpload" class="custom-file-input" id="customFile" accept="image/*" onchange="previewImage(this);">
+                                <label class="custom-file-label" for="customFile" style="overflow:hidden">Chọn ảnh mới...</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.TenNguyenLieu, "Tên nguyên liệu", new { @class = "form-label-modern" })
+                                @Html.TextBoxFor(m => m.TenNguyenLieu, new { @class = "form-control form-control-modern", placeholder = "Nhập tên sản phẩm...", required = "required" })
+                                @Html.ValidationMessageFor(m => m.TenNguyenLieu, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-modern">Danh mục</label>
+                                @Html.DropDownList("DanhMucID", null, new { @class = "form-control form-control-modern" })
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.Gia, "Giá bán (VNĐ)", new { @class = "form-label-modern text-success" })
+                                        @Html.TextBoxFor(m => m.Gia, new { @class = "form-control form-control-modern font-weight-bold", type = "number", min = "0", oninput = "validateInput(this)" })
+                                        <div class="error-tooltip"><i class="fa fa-exclamation-triangle"></i> Giá không được âm</div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.GiaCu, "Giá cũ (VNĐ)", new { @class = "form-label-modern text-muted" })
+                                        @Html.TextBoxFor(m => m.GiaCu, new { @class = "form-control form-control-modern text-muted", type = "number", min = "0", oninput = "validateInput(this)" })
+                                        <div class="error-tooltip"><i class="fa fa-exclamation-triangle"></i> Giá không được âm</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.SoLuong, "Tồn kho", new { @class = "form-label-modern" })
+                                        @Html.TextBoxFor(m => m.SoLuong, new { @class = "form-control form-control-modern", type = "number", min = "0", oninput = "validateInput(this)" })
+                                        <div class="error-tooltip"><i class="fa fa-exclamation-triangle"></i> Số lượng không được âm</div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        @Html.LabelFor(m => m.DonVi, "Đơn vị tính", new { @class = "form-label-modern" })
+                                        @Html.TextBoxFor(m => m.DonVi, new { @class = "form-control form-control-modern", placeholder = "Kg, Hộp..." })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.MoTa, "Mô tả sản phẩm", new { @class = "form-label-modern" })
+                                @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control form-control-modern", rows = "4", placeholder = "Nhập mô tả chi tiết sản phẩm..." })
+                                @Html.ValidationMessageFor(m => m.MoTa, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="text-right mt-2">
+                                <button type="submit" class="btn-save-modern btn-shine-effect w-100" id="btnSaveMain">
+                                    <i class="fa fa-check-circle mr-2"></i>Lưu Thay Đổi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="tab-pane fade" id="variant" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-7 border-right">
+                        <h6 class="form-label-modern mb-3 text-primary">Danh sách phân loại hiện có</h6>
+                        <div style="max-height: 350px; overflow-y: auto; padding-right: 5px;">
+                            @if (Model.PhanLoais != null && Model.PhanLoais.Count > 0)
+                            {
+                                foreach (var pl in Model.PhanLoais)
+                                {
+                                    <div class="pl-item-card">
+                                        <img src="@Url.Content(string.IsNullOrEmpty(pl.HinhAnh) ? "~/Images/default.png" : pl.HinhAnh)" class="pl-img" alt="img" onerror="this.src='https://via.placeholder.com/50'" />
+                                        <div class="flex-grow-1">
+                                            <div class="font-weight-bold text-dark">@pl.TenPhanLoai</div>
+                                            <div class="small text-muted">
+                                                Giá: <span class="text-success font-weight-bold">@string.Format("{0:N0}", pl.Gia)</span> •
+                                                Kho: <span class="font-weight-bold">@pl.SoLuongTon</span>
+                                            </div>
+                                        </div>
+                                        @using (Html.BeginForm("DeletePhanLoai", "QuanLySanPham_65131708", FormMethod.Post))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="phanLoaiID" value="@pl.PhanLoaiID" />
+                                            <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle btn-shine-effect" style="width: 32px; height: 32px;" title="Xóa" onclick="return confirm('Bạn chắc chắn muốn xóa phân loại này?');">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-center py-5 text-muted bg-light rounded">
+                                    <i class="fa fa-box-open fa-2x mb-2"></i>
+                                    <p class="mb-0">Chưa có phân loại nào.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="bg-light p-3 rounded h-100">
+                            <h6 class="form-label-modern mb-3 text-success"><i class="fa fa-plus-circle mr-2"></i>Thêm phân loại mới</h6>
+                            @using (Html.BeginForm("AddPhanLoai", "QuanLySanPham_65131708", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="NguyenLieuID" value="@Model.NguyenLieuID" />
+
+                                <div class="form-group mb-2">
+                                    <input type="text" name="TenPhanLoai" class="form-control form-control-modern form-control-sm" placeholder="Tên phân loại (VD: Màu đỏ)" required />
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6 pr-1">
+                                        <div class="form-group mb-2">
+                                            <input type="number" name="Gia" class="form-control form-control-modern form-control-sm" placeholder="Giá thêm..." required min="0" oninput="validateInput(this)" />
+                                            <div class="error-tooltip">Không được âm</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <div class="form-group mb-2">
+                                            <input type="number" name="SoLuongTon" class="form-control form-control-modern form-control-sm" placeholder="Số lượng..." required min="0" oninput="validateInput(this)" />
+                                            <div class="error-tooltip">Không được âm</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="small text-muted mb-1">Hình ảnh phân loại</label>
+                                    <input type="file" name="HinhAnhPhanLoai" class="form-control-file small" accept="image/*" />
+                                </div>
+
+                                <button type="submit" class="btn btn-add-pl btn-shine-effect w-100 py-2 shadow-sm" id="btnAddPL">
+                                    Xác Nhận Thêm
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <div class="modal-footer-fixed d-flex justify-content-end">
+        <button type="button" class="btn btn-secondary-3d btn-shine-effect" data-dismiss="modal">Đóng cửa sổ</button>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        var preview = document.getElementById('imagePreview');
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) { preview.src = e.target.result; }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Logic kiểm tra số âm
+    function validateInput(input) {
+        var value = input.value;
+        var errorMsg = input.nextElementSibling; // Tìm thẻ div lỗi ngay dưới
+
+        if (value < 0 && value !== "") {
+            input.classList.add("is-invalid-custom");
+            if (errorMsg && errorMsg.classList.contains('error-tooltip')) {
+                errorMsg.style.display = "block";
+            }
+            disableSubmitButtons(true);
+        } else {
+            input.classList.remove("is-invalid-custom");
+            if (errorMsg && errorMsg.classList.contains('error-tooltip')) {
+                errorMsg.style.display = "none";
+            }
+            checkAllInputs();
+        }
+    }
+
+    function checkAllInputs() {
+        var errors = document.querySelectorAll(".is-invalid-custom");
+        disableSubmitButtons(errors.length > 0);
+    }
+
+    function disableSubmitButtons(isDisabled) {
+        var btnSave = document.getElementById("btnSaveMain");
+        var btnAdd = document.getElementById("btnAddPL");
+        if (btnSave) btnSave.disabled = isDisabled;
+        if (btnAdd) btnAdd.disabled = isDisabled;
+    }
+
+    // Fix cho bootstrap custom file input label
+    $(".custom-file-input").on("change", function () {
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+    });
+</script>

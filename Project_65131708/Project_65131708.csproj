@@ -1,0 +1,765 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{5113EEFD-E69A-4452-813C-9983A13756C0}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Project_65131708</RootNamespace>
+    <AssemblyName>Project_65131708</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort>44304</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
+      <HintPath>..\packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
+    </Reference>
+    <Reference Include="ClosedXML.Parser, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1d5f7376574c51ec, processorArchitecture=MSIL">
+      <HintPath>..\packages\ClosedXML.Parser.2.0.0\lib\netstandard2.0\ClosedXML.Parser.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.3.1.1\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.Framework.3.1.1\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=8.4.0.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.8.4.0\lib\net462\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=8.4.0.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.Interfaces.8.4.0\lib\net462\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
+      <HintPath>..\packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.1.62.0\lib\net45\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.1.62.0\lib\net461\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth.Mvc, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.Mvc.1.62.0\lib\net45\Google.Apis.Auth.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth.PlatformServices, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.1.62.0\lib\net461\Google.Apis.Auth.PlatformServices.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Core.1.62.0\lib\net45\Google.Apis.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.PlatformServices, Version=1.62.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.1.62.0\lib\net45\Google.Apis.PlatformServices.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=3.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IO.RecyclableMemoryStream.3.0.1\lib\netstandard2.0\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList, Version=1.17.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.1.17.0.0\lib\net40\PagedList.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList.Mvc, Version=4.5.0.0, Culture=neutral, PublicKeyToken=abbb863e9397c5e1, processorArchitecture=MSIL">
+      <HintPath>..\packages\PagedList.Mvc.4.5.0.0\lib\net40\PagedList.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, PublicKeyToken=c77e27b81f4d0187, processorArchitecture=MSIL">
+      <HintPath>..\packages\RBush.Signed.4.0.0\lib\net47\RBush.dll</HintPath>
+    </Reference>
+    <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
+      <HintPath>..\packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.7.0\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Xml, Version=8.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Xml.8.0.2\lib\net462\System.Security.Cryptography.Xml.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http">
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Areas\Admin_65131708\Admin_65131708AreaRegistration.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\LoaiMon_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\MucDo_65131708Controller.cs" />
+    <Compile Include="Areas\Poster_65131708\Poster_65131708AreaRegistration.cs" />
+    <Compile Include="Areas\User_65131708\User_65131708AreaRegistration.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\AdminHome_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyDanhGia_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyCongThuc_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyDanhMuc_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyDonHang_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyNguoiDung_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLySanPham_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\QuanLyTinTuc_65131708Controller.cs" />
+    <Compile Include="Areas\Admin_65131708\Controllers\ThongKeDoanhThuLoiNhuan_65131708Controller.cs" />
+    <Compile Include="Areas\Poster_65131708\Controllers\HomePoster_65131708Controller.cs" />
+    <Compile Include="Areas\Poster_65131708\Controllers\QuanLyCongThucPoster_65131708Controller.cs" />
+    <Compile Include="Areas\Poster_65131708\Controllers\QuanLyTinTucPoster_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\CongThuc_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\DonHang_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\SanPham_65131708Controller.cs" />
+    <Compile Include="Controllers\DanhGia_65131708Controller.cs" />
+    <Compile Include="Controllers\GioHang_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\GioiThieu_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\Home_65131708Controller.cs" />
+    <Compile Include="Controllers\TaiKhoan_65131708Controller.cs" />
+    <Compile Include="Controllers\ThongBaos_65131708Controller.cs" />
+    <Compile Include="Controllers\Chat_65131708Controller.cs" />
+    <Compile Include="Controllers\KhachHang_65131708Controller.cs" />
+    <Compile Include="Areas\User_65131708\Controllers\TinTuc_65131708Controller.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Models\BgHT.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CampaignModel.cs" />
+    <Compile Include="Models\ChatConversation.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ChatMessage.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CongThuc.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ContactViewModel_65131708.cs" />
+    <Compile Include="Models\DanhGia.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DanhMucNguyenLieu.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DmChiNhanh.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DmNganHang.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DonHang.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DonHangViewModel_65131708.cs" />
+    <Compile Include="Models\DonHang_ChiTiet.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\GioHang.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\GioHang_ChiTiet.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\HomepageViewModel_65131708.cs" />
+    <Compile Include="Models\KhuyenMai.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\LoaiMon.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Model_65131708.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_65131708.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Model_65131708.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Model_65131708.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Model_65131708.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\MonAn.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\MonAn_NguyenLieu.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\MucDo.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\NguyenLieu.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\PasswordResetToken.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\PhanLoai.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Role.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\SearchResult_65131708.cs" />
+    <Compile Include="Models\SoThich.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ThongBao.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ThongKe_DoanhThuLoiNhuan_Result.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\TinTuc.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\TuViPham.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\User.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\UserBankAccount.cs">
+      <DependentUpon>Model_65131708.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\DVBgHT.cs" />
+    <Compile Include="Services\GeminiAIService.cs" />
+    <Compile Include="Services\ProfanityFilterService.cs" />
+    <Compile Include="Models\ChatModels_65131708.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap-grid.css" />
+    <Content Include="Content\bootstrap-grid.min.css" />
+    <Content Include="Content\bootstrap-grid.rtl.css" />
+    <Content Include="Content\bootstrap-grid.rtl.min.css" />
+    <Content Include="Content\bootstrap-reboot.css" />
+    <Content Include="Content\bootstrap-reboot.min.css" />
+    <Content Include="Content\bootstrap-reboot.rtl.css" />
+    <Content Include="Content\bootstrap-reboot.rtl.min.css" />
+    <Content Include="Content\bootstrap-utilities.css" />
+    <Content Include="Content\bootstrap-utilities.min.css" />
+    <Content Include="Content\bootstrap-utilities.rtl.css" />
+    <Content Include="Content\bootstrap-utilities.rtl.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\bootstrap.rtl.css" />
+    <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\footer.css" />
+    <Content Include="Content\PagedList.css" />
+    <Content Include="Content\styleAdmin.css" />
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="Images\Avatars\14a0d566-4f94-49f6-8518-77d7cd3112e9.jpg" />
+    <Content Include="Images\Avatars\a7570821-62db-4493-9d2e-b9be507bb095.jpg" />
+    <Content Include="Images\Avatars\f1c9b34f-54a6-479b-b8d3-24e5796f2f04.jpg" />
+    <Content Include="Images\banh xeo.png" />
+    <Content Include="Images\banh-cuon.jpg" />
+    <Content Include="Images\banh-mi-thit-nuong.png" />
+    <Content Include="Images\banhcanhcua.jpg" />
+    <Content Include="Images\banh_flan.png" />
+    <Content Include="Images\bapcai.png" />
+    <Content Include="Images\bun-cha-ha-noi.jpg" />
+    <Content Include="Images\bún bò huế.png" />
+    <Content Include="Images\bún riêu cua.jpg" />
+    <Content Include="Images\canh chua tôm.png" />
+    <Content Include="Images\Cha-Ca-La-Vong.png" />
+    <Content Include="Images\chagioran.png" />
+    <Content Include="Images\chaoga.jpg" />
+    <Content Include="Images\chickent.jpg" />
+    <Content Include="Images\chè đậu xanh.png" />
+    <Content Include="Images\coffee.png" />
+    <Content Include="Images\cold_drink.png" />
+    <Content Include="Images\com-ga-hoi-an.png" />
+    <Content Include="Images\cá kho to.png" />
+    <Content Include="Images\cánh cá nấu chua.jpg" />
+    <Content Include="Images\cơm chien trứng.jpg" />
+    <Content Include="Images\dauhunhoithit.png" />
+    <Content Include="Images\dep.png" />
+    <Content Include="Images\employee.png" />
+    <Content Include="Images\french_food.png" />
+    <Content Include="Images\giavi.png" />
+    <Content Include="Images\gỏi cuốn tôm thịt.png" />
+    <Content Include="Images\hu-tieu-nam-vang.png" />
+    <Content Include="Images\kho.png" />
+    <Content Include="Images\logoanuong.png" />
+    <Content Include="Images\lẩu.png" />
+    <Content Include="Images\meat.png" />
+    <Content Include="Images\mi_quang.png" />
+    <Content Include="Images\miến xào lòng.png" />
+    <Content Include="Images\món ý.png" />
+    <Content Include="Images\nem lụi.png" />
+    <Content Include="Images\nen %282%29.jpg" />
+    <Content Include="Images\NguyenLieu\banh-pho-tuoi.png" />
+    <Content Include="Images\NguyenLieu\banhmi.png" />
+    <Content Include="Images\NguyenLieu\banhtrang.png" />
+    <Content Include="Images\NguyenLieu\bap cai.png" />
+    <Content Include="Images\NguyenLieu\bún tươi.png" />
+    <Content Include="Images\NguyenLieu\Bơ sáp.png" />
+    <Content Include="Images\NguyenLieu\bột bắp.png" />
+    <Content Include="Images\NguyenLieu\bột gạo.png" />
+    <Content Include="Images\NguyenLieu\bột nghệ.png" />
+    <Content Include="Images\NguyenLieu\bột ngọt.png" />
+    <Content Include="Images\NguyenLieu\ca-hoi-phi-le.png" />
+    <Content Include="Images\NguyenLieu\ca-loc.png" />
+    <Content Include="Images\NguyenLieu\cay-hanh-la.png" />
+    <Content Include="Images\NguyenLieu\ca_chua.png" />
+    <Content Include="Images\NguyenLieu\chanh.png" />
+    <Content Include="Images\NguyenLieu\chả-trứng-hấp.png" />
+    <Content Include="Images\NguyenLieu\com-me.png" />
+    <Content Include="Images\NguyenLieu\cu-rieng.png" />
+    <Content Include="Images\NguyenLieu\cua đồng xay.jpg" />
+    <Content Include="Images\NguyenLieu\cà rốt.png" />
+    <Content Include="Images\NguyenLieu\cơm.png" />
+    <Content Include="Images\NguyenLieu\cải thìa.png" />
+    <Content Include="Images\NguyenLieu\da-heo.png" />
+    <Content Include="Images\NguyenLieu\dauan.png" />
+    <Content Include="Images\NguyenLieu\daubap.png" />
+    <Content Include="Images\NguyenLieu\dauhao.png" />
+    <Content Include="Images\NguyenLieu\dauhuchien.png" />
+    <Content Include="Images\NguyenLieu\dauhunon.png" />
+    <Content Include="Images\NguyenLieu\dauphong.png" />
+    <Content Include="Images\NguyenLieu\dauxanh.png" />
+    <Content Include="Images\NguyenLieu\dinh-huong.png" />
+    <Content Include="Images\NguyenLieu\dừa.png" />
+    <Content Include="Images\NguyenLieu\gia-do.png" />
+    <Content Include="Images\NguyenLieu\gừng.png" />
+    <Content Include="Images\NguyenLieu\hanh-tay.png" />
+    <Content Include="Images\NguyenLieu\hoa-hoi.png" />
+    <Content Include="Images\NguyenLieu\hành phi.png" />
+    <Content Include="Images\NguyenLieu\hành tím.png" />
+    <Content Include="Images\NguyenLieu\khoai tây.png" />
+    <Content Include="Images\NguyenLieu\lá chanh.png" />
+    <Content Include="Images\NguyenLieu\lòng gà.png" />
+    <Content Include="Images\NguyenLieu\meat.png" />
+    <Content Include="Images\NguyenLieu\Mien-dong.png" />
+    <Content Include="Images\NguyenLieu\moc-nhi-kho.png" />
+    <Content Include="Images\NguyenLieu\mắm tôm.png" />
+    <Content Include="Images\NguyenLieu\mực.png" />
+    <Content Include="Images\NguyenLieu\nam-huong.png" />
+    <Content Include="Images\NguyenLieu\nam-rom.png" />
+    <Content Include="Images\NguyenLieu\namkimcham.png" />
+    <Content Include="Images\NguyenLieu\ngheu.png" />
+    <Content Include="Images\NguyenLieu\ngò.png" />
+    <Content Include="Images\NguyenLieu\nuoc-mam.png" />
+    <Content Include="Images\NguyenLieu\nuoccotdua.png" />
+    <Content Include="Images\NguyenLieu\nạm bò.png" />
+    <Content Include="Images\NguyenLieu\nấm đùi gà.png" />
+    <Content Include="Images\NguyenLieu\pho-mai-con-bo-cuoi.png" />
+    <Content Include="Images\NguyenLieu\que.png" />
+    <Content Include="Images\NguyenLieu\raumuong.png" />
+    <Content Include="Images\NguyenLieu\So-diep.png" />
+    <Content Include="Images\NguyenLieu\sua-dac.png" />
+    <Content Include="Images\NguyenLieu\sua-tuoi-khong-duong-vinamilk.png" />
+    <Content Include="Images\NguyenLieu\suon-non-heo.png" />
+    <Content Include="Images\NguyenLieu\thit-cua.png" />
+    <Content Include="Images\NguyenLieu\thitbobachi.png" />
+    <Content Include="Images\NguyenLieu\thảo quả.png" />
+    <Content Include="Images\NguyenLieu\Thịt Ba Chỉ.png" />
+    <Content Include="Images\NguyenLieu\thịt gà.png" />
+    <Content Include="Images\NguyenLieu\thịt ngan nướng.png" />
+    <Content Include="Images\NguyenLieu\tiêu.jpg" />
+    <Content Include="Images\NguyenLieu\tomtuoi.png" />
+    <Content Include="Images\NguyenLieu\trứng gà.png" />
+    <Content Include="Images\NguyenLieu\tuong-ca.png" />
+    <Content Include="Images\NguyenLieu\tuong-ot.png" />
+    <Content Include="Images\NguyenLieu\tỏi.png" />
+    <Content Include="Images\NguyenLieu\xoai.png" />
+    <Content Include="Images\NguyenLieu\xuong_bo.png" />
+    <Content Include="Images\NguyenLieu\xì dầu.png" />
+    <Content Include="Images\NguyenLieu\xả.png" />
+    <Content Include="Images\NguyenLieu\ớt.png" />
+    <Content Include="Images\nuoctraicay.png" />
+    <Content Include="Images\pexels-geyonk.png" />
+    <Content Include="Images\pexels-valeriya.png" />
+    <Content Include="Images\PhanLoai\banhmi_dcb92e33.png" />
+    <Content Include="Images\PhanLoai\bánh mì que_e5efa4a0.png" />
+    <Content Include="Images\PhanLoai\bột ngọt_3e149f1f.png" />
+    <Content Include="Images\PhanLoai\muối_4c27963c.png" />
+    <Content Include="Images\PhanLoai\muối_5b1b36fc.png" />
+    <Content Include="Images\PhanLoai\đường_9425b4f6.png" />
+    <Content Include="Images\PhanLoai\đường_9a3038d7.png" />
+    <Content Include="Images\Phở Bò.png" />
+    <Content Include="Images\rauhuuco.png" />
+    <Content Include="Images\raumuongxaotoi.png" />
+    <Content Include="Images\sinh tố bơ.png" />
+    <Content Include="Images\sườn bì.png" />
+    <Content Include="Images\sườn xào chua ngọt.png" />
+    <Content Include="Images\tea.png" />
+    <Content Include="Images\tes.jpg" />
+    <Content Include="Images\testimonial-1.jpg" />
+    <Content Include="Images\testimonial-2.jpg" />
+    <Content Include="Images\testimonial-3.jpg" />
+    <Content Include="Images\testimonial-4.jpg" />
+    <Content Include="Images\thit-kho-trung-cut.png" />
+    <Content Include="Images\TinTuc\133988730140502710_b9880215.jpg" />
+    <Content Include="Images\TinTuc\bapcai_861ec62f.png" />
+    <Content Include="Images\TinTuc\bun-cha-ha-noi_adbd187a.jpg" />
+    <Content Include="Images\TinTuc\bún bò huế_82a8b5f7.png" />
+    <Content Include="Images\TinTuc\Bơ sáp_0f330557.png" />
+    <Content Include="Images\TinTuc\bột gạo_081f649d.png" />
+    <Content Include="Images\TinTuc\ca-hoi-phi-le_7f808945.png" />
+    <Content Include="Images\TinTuc\cá kho to_c3f18a2b.png" />
+    <Content Include="Images\TinTuc\cánh cá nấu chua_b63775a6.jpg" />
+    <Content Include="Images\TinTuc\cải thìa_97445e8a.png" />
+    <Content Include="Images\TinTuc\dau oliv_2b40d12d.jpg" />
+    <Content Include="Images\TinTuc\dauhao_ff87ca52.png" />
+    <Content Include="Images\TinTuc\dừa_a1ff06af.png" />
+    <Content Include="Images\TinTuc\giavi_75975fa7.png" />
+    <Content Include="Images\TinTuc\gỏi cuốn tôm thịt_dd111b89.png" />
+    <Content Include="Images\TinTuc\logoanuong_ca1829b2.png" />
+    <Content Include="Images\TinTuc\lẩu_d130880d.png" />
+    <Content Include="Images\TinTuc\nam-huong_6aa27216.png" />
+    <Content Include="Images\TinTuc\nuoc-cham-goi-cuon_9be08a75.png" />
+    <Content Include="Images\TinTuc\nuoc-mam_9fe69284.png" />
+    <Content Include="Images\TinTuc\nuoctraicay_a347bcae.png" />
+    <Content Include="Images\TinTuc\rauhuuco_932644fe.png" />
+    <Content Include="Images\TinTuc\sườn xào chua ngọt_5da60e5c.png" />
+    <Content Include="Images\TinTuc\thitbobachi_93bff3ed.png" />
+    <Content Include="Images\TinTuc\thitbobachi_b6fe0721.png" />
+    <Content Include="Images\TinTuc\thịt kho tàu_76b580c9.png" />
+    <Content Include="Images\TinTuc\trung_bo_1be1f9e0.png" />
+    <Content Include="Images\TinTuc\trứng gà_2c0638eb.png" />
+    <Content Include="Images\TinTuc\vietpost_2834e957.png" />
+    <Content Include="Images\TinTuc\vietpost_f8dde330.png" />
+    <Content Include="Images\tom.png" />
+    <Content Include="Images\tomyum.png" />
+    <Content Include="Images\traicay.png" />
+    <Content Include="Images\trung_bo.png" />
+    <Content Include="Images\vegetable.png" />
+    <Content Include="Images\viettelpost1.png" />
+    <Content Include="Images\viettelpost2.png" />
+    <Content Include="Models\Model_65131708.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Model_65131708.edmx</DependentUpon>
+      <LastGenOutput>Model_65131708.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="Models\Model_65131708.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Model_65131708.edmx</DependentUpon>
+      <LastGenOutput>Model_65131708.cs</LastGenOutput>
+    </Content>
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.esm.js" />
+    <Content Include="Scripts\bootstrap.esm.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Areas\User_65131708\Views\DonHang_65131708\Index.cshtml" />
+    <Content Include="Areas\User_65131708\Views\DonHang_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDonHang_65131708\AdminIndex.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDonHang_65131708\Edit.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDonHang_65131708\Delete.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDonHang_65131708\Create.cshtml" />
+    <Content Include="Areas\User_65131708\Views\SanPham_65131708\Index.cshtml" />
+    <Content Include="Areas\User_65131708\Views\SanPham_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\Create.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\Delete.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\Edit.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyCongThuc_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyCongThuc_65131708\Edit.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyCongThuc_65131708\Create.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyCongThuc_65131708\Delete.cshtml" />
+    <Content Include="Areas\User_65131708\Views\CongThuc_65131708\Index.cshtml" />
+    <Content Include="Areas\User_65131708\Views\CongThuc_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDanhMuc_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\ThongKeDoanhThuLoiNhuan_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\Create.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\Delete.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\Details.cshtml" />
+    <Content Include="Views\Chat_65131708\Inbox.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\web.config" />
+    <Content Include="Areas\User_65131708\Views\web.config" />
+    <Content Include="Areas\Admin_65131708\Views\web.config" />
+    <Content Include="Areas\User_65131708\Views\Home_65131708\TimKiemChung.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\LoaiMon_65131708\Create.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\MucDo_65131708\Create.cshtml" />
+    <EntityDeploy Include="Models\Model_65131708.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>Model_65131708.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="Models\Model_65131708.edmx.diagram">
+      <DependentUpon>Model_65131708.edmx</DependentUpon>
+    </Content>
+    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
+    <Content Include="Scripts\jquery-3.7.0.js" />
+    <Content Include="Scripts\jquery-3.7.0.min.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Web.config" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_LayoutNguyenLieu.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\Shared\_LayoutQL.cshtml" />
+    <Content Include="Views\Shared\_TrangThaiDonHang.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\Login.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\DangKy.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\DanhSachTaiKhoanNganHang.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\DoiMatKhau.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\Profile.cshtml" />
+    <Content Include="Areas\User_65131708\Views\Home_65131708\Index.cshtml" />
+    <Content Include="Areas\User_65131708\Views\Home_65131708\DieuKhoan.cshtml" />
+    <Content Include="Areas\User_65131708\Views\Home_65131708\DichVu.cshtml" />
+    <Content Include="Areas\User_65131708\Views\GioiThieu_65131708\GioiThieu.cshtml" />
+    <Content Include="Views\DanhGia_65131708\LichSuDanhGia.cshtml" />
+    <Content Include="Views\DanhGia_65131708\Delete.cshtml" />
+    <Content Include="Views\DanhGia_65131708\Edit.cshtml" />
+    <Content Include="Views\GioHang_65131708\Checkout.cshtml" />
+    <Content Include="Views\GioHang_65131708\Index.cshtml" />
+    <Content Include="Views\ThongBaos_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\CreateDanhMuc.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\EditDanhMuc.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\Edit.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyNguoiDung_65131708\ReplyPage.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyCongThucPoster_65131708\Index.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyCongThucPoster_65131708\Create.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyCongThucPoster_65131708\Edit.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyCongThucPoster_65131708\Delete.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyDonHang_65131708\InHoaDon.cshtml" />
+    <Content Include="Views\DanhGia_65131708\AdminIndex.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\Shared\_LayoutPoster.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyTinTuc_65131708\Index.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyTinTuc_65131708\Create.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyTinTuc_65131708\Edit.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyTinTucPoster_65131708\Index.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyTinTucPoster_65131708\Edit.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyTinTucPoster_65131708\Create.cshtml" />
+    <Content Include="Areas\User_65131708\Views\TinTuc_65131708\Index.cshtml" />
+    <Content Include="Areas\User_65131708\Views\TinTuc_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\AdminHome_65131708\Index.cshtml" />
+    <Content Include="Views\TaiKhoan_65131708\LoginAdmin.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\HomePoster_65131708\Index.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyCongThucPoster_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyCongThuc_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLySanPham_65131708\Details.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyTinTucPoster_65131708\Delete.cshtml" />
+    <Content Include="Views\DanhGia_65131708\PosterIndex.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyTinTuc_65131708\Details.cshtml" />
+    <Content Include="Areas\Poster_65131708\Views\QuanLyTinTucPoster_65131708\Details.cshtml" />
+    <Content Include="Areas\Admin_65131708\Views\QuanLyTinTuc_65131708\Delete.cshtml" />
+    <Content Include="Views\KhachHang_65131708\DatLaiMatKhau.cshtml" />
+    <Content Include="Views\KhachHang_65131708\Edit.cshtml" />
+    <Content Include="Views\KhachHang_65131708\LienHe.cshtml" />
+    <Content Include="Views\KhachHang_65131708\QuenMatKhau.cshtml" />
+    <Content Include="Views\DanhGia_65131708\Create.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="Areas\Admin_65131708\Data\" />
+    <Folder Include="Areas\Poster_65131708\Data\" />
+    <Folder Include="Areas\User_65131708\Data\" />
+    <Folder Include="Areas\User_65131708\Views\Shared\" />
+    <Folder Include="Images\Reviews\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap.rtl.min.css.map" />
+    <Content Include="Content\bootstrap.rtl.css.map" />
+    <Content Include="Content\bootstrap.min.css.map" />
+    <Content Include="Content\bootstrap.css.map" />
+    <Content Include="Content\bootstrap-utilities.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-utilities.rtl.css.map" />
+    <Content Include="Content\bootstrap-utilities.min.css.map" />
+    <Content Include="Content\bootstrap-utilities.css.map" />
+    <Content Include="Content\bootstrap-reboot.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.rtl.css.map" />
+    <Content Include="Content\bootstrap-reboot.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.css.map" />
+    <Content Include="Content\bootstrap-grid.rtl.min.css.map" />
+    <Content Include="Content\bootstrap-grid.rtl.css.map" />
+    <Content Include="Content\bootstrap-grid.min.css.map" />
+    <Content Include="Content\bootstrap-grid.css.map" />
+    <None Include="packages.config" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.esm.min.js.map" />
+    <Content Include="Scripts\bootstrap.esm.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
+    <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
+    <Content Include="Scripts\jquery-3.7.0.min.map" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>58524</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>https://localhost:44304/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
+</Project>

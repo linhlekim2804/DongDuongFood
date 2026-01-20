@@ -1,0 +1,291 @@
+﻿@model Project_65131708.Models.ContactViewModel_65131708
+@{
+    ViewBag.Title = "Liên hệ";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    /* --- CẤU HÌNH GIAO DIỆN --- */
+    :root {
+        --primary-color: #3FBF16; /* Màu xanh lá chủ đạo */
+        --dark-text: #2d3436;
+        --light-text: #636e72;
+        --bg-color: #f7f9fc;
+        --transition: all 0.3s ease;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--dark-text);
+    }
+
+    h1, h2, h3, h4, h5, .display-5 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+    }
+
+    /* --- 2. STYLE CONTACT PANEL (IMAGE OVERLAY - TRONG SUỐT HƠN) --- */
+    .bg-contact-panel {
+        position: relative;
+        /* KỸ THUẬT OVERLAY:
+           - Đã giảm độ mờ xuống 0.6 và 0.75 (trước là 0.85 và 0.9)
+           - Giúp nhìn rõ hình ảnh phía sau hơn.
+        */
+        background:
+            linear-gradient(135deg, rgba(63, 191, 22, 0.6), rgba(46, 139, 15, 0.75)),
+            url('https://images.pexels.com/photos/604969/pexels-photo-604969.jpeg');
+
+        background-size: cover;      /* Ảnh phủ kín khung */
+        background-position: center; /* Căn giữa ảnh */
+        background-repeat: no-repeat;
+
+        border-radius: 15px !important;
+        overflow: hidden;
+        z-index: 1;
+        /* Thêm bóng đổ cho chữ để khi nền trong hơn thì chữ vẫn dễ đọc */
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        box-shadow: 0 15px 30px rgba(63, 191, 22, 0.3);
+    }
+
+    /* Lớp họa tiết chấm bi mờ tạo texture */
+    .bg-contact-panel::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+        background-size: 20px 20px;
+        z-index: -1;
+    }
+
+    /* Hiệu ứng Shine lướt qua */
+    .bg-contact-panel::after {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%; width: 200%; height: 200%;
+        background: linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
+        transform: rotate(45deg);
+        animation: shinePanel 6s infinite;
+        pointer-events: none;
+    }
+
+    @@keyframes shinePanel {
+        0% { transform: translateY(-100%) rotate(45deg); }
+        100% { transform: translateY(100%) rotate(45deg); }
+    }
+
+    /* --- BUTTON STYLE --- */
+    .btn-shine {
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition);
+        background-color: var(--primary-color);
+        border: none;
+        color: white !important;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(63, 191, 22, 0.4);
+    }
+
+    .btn-shine:hover {
+        background-color: #32a813;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(63, 191, 22, 0.6);
+    }
+
+    .btn-shine::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 75%; height: 100%;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: skewX(-25deg);
+        transition: left 0.7s ease-in-out;
+    }
+
+    .btn-shine:hover::before { left: 125%; }
+
+    /* --- FORM INPUT STYLE --- */
+    .form-control {
+        border-radius: 10px;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(63, 191, 22, 0.25);
+    }
+
+    .form-floating > label { font-family: 'Inter', sans-serif; }
+    
+    /* FIX: Ẩn placeholder khi chưa focus để tránh đè lên label */
+    .form-floating > .form-control:not(:focus)::placeholder {
+        color: transparent;
+    }
+
+    /* --- SOCIAL BUTTONS --- */
+    /* --- SOCIAL BUTTONS --- */
+    .btn-social {
+        width: 45px;
+        height: 45px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white !important;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        margin-right: 12px;
+        font-size: 1.2rem;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-social:hover {
+        background: white;
+        color: var(--primary-color) !important;
+        border-color: white;
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+    }
+
+    /* --- DARK MODE CONFIG --- */
+    [data-theme="dark"] h1.display-5 { color: #3FBF16 !important; }
+    [data-theme="dark"] p { color: #e0e0e0; }
+    [data-theme="dark"] .form-control { background-color: #2d2d2d; border: 1px solid #444; color: #fff; }
+    [data-theme="dark"] .form-control:focus { background-color: #333; border-color: #3FBF16; box-shadow: 0 0 10px rgba(63, 191, 22, 0.3); }
+    [data-theme="dark"] .form-floating > label { color: #aaa; }
+    [data-theme="dark"] .form-floating > .form-control:focus ~ label,
+    [data-theme="dark"] .form-floating > .form-control:not(:placeholder-shown) ~ label { color: #3FBF16; background-color: transparent; }
+
+    /* Dark mode: Cũng giảm độ mờ overlay một chút */
+    [data-theme="dark"] .bg-contact-panel {
+        background:
+            linear-gradient(135deg, rgba(46, 139, 15, 0.7), rgba(30, 92, 10, 0.85)),
+            url('https://images.pexels.com/photos/604969/pexels-photo-604969.jpeg');
+        background-size: cover;
+        border: 1px solid #444;
+    }
+
+    /* Map Dark Mode */
+    .google-map-container { position: relative; overflow: hidden; width: 100%; border-radius: 15px; margin-top: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    [data-theme="dark"] iframe { filter: grayscale(100%) invert(92%) contrast(83%); opacity: 0.8; }
+    iframe { display: block; vertical-align: middle; }
+
+</style>
+
+<div class="container-xxl py-6">
+    <div class="container">
+        <div class="section-header text-center mx-auto mb-5 wow fadeInUp" data-wow-delay="0.1s" style="max-width: 500px;">
+            <h1 class="display-5 mb-3" style="color: var(--dark-text);">Liên Hệ Chúng Tôi</h1>
+            <p style="color: var(--light-text);">Hãy điền vào biểu mẫu bên cạnh để gửi thắc mắc của bạn. Chúng tôi sẽ trả lời sớm nhất có thể.</p>
+        </div>
+
+        <div class="row g-5 justify-content-center">
+
+            <div class="col-lg-5 col-md-12 wow fadeInUp" data-wow-delay="0.3s">
+                <div class="bg-contact-panel text-white d-flex flex-column justify-content-center h-100 p-5">
+                    <h5 class="text-white mb-3"><i class="bi bi-telephone me-2"></i> Điện Thoại</h5>
+                    <p class="mb-5">+012 345 67890</p>
+
+                    <h5 class="text-white mb-3"><i class="bi bi-envelope me-2"></i> Email</h5>
+                    <p class="mb-5">linh.lk.65cntt@ntu.edu.vn</p>
+
+                    <h5 class="text-white mb-3"><i class="bi bi-geo-alt me-2"></i> Địa Chỉ Văn Phòng</h5>
+                    <p class="mb-5">Đồi Chè, Đà Lạt, Lâm Đồng 670000, Việt Nam</p>
+
+                    <h5 class="text-white mb-3">Theo Dõi Chúng Tôi</h5>
+                    <div class="d-flex pt-2">
+                        <a class="btn-social" href=""><i class="bi bi-twitter"></i></a>
+                        <a class="btn-social" href=""><i class="bi bi-facebook"></i></a>
+                        <a class="btn-social" href=""><i class="bi bi-youtube"></i></a>
+                        <a class="btn-social" href=""><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7 col-md-12">
+                @using (Html.BeginForm("LienHe", "KhachHang_65131708", new { area = "" }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="col-md-6 wow fadeInUp" data-wow-delay="0.5s">
+                            <div class="form-floating">
+                                @Html.EditorFor(model => model.YourName, new { htmlAttributes = new { @class = "form-control", @placeholder = "Tên Của Bạn" } })
+                                <label for="YourName">Tên Của Bạn</label>
+                                @Html.ValidationMessageFor(model => model.YourName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6 wow fadeInUp" data-wow-delay="0.6s">
+                            <div class="form-floating">
+                                @Html.EditorFor(model => model.YourEmail, new { htmlAttributes = new { @class = "form-control", @placeholder = "Email Của Bạn" } })
+                                <label for="YourEmail">Email Của Bạn</label>
+                                @Html.ValidationMessageFor(model => model.YourEmail, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-12 wow fadeInUp" data-wow-delay="0.7s">
+                            <div class="form-floating">
+                                @Html.EditorFor(model => model.Subject, new { htmlAttributes = new { @class = "form-control", @placeholder = "Chủ Đề" } })
+                                <label for="Subject">Chủ Đề</label>
+                                @Html.ValidationMessageFor(model => model.Subject, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-12 wow fadeInUp" data-wow-delay="0.8s">
+                            <div class="form-floating">
+                                @Html.TextAreaFor(model => model.Message, new { @class = "form-control", @placeholder = "Để lại lời nhắn tại đây", @style = "height: 200px" })
+                                <label for="Message">Nội Dung Tin Nhắn</label>
+                                @Html.ValidationMessageFor(model => model.Message, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-12 wow fadeInUp" data-wow-delay="0.9s">
+                            <button class="btn btn-shine rounded-pill py-3 px-5 fw-bold w-100" type="submit">Gửi Tin Nhắn <i class="bi bi-send ms-2"></i></button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xxl px-0 wow fadeIn" data-wow-delay="0.1s" style="margin-bottom: -6px; padding: 20px;">
+    <div class="google-map-container" style="height: 450px;">
+        <iframe class="w-100 h-100"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3903.626466938634!2d108.5447783748809!3d11.931086988296706!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3171131e563d6b05%3A0x444c1143878778f2!2zQ8ahIHPhu58gU-G6o24gWHXhuqV0IFRyw6AgQ-G6p3UgxJDhuqV0!5e0!3m2!1svi!2s!4v1703144160249!5m2!1svi!2s"
+                frameborder="0"
+                style="border:0;"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toast notification for contact form
+        $(document).ready(function() {
+            @if (ViewBag.Success != null)
+            {
+                <text>
+                window.showToast('@ViewBag.Success', 'success');
+                </text>
+            }
+            @if (ViewBag.Error != null)
+            {
+                <text>
+                window.showToast('@ViewBag.Error', 'error');
+                </text>
+            }
+        });
+    </script>
+}

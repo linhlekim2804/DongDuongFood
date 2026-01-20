@@ -1,0 +1,933 @@
+﻿@model Project_65131708.Models.User
+
+@{
+    ViewBag.Title = "Hồ sơ cá nhân";
+    string currentUserRole = (Session["UserRole"] as string) ?? "";
+
+    if (currentUserRole.Contains("Admin") || currentUserRole.Contains("Quản Lý")) {
+        Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+    }
+    else if (currentUserRole.Contains("Poster")) {
+        Layout = "~/Areas/Poster_65131708/Views/Shared/_LayoutPoster.cshtml";
+    }
+    else {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/air-datepicker@3.5.0/air-datepicker.css">
+
+<style>
+    /* --- MASTER STYLES --- */
+    .premium-profile-wrapper {
+        --primary: #6366f1;
+        --primary-dark: #4338ca;
+        --secondary: #ec4899;
+        --accent: #8b5cf6;
+        --bg-body: #f1f5f9;
+        --bg-card: #ffffff;
+        --text-main: #1e293b;
+        --text-sub: #64748b;
+        --border: #e2e8f0;
+        --radius: 24px;
+        --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-body);
+        min-height: 100%;
+        padding-bottom: 3rem;
+    }
+
+    /* CARD CHÍNH */
+    .profile-card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar-section {
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-right: 1px solid var(--border);
+        padding: 3rem 2rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .mini-profile {
+        text-align: center;
+        margin-bottom: 3rem;
+        width: 100%;
+    }
+
+    .mini-avatar-frame {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 1rem;
+        padding: 3px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        display: flex; /* Thêm flex để căn giữa chữ */
+        align-items: center;
+        justify-content: center;
+        overflow: hidden; /* Để bo tròn chữ bên trong */
+    }
+
+    /* Style cho chữ cái thay thế Avatar */
+    .mini-avatar-text {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        /* Gradient tươi sáng (Cam sang Hồng tím) */
+        background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+        /* Hoặc dùng màu đậm đà hơn để chữ trắng nổi bật: */
+        background: linear-gradient(135deg, #FC466B 0%, #3F5EFB 100%);
+        color: white;
+        font-size: 2.5rem; /* Kích thước chữ to */
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+        border: 3px solid white; /* Viền trắng tách biệt với gradient */
+    }
+
+    .role-badge {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        color: white;
+        padding: 0.35rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* MENU NAVIGATION */
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 1rem 1.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-sub);
+        font-weight: 500;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        white-space: nowrap; /* Giữ text trên 1 hàng */
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 0.75rem 1.5rem;
+        color: var(--text-sub);
+        font-weight: 500;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        border-radius: 8px;
+        white-space: nowrap; /* Giữ text trên 1 hàng */
+    }
+
+        .dropdown-item:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        /* Cập nhật CSS cho SVG thay vì thẻ i */
+        .nav-link-custom svg, .dropdown-item svg {
+            width: 28px;
+            height: 28px;
+            min-width: 28px; /* Đảm bảo icon không bị co lại */
+            margin-right: 12px;
+            color: inherit;
+            flex-shrink: 0; /* Không cho icon bị co lại */
+        }
+
+    .nav-link-custom:hover {
+        background: #f1f5f9;
+        color: var(--primary);
+        transform: translateX(5px);
+    }
+
+    .nav-link-custom.active {
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+        color: var(--primary);
+        border-left: 4px solid var(--primary);
+        border-radius: 4px 12px 12px 4px;
+    }
+
+    /* --- MAIN CONTENT --- */
+    .content-section {
+        padding: 3rem;
+    }
+
+    .page-header h2 {
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.025em;
+        margin-bottom: 0.5rem;
+    }
+
+    /* --- AVATAR MAGIC --- */
+    .avatar-upload-wrapper {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin: 0 auto 1.5rem;
+        cursor: pointer;
+        z-index: 1;
+    }
+
+        .avatar-upload-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, var(--primary) 90deg, var(--secondary) 180deg, transparent 360deg);
+            animation: spinBorder 4s linear infinite;
+            z-index: -1;
+        }
+
+        .avatar-upload-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            z-index: -1;
+        }
+
+    @@keyframes spinBorder {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .avatar-main-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--bg-card);
+        transition: transform 0.4s;
+    }
+
+    .btn-camera-glass {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 46px;
+        height: 46px;
+        background: rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        color: var(--primary-dark);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+        .btn-camera-glass svg {
+            width: 20px;
+            height: 20px;
+        }
+
+    .btn-delete-stylish {
+        background: #fff1f2;
+        color: #f43f5e;
+        border: 1px dashed #fda4af;
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 1rem;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .btn-delete-stylish svg {
+            width: 16px;
+            height: 16px;
+            margin-right: 6px;
+        }
+
+    /* --- FORM INPUTS --- */
+    .input-wrapper {
+        margin-bottom: 1.5rem;
+    }
+
+    .input-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-sub);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .custom-input-group {
+        display: flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .custom-input-group:focus-within {
+            background: white;
+            border-color: var(--primary);
+        }
+
+    /* SVG Input Icon */
+    .input-icon {
+        padding: 0 1rem;
+        color: #94a3b8;
+        width: 50px;
+        height: 24px;
+        box-sizing: content-box;
+    }
+
+    .form-control-custom {
+        border: none;
+        background: transparent;
+        height: 50px;
+        width: 100%;
+        color: var(--text-main);
+        font-weight: 500;
+        padding-right: 1rem;
+    }
+
+        .form-control-custom:focus {
+            outline: none;
+        }
+
+    .btn-save-gradient {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        border: none;
+        padding: 1rem 3rem;
+        border-radius: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+        .btn-save-gradient svg {
+            width: 20px;
+            height: 20px;
+        }
+
+    /* --- AIR DATEPICKER CUSTOM STYLING --- */
+    .air-datepicker {
+        border: 1px solid #B0E0E6;
+        box-shadow: 0 10px 30px rgba(135, 206, 235, 0.3);
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .air-datepicker-nav {
+        background: aliceblue;
+        border-bottom: 1px solid #B0E0E6;
+        padding: 12px;
+    }
+
+    .air-datepicker-nav--title {
+        color: #2C5F7F;
+        font-weight: 700;
+    }
+
+    .air-datepicker-nav--action svg {
+        fill: #2C5F7F;
+    }
+
+    .air-datepicker-nav--action:hover svg {
+        fill: #4682B4;
+    }
+
+    .air-datepicker-body--day-name {
+        color: #4682B4;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+    }
+
+    .air-datepicker-cell {
+        border-radius: 8px;
+    }
+
+    .air-datepicker-cell.-day- {
+        color: var(--text-main);
+        font-weight: 500;
+    }
+
+    .air-datepicker-cell.-day-:hover {
+        background: #E6F3FF;
+        color: #2C5F7F;
+    }
+
+    .air-datepicker-cell.-current- {
+        background: white;
+        border: 2px solid #87CEEB;
+        color: #2C5F7F;
+        font-weight: 600;
+    }
+
+    .air-datepicker-cell.-selected- {
+        background: aliceblue;
+        border: 2px solid #4682B4;
+        color: #2C5F7F;
+        font-weight: 700;
+    }
+
+    .air-datepicker-cell.-selected-:hover {
+        background: #B0E0E6;
+    }
+
+    .air-datepicker-cell.-disabled- {
+        color: #cbd5e1;
+    }
+
+    /* Input field styling */
+    #NgaySinh {
+        cursor: pointer;
+    }
+
+    /* --- DARK MODE OVERRIDES --- */
+    [data-theme="dark"] .premium-profile-wrapper {
+        --bg-body: #0f172a; /* Slate 900 */
+        --bg-card: #1e293b; /* Slate 800 */
+        --text-main: #f1f5f9; /* Slate 100 */
+        --text-sub: #cbd5e1; /* Slate 300 */
+        --border: #334155; /* Slate 700 */
+    }
+
+    [data-theme="dark"] .sidebar-section {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .custom-input-group {
+        background: #334155;
+    }
+
+    [data-theme="dark"] .custom-input-group:focus-within {
+        background: #0f172a;
+        border-color: var(--primary);
+    }
+
+    [data-theme="dark"] .nav-link-custom:hover,
+    [data-theme="dark"] .dropdown-item:hover {
+        background: #334155;
+        color: var(--primary);
+    }
+    
+    [data-theme="dark"] .mini-profile .fw-bold.text-dark {
+        color: var(--text-main) !important;
+    }
+
+    [data-theme="dark"] .accordion-button {
+        color: var(--text-sub);
+    }
+    
+    [data-theme="dark"] .accordion-button:not(.collapsed) {
+        color: var(--primary);
+        background-color: rgba(99, 102, 241, 0.1);
+        box-shadow: none;
+    }
+
+    /* FIX: Force light text for headings and muted text in dark mode */
+    [data-theme="dark"] .premium-profile-wrapper h2,
+    [data-theme="dark"] .premium-profile-wrapper h5,
+    [data-theme="dark"] .premium-profile-wrapper .text-dark {
+        color: var(--text-main) !important;
+    }
+
+    [data-theme="dark"] .premium-profile-wrapper .text-muted {
+        color: var(--text-sub) !important;
+    }
+    
+    /* FIX: Specific targeting for 'Touch to upload' text */
+    [data-theme="dark"] .avatar-upload-wrapper + p.small.text-muted {
+        color: #94a3b8 !important; /* Slate 400 - Explicit color to ensure visibility */
+    }
+    
+    [data-theme="dark"] .form-control-custom {
+        color: var(--text-main);
+    }
+    
+    [data-theme="dark"] .form-control-custom::placeholder {
+        color: #64748b; /* Slate 500 */
+    }
+</style>
+
+<div class="premium-profile-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="row g-0 profile-card">
+                    <div class="col-lg-3">
+                        <div class="sidebar-section">
+                            <div class="mini-profile">
+                                @{
+                                    // SỬA: Lấy ký tự đầu tiên của tên để hiển thị
+                                    string firstLetter = !string.IsNullOrEmpty(Model.HoTen) ? Model.HoTen.Substring(0, 1).ToUpper() : "U";
+                                }
+                                <div class="mini-avatar-frame">
+                                    <div class="mini-avatar-text">
+                                        @firstLetter
+                                    </div>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-2">@Model.HoTen</h5>
+                                <span class="role-badge">@(Model.Role != null ? Model.Role.RoleName : "N/A")</span>
+                            </div>
+
+                            <div class="w-100">
+                                <a href="@Url.Action("Profile", "TaiKhoan_65131708", new { area = "" })" class="nav-link-custom active">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 6C13.66 6 15 7.34 15 9C15 10.66 13.66 12 12 12C10.34 12 9 10.66 9 9C9 7.34 10.34 6 12 6ZM12 20.2C9.5 20.2 7.29 18.92 6 16.98C6.03 14.99 10 13.9 12 13.9C13.99 13.9 17.97 14.99 18 16.98C16.71 18.92 14.5 20.2 12 20.2Z" fill="currentColor" />
+                                    </svg>
+                                    Thông tin chung
+                                </a>
+
+                                <a href="@Url.Action("DanhSachTaiKhoanNganHang", "TaiKhoan_65131708", new { area = "" })" class="nav-link-custom">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z" fill="currentColor" />
+                                    </svg>
+                                    Ngân hàng & Thẻ
+                                </a>
+
+                                @if (!currentUserRole.Contains("Admin") && !currentUserRole.Contains("Quản Lý") && !currentUserRole.Contains("Poster"))
+                                {
+                                    <a class="dropdown-item" href="@Url.Action("Index", "DonHang_65131708", new { area = "User_65131708" })">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M19 6H16C16 3.79 14.21 2 12 2C9.79 2 8 3.79 8 6H5C3.9 6 3 6.9 3 8V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V8C21 6.9 20.1 6 19 6ZM12 4C13.1 4 14 4.9 14 6H10C10 4.9 10.9 4 12 4ZM19 20H5V8H19V20ZM12 11L10.6 12.4L9.2 11L7.8 12.4L10.6 15.2L16.2 9.6L14.8 8.2L12 11Z" fill="currentColor" />
+                                        </svg>
+                                        <span data-lang-key="orders">Đơn Mua</span>
+                                    </a>
+
+                                    <a class="dropdown-item" href="@Url.Action("LichSuDanhGia", "DanhGia_65131708", new { area = "" })">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M14.5 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V7.5L14.5 2ZM18 20H6V4H13V9H18V20ZM11.25 10.12L12 8.5L12.75 10.12L14.5 10.29L13.18 11.45L13.57 13.17L12 12.25L10.43 13.17L10.82 11.45L9.5 10.29L11.25 10.12Z" fill="currentColor" />
+                                        </svg>
+                                        <span data-lang-key="reviews_history">Lịch Sử Đánh Giá</span>
+                                    </a>
+                                }
+
+                               <!-- CỔNG CHỨNG THỰC (DROPDOWN/ACCORDION) -->
+                                <div class="accordion accordion-flush" id="accordionAuthGate" style="width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 0.5rem;">
+                                    <div class="accordion-item" style="border: none; background: transparent;">
+                                        <h2 class="accordion-header" id="flush-headingOne">
+                                            <button class="accordion-button collapsed nav-link-custom" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne" style="background: transparent; padding: 1rem 1.5rem; box-shadow: none;">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1ZM12 11.99H19C18.46 15.71 15.79 19.15 12 20.12V11.99H5V6.3L12 3.19V11.99Z" fill="currentColor" />
+                                                </svg>
+                                                Cổng Chứng Thực
+                                            </button>
+                                        </h2>
+                                        <div id="flush-collapseOne" class="accordion-collapse collapse" aria-labelledby="flush-headingOne" data-bs-parent="#accordionAuthGate">
+                                            <div class="accordion-body p-0">
+                                                <a href="@Url.Action("DoiMatKhau", "TaiKhoan_65131708", new { area = "" })" class="dropdown-item ps-5 py-2">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.8;">
+                                                        <path d="M2.99976 17V19H4.99976V17H2.99976ZM6.99976 17V19H8.99976V17H6.99976ZM10.9998 17V19H12.9998V17H10.9998ZM20.9998 17V19H22.9998V17H20.9998ZM16.9998 17V19H18.9998V17H16.9998ZM12.9998 21V23H10.9998V21H12.9998ZM16.9998 21V23H14.9998V21H16.9998ZM7.99976 21H5.99976C4.89976 21 3.99976 20.1 3.99976 19V5C3.99976 3.9 4.89976 3 5.99976 3H19.9998C21.0998 3 21.9998 3.9 21.9998 5V7H19.9998V5H5.99976V15H19.9998V14.9H21.9998V15H21.9998V19C21.9998 20.1 21.0998 21 19.9998 21H17.9998V21H7.99976Z" fill="currentColor"/>
+                                                    </svg>
+                                                    Đổi Mật Khẩu
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="my-3 border-top w-100"></div>
+
+                                <a href="@Url.Action("Logout", "TaiKhoan_65131708", new { area = "" })" class="nav-link-custom text-danger">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12L17 7ZM4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z" fill="currentColor" />
+                                    </svg>
+                                    Đăng xuất
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-9">
+                        <div class="content-section">
+                            <div class="page-header mb-5 border-bottom pb-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h2>Thiết Lập Hồ Sơ</h2>
+                                    <p class="text-muted m-0">Quản lý thông tin định danh và hiển thị của bạn</p>
+                                </div>
+                                <button type="button" id="btnToggleEdit" class="btn btn-outline-primary rounded-pill px-4 fw-bold">
+                                    <i class="fa-solid fa-pen-to-square me-2"></i>Chỉnh sửa
+                                </button>
+                            </div>
+
+                            @using (Html.BeginForm("Profile", "TaiKhoan_65131708", new { area = "" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.HiddenFor(model => model.UserID)
+
+                                <div class="row">
+                                    <div class="col-xl-4 text-center mb-5 mb-xl-0 border-end pe-xl-4" style="border-color: #f1f5f9 !important;">
+                                        @{
+                                            var avatarName = string.IsNullOrEmpty(Model.HinhAnh) ? "employee.png" : Model.HinhAnh;
+                                            var avatarPath = (avatarName == "employee.png") ? "/Images/" + avatarName : "/Images/Avatars/" + avatarName;
+                                        }
+                                        <div class="avatar-upload-wrapper" onclick="document.getElementById('HinhAnhUpload').click()" title="Thay đổi ảnh" id="avatarWrapper" style="pointer-events: none;">
+                                            <img id="imagePreview" src="@avatarPath?v=@DateTime.Now.Ticks" class="avatar-main-img" alt="Avatar">
+                                            <div class="btn-camera-glass">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M9 2L7.17 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4H16.83L15 2H9ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17Z" fill="currentColor" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <p class="small text-muted mb-3">Chạm vào ảnh để tải lên</p>
+                                        <input type="file" name="HinhAnhUpload" id="HinhAnhUpload" class="d-none" onchange="previewFile()" accept="image/*" />
+
+                                        @if (!string.IsNullOrEmpty(Model.HinhAnh) && Model.HinhAnh != "employee.png")
+                                        {
+                                            <button type="button" id="btnDeleteAvatar" class="btn btn-delete-stylish" style="display: none;">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6V19ZM19 4H15.5L14.5 3H9.5L8.5 4H5V6H19V4Z" fill="currentColor" />
+                                                </svg>
+                                                Gỡ ảnh
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <div class="col-xl-8 ps-xl-5">
+                                        <div class="row g-3">
+                                            <div class="col-md-6 input-wrapper">
+                                                <label class="input-label">Tên Đăng Nhập</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM14 12C14 13.1 13.1 14 12 14C10.9 14 10 13.1 10 12C10 10.9 10.9 10 12 10C13.1 10 14 10.9 14 12ZM16 12V10.8C16 9.4 14.5 8 12.5 8C10.2 8 8.5 9.7 8.5 12C8.5 14.3 10.2 16 12.5 16C13.9 16 15.2 15.3 15.9 14.1C16.2 15.2 17.2 16 18.5 16C20.4 16 22 14.4 22 12.5V12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C14.8 22 17.3 20.8 19.1 19L17.7 17.6C16.3 18.8 14.3 19.5 12 19.5V20Z" fill="currentColor" />
+                                                    </svg>
+                                                    @Html.EditorFor(model => model.Username, new { htmlAttributes = new { @class = "form-control-custom", @disabled = "disabled", style = "background-color: transparent; cursor: not-allowed; opacity: 0.6;" } })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6 input-wrapper">
+                                                <label class="input-label">Vai Trò Hệ Thống</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 8.5L14.46 12.33L12 13.5L9.54 12.33L12 8.5ZM5 16H19V17H5V16ZM12 2L9 7H5L7 10.6L3 18H21L17 10.6L19 7H15L12 2Z" fill="currentColor" />
+                                                    </svg>
+                                                    <input type="text" class="form-control-custom" readonly value="@(Model.Role != null ? Model.Role.RoleName : "N/A")" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 input-wrapper">
+                                                <label class="input-label">Họ và Tên</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="currentColor" />
+                                                    </svg>
+                                                    @Html.EditorFor(model => model.HoTen, new { htmlAttributes = new { @class = "form-control-custom", @placeholder = "Nhập họ tên đầy đủ", id = "nameInputProfile", disabled = "disabled" } })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6 input-wrapper">
+                                                <label class="input-label">Địa Chỉ Email</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M20 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4ZM20 8L12 13L4 8V6L12 11L20 6V8Z" fill="currentColor" />
+                                                    </svg>
+                                                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control-custom", @placeholder = "example@domain.com", id = "emailInputProfile", disabled = "disabled" } })
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger fw-bold small mt-1 ms-2" })
+                                            </div>
+
+                                            <div class="col-md-6 input-wrapper">
+                                                <label class="input-label">Số Điện Thoại</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M6.62 10.79C8.06 13.62 10.38 15.94 13.21 17.38L15.41 15.18C15.69 14.9 16.08 14.82 16.43 14.93C17.55 15.3 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z" fill="currentColor" />
+                                                    </svg>
+                                                    @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control-custom", @placeholder = "0xxxxxxxxx", id = "phoneInputProfile", disabled = "disabled" } })
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger fw-bold small mt-1 ms-2" })
+                                            </div>
+
+                                            <div class="col-12 input-wrapper">
+                                                <label class="input-label">Địa Chỉ</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z" fill="currentColor"/>
+                                                    </svg>
+                                                    @Html.EditorFor(model => model.DiaChi, new { htmlAttributes = new { @class = "form-control-custom", @placeholder = "Nhập địa chỉ của bạn...", id = "addressInputProfile", disabled = "disabled" } })
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.DiaChi, "", new { @class = "text-danger fw-bold small mt-1 ms-2" })
+                                            </div>
+
+                                            <div class="col-12 input-wrapper">
+                                                <label class="input-label">Ngày Sinh</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V8H19V19ZM7 10H12V15H7V10Z" fill="currentColor" />
+                                                    </svg>
+                                                    <input type="text" id="NgaySinh" class="form-control-custom" placeholder="dd/mm/yyyy" value="@(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("dd/MM/yyyy") : "")" readonly disabled />
+                                                    <input type="hidden" name="NgaySinh" id="NgaySinhValue" value="@(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("yyyy-MM-dd") : "")" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 input-wrapper">
+                                                <label class="input-label">Ngày Tham Gia</label>
+                                                <div class="custom-input-group">
+                                                    <svg class="input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V8H19V19ZM17 12H12V17H17V12Z" fill="currentColor" />
+                                                    </svg>
+                                                    <input type="text" value="@(Model.NgayTao.HasValue ? Model.NgayTao.Value.ToString("dd/MM/yyyy") : "N/A")" class="form-control-custom" disabled style="background-color: transparent; cursor: not-allowed; opacity: 0.6;" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-4">
+                                            <button type="submit" class="btn-save-gradient" id="btnSaveProfile" style="display: none;">
+                                                <span>Lưu Thay Đổi</span>
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M16.01 11H4V13H16.01V16L20 12L16.01 8V11Z" fill="currentColor" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewFile() {
+            const preview = document.getElementById('imagePreview');
+            const file = document.getElementById('HinhAnhUpload').files[0];
+            const reader = new FileReader();
+            reader.onloadend = function () { preview.src = reader.result; }
+            if (file) { reader.readAsDataURL(file); }
+        }
+
+        $(document).ready(function () {
+            $('#btnDeleteAvatar').on('click', function (e) {
+                e.preventDefault();
+                if (!confirm('Bạn có chắc chắn muốn gỡ ảnh đại diện hiện tại?')) return;
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("DeleteAvatar", "TaiKhoan_65131708", new { area = "" })',
+                    type: 'POST',
+                    data: { __RequestVerificationToken: token },
+                    success: function (result) { location.reload(); },
+                    error: function () { alert('Không thể xóa ảnh lúc này. Vui lòng thử lại.'); }
+                });
+            });
+
+            // Session timeout check - redirect to home page when session expires
+            // Session monitoring
+            var checkInterval = 20 * 60 * 1000; // 20 minutes
+            var role = '@currentUserRole'; // Capture role at render time
+
+            setInterval(function () {
+                $.ajax({
+                    url: '@Url.Action("CheckSession", "TaiKhoan_65131708", new { area = "" })',
+                    type: 'GET',
+                    success: function (result) {
+                        // If logic returns unauthenticated
+                        if (!result.isAuthenticated) {
+                            alert('Phiên đăng nhập đã hết hạn. Bạn sẽ được chuyển hướng.');
+                            
+                            // Redirect based on role captured OR returned
+                            // Note: result.userRole might be null if session died, so use captured 'role'
+                            if (role.indexOf("Admin") !== -1 || role.indexOf("Quản Lý") !== -1 || role.indexOf("Poster") !== -1) {
+                                window.location.href = '@Url.Action("LoginAdmin", "TaiKhoan_65131708", new { area = "" })';
+                            } else {
+                                window.location.href = '@Url.Action("Index", "Home_65131708", new { area = "User_65131708" })';
+                            }
+                        }
+                    },
+                    error: function () {
+                        // If error (server restart etc), default to home
+                         window.location.href = '@Url.Action("Index", "Home_65131708", new { area = "User_65131708" })';
+                    }
+                });
+            }, checkInterval);
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/air-datepicker@3.5.0/air-datepicker.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Validation Logic for Profile
+            const inputs = {
+                name: document.getElementById('nameInputProfile'),
+                email: document.getElementById('emailInputProfile'),
+                phone: document.getElementById('phoneInputProfile'),
+                address: document.getElementById('addressInputProfile')
+            };
+
+            // 1. Phone Validation
+            if (inputs.phone) {
+                inputs.phone.addEventListener('input', function() {
+                    // Allow only numbers
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+                
+                inputs.phone.addEventListener('blur', function() {
+                    const val = this.value;
+                    if(val.length > 0) {
+                         // Check regex prefix
+                         const regex = /^(03|05|07|08|09)[0-9]{8}$/;
+                         if(!regex.test(val)) {
+                             Swal.fire({
+                                 icon: 'warning',
+                                 title: 'Số điện thoại không hợp lệ!',
+                                 text: 'Vui lòng bắt đầu bằng 03, 05, 07, 08, 09 và nhập đủ 10 số.',
+                                 confirmButtonColor: '#6366f1'
+                             });
+                         }
+                    }
+                });
+            }
+
+            // 1. Name Validation (Filter on Blur for IME + Realtime strict)
+            if (inputs.name) {
+                 // Real-time: Remove strictly invalid characters that don't affect Vietnamese IME
+                 inputs.name.addEventListener('input', function() {
+                    // Remove: Numbers 0-9 AND special chars: at-sign # $ % ^ & * ( ) + = { } [ ] | \ < > ? " ' ~ ` !
+                    const strictInvalidMatches = /[0-9@@#$%^&*()+={\}[\]|\\<>?"'~`!]/g;
+                    if (strictInvalidMatches.test(this.value)) {
+                        this.value = this.value.replace(strictInvalidMatches, '');
+                    }
+                 });
+
+                 inputs.name.addEventListener('blur', function() {
+                    const vietnameseRegex = /[^a-zA-Z\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/g;
+                    if (vietnameseRegex.test(this.value)) {
+                        this.value = this.value.replace(vietnameseRegex, '');
+                    }
+                });
+            }
+
+            // 2. Email Validation
+            if (inputs.email) {
+                inputs.email.addEventListener('input', function() {
+                     // Strip invalid characters IMMEDIATELY (allow only: letters, numbers, at-sign, ., -, _)
+                     this.value = this.value.replace(/[^a-zA-Z0-9@@._-]/g, '');
+                });
+            }
+
+            // 3. Address Validation (No special chars)
+            if (inputs.address) {
+                inputs.address.addEventListener('input', function() {
+                     const invalidChars = /[@@#$%^&*(){}<>?!\[\]\\~`+="']/g;
+                     if (invalidChars.test(this.value)) {
+                         this.value = this.value.replace(invalidChars, '');
+                     }
+                });
+            }
+
+            // Initialize Air Datepicker
+            new AirDatepicker('#NgaySinh', {
+                locale: {
+                    days: ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
+                    daysShort: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    daysMin: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                    months: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+                    monthsShort: ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'],
+                    today: 'Hôm nay',
+                    clear: 'Xóa',
+                    dateFormat: 'dd/MM/yyyy',
+                    timeFormat: 'HH:mm',
+                    firstDay: 1
+                },
+                dateFormat: 'dd/MM/yyyy',
+                maxDate: new Date(),
+                autoClose: true,
+                position: 'bottom left',
+                onSelect: function({date, formattedDate, datepicker}) {
+                    if (date) {
+                        var yyyy = date.getFullYear();
+                        var mm = String(date.getMonth() + 1).padStart(2, '0');
+                        var dd = String(date.getDate()).padStart(2, '0');
+                        document.getElementById('NgaySinhValue').value = yyyy + '-' + mm + '-' + dd;
+                    }
+                }
+            });
+
+            // --- 3. LOGIC NÚT CHỈNH SỬA (ENABLE EDIT MODE) ---
+            $('#btnToggleEdit').on('click', function() {
+                var $btn = $(this);
+                
+                // Hiển thị SweetAlert xác nhận hoặc enable luôn
+                 Swal.fire({
+                    title: 'Chế độ chỉnh sửa',
+                    text: "Bạn muốn thay đổi thông tin cá nhân?",
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonColor: '#6366f1',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Bật chỉnh sửa',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                         // Enable Inputs
+                        $('#nameInputProfile, #emailInputProfile, #phoneInputProfile, #addressInputProfile').prop('disabled', false);
+                        $('#NgaySinh').removeAttr('disabled'); // AirDatepicker input
+
+                        // Enable Avatar Logic
+                        $('#avatarWrapper').css('pointer-events', 'auto');
+                        $('#btnDeleteAvatar').fadeIn();
+
+                        // Show Save Button
+                        $('#btnSaveProfile').slideDown();
+
+                        // Hide Edit Button
+                        $btn.slideUp();
+                        
+                        // Focus vào tên
+                        setTimeout(() => $('#nameInputProfile').focus(), 300);
+                    }
+                });
+            });
+        });
+    </script>
+    @Scripts.Render("~/bundles/jqueryval")
+}

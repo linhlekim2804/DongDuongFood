@@ -1,0 +1,1095 @@
+﻿@model IEnumerable<Project_65131708.Models.NguyenLieu>
+
+@{
+    ViewBag.Title = "Nguyên liệu";
+
+    var danhMucList = ViewBag.ListDanhMuc as IEnumerable<Project_65131708.Models.DanhMucNguyenLieu>;
+
+    var currentDM = ViewBag.CurrentDanhMucID as long?;
+    var minPrice = ViewBag.CurrentGiaMin as decimal?;
+    var maxPrice = ViewBag.CurrentGiaMax as decimal?;
+    var search = ViewBag.CurrentSearch as string;
+
+    bool isFilterSale = Request.QueryString["isSale"] == "on";
+
+    string currentUserRole = ViewBag.IsAdmin == true ? "Admin" : "User";
+
+    if (ViewBag.IsAdmin == true)
+    {
+        Layout = "~/Views/Shared/_LayoutQL.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+    }
+
+    const int ItemsPerPage = 9;
+    ViewBag.ItemsPerPage = ItemsPerPage;
+
+    var displayList = Model;
+    if (isFilterSale)
+    {
+        displayList = displayList.Where(x => x.KhuyenMais.Any(k => k.NgayBatDau <= DateTime.Now && k.NgayKetThuc > DateTime.Now)).ToList();
+    }
+
+    var activeCampaigns = ViewBag.ActiveCampaigns as IEnumerable<dynamic>;
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    :root {
+        --primary-nl: #3CB714;
+        --secondary-nl: #F65004;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --hover-shadow-color: rgba(0, 0, 0, 0.25);
+    }
+
+    .display-5 {
+        font-weight: 900;
+        background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.9) 50%, transparent 70%), linear-gradient(120deg, var(--primary-nl) 0%, #4CAF50 100%);
+        background-size: 200% 100%, 100% 100%;
+        background-position: -200% 0, 0 0;
+        background-repeat: no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
+        animation: shine-h1-animation 4s linear infinite;
+        transition: text-shadow 0.3s ease;
+    }
+
+    @@keyframes shine-h1-animation {
+        0% {
+            background-position: -200% 0, 0 0;
+        }
+
+        100% {
+            background-position: 200% 0, 0 0;
+        }
+    }
+
+    .display-5:hover {
+        text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .broccoli-icon {
+        font-size: 1.2em;
+        vertical-align: -0.1em;
+        margin-right: 0.05em;
+        text-shadow: 0 0 20px rgba(144, 238, 144, 0.9), 0 3px 5px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .display-5:hover .broccoli-icon {
+        transform: translateY(-3px) scale(1.1);
+        text-shadow: 0 0 30px rgba(144, 238, 144, 1), 0 5px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .product-card-3d {
+        border-radius: 1.5rem !important;
+        transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        box-shadow: 0 5px 20px var(--shadow-color);
+        overflow: hidden;
+        position: relative;
+        background: #fff;
+    }
+
+        .product-card-3d:not(.out-of-stock-card):hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 0 2px var(--primary-nl), 0 40px 60px var(--hover-shadow-color), 0 15px 30px rgba(60, 184, 21, 0.6);
+            z-index: 10;
+        }
+
+    .product-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        height: 250px;
+    }
+
+    .product-card-3d .card-img-top {
+        transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1), filter 0.3s ease;
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .product-card-3d:not(.out-of-stock-card):hover .card-img-top {
+        transform: scale(1.1);
+    }
+
+    /* TRẠNG THÁI HẾT HÀNG */
+    .product-card-3d.out-of-stock-card {
+        background-color: #f8f9fa;
+        cursor: not-allowed;
+    }
+
+        .product-card-3d.out-of-stock-card .card-img-top {
+            filter: grayscale(100%);
+            opacity: 0.7;
+        }
+
+        .product-card-3d.out-of-stock-card .card-body {
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+    /* OVERLAY HẾT HÀNG */
+    .sold-out-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(3px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s ease;
+        z-index: 20;
+    }
+
+    .sold-out-content {
+        text-align: center;
+        color: white;
+        transform: translateY(30px);
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+        .sold-out-content i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            display: block;
+        }
+
+        .sold-out-content span {
+            display: inline-block;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 2px solid rgba(255,255,255,0.8);
+            padding: 6px 16px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+        }
+
+    .product-card-3d.out-of-stock-card:hover .sold-out-overlay {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .product-card-3d.out-of-stock-card:hover .sold-out-content {
+        transform: translateY(0);
+    }
+
+    /* BADGES */
+    .product-card-3d .badge.bg-sale {
+        background: linear-gradient(135deg, #ff0000 0%, #ff4d4d 100%);
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(255, 0, 0, 0.3);
+        z-index: 5;
+        animation: pulse-red 2s infinite;
+    }
+
+    @@keyframes pulse-red {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .product-card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .product-card-link:hover {
+            color: inherit;
+        }
+
+    .product-card-3d .text-primary {
+        color: var(--secondary-nl) !important;
+        font-size: 1.2rem;
+        font-weight: 800;
+        transition: text-shadow 0.4s ease, transform 0.4s ease;
+    }
+
+    .product-card-3d:not(.out-of-stock-card):hover .text-primary {
+        transform: scale(1.05);
+        text-shadow: 0 0 10px rgba(246, 80, 4, 0.7);
+    }
+
+    .product-card-3d .price-old {
+        font-size: 0.9rem;
+        color: #adb5bd !important;
+        margin-left: 5px;
+    }
+
+    .product-card-3d .card-title {
+        color: #333;
+        transition: color 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .product-card-link:hover .card-title {
+        color: var(--primary-nl);
+        transform: translateY(-2px);
+        text-shadow: 0 2px 5px rgba(60, 184, 21, 0.5);
+    }
+
+    /* CSS CHO SIDEBAR (CỘT TRÁI) */
+    .sidebar-card {
+        background: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        border: 1px solid rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .sidebar-header {
+        background: var(--primary-nl);
+        color: white;
+        padding: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    .category-list-group .list-group-item {
+        border: none;
+        padding: 0.75rem 1.25rem;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+        color: #555;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+        .category-list-group .list-group-item:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-nl);
+            transform: translateX(5px);
+        }
+
+        .category-list-group .list-group-item.active {
+            background-color: #e6ffe6;
+            color: var(--primary-nl);
+            border-left: 3px solid var(--primary-nl);
+            font-weight: 700;
+        }
+
+    .price-filter-input {
+        font-size: 0.9rem;
+        border-radius: 0.5rem;
+    }
+
+    .btn-filter {
+        width: 100%;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    /* ================= FILTER STYLES ================= */
+    .filter-scroll-box {
+        max-height: 200px; overflow-y: auto; padding-right: 5px;
+        border: 1px solid #f0f0f0; border-radius: 8px; padding: 10px;
+    }
+
+    .filter-scroll-box::-webkit-scrollbar { width: 5px; }
+    .filter-scroll-box::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+    .filter-scroll-box::-webkit-scrollbar-thumb:hover { background: var(--primary-nl); }
+
+    .filter-item {
+        display: flex; align-items: center; margin-bottom: 8px;
+        cursor: pointer; padding: 4px 0;
+        transition: transform 0.2s ease;
+    }
+    .filter-item:hover { transform: translateX(5px); }
+    .filter-item:hover .filter-text { color: var(--primary-nl); }
+    .filter-item input[type="checkbox"] { display: none; }
+
+    .checkmark {
+        width: 18px; height: 18px; border: 2px solid #ced6e0; border-radius: 4px;
+        margin-right: 10px; position: relative; background: white;
+        transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        flex-shrink: 0;
+    }
+
+    .filter-item input:checked + .checkmark {
+        background-color: var(--primary-nl);
+        border-color: var(--primary-nl);
+        transform: scale(1.1);
+    }
+
+    .checkmark::after {
+        content: ""; position: absolute; display: none; left: 5px; top: 1px;
+        width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    .filter-item input:checked + .checkmark::after { display: block; }
+
+    .filter-text { font-size: 0.9rem; color: #666; font-weight: 500; transition: color 0.2s; }
+    .filter-item input:checked ~ .filter-text { color: var(--dark-text); font-weight: 600; }
+
+    .btn-apply-filter {
+        width: 100%; padding: 10px; margin-top: 15px; border: none;
+        background: var(--primary-nl); color: white; border-radius: 8px;
+        font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease;
+        cursor: pointer; box-shadow: 0 2px 8px rgba(60, 183, 20, 0.3);
+    }
+    .btn-apply-filter:hover { 
+        background: #32a813; 
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(60, 183, 20, 0.4);
+    }
+
+    .btn-clear-filter {
+        width: 100%; padding: 8px; margin-top: 10px; border: 1px solid #eee;
+        background: #f8f9fa; color: #666; border-radius: 8px;
+        font-size: 0.9rem; transition: all 0.2s ease; cursor: pointer;
+    }
+    .btn-clear-filter:hover { background: #e9ecef; color: #333; }
+
+    /* ================= EMPTY STATE / NO RESULTS ================= */
+    .empty-state-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        margin: 3rem 0;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        color: var(--primary-nl);
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        animation: floatIcon 3s ease-in-out infinite;
+        opacity: 0.9;
+    }
+
+    @@keyframes floatIcon {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .empty-state-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-description {
+        font-size: 1rem;
+        color: var(--light-text);
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+    }
+
+    .empty-state-btn {
+        background: var(--primary-nl);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(60, 183, 20, 0.3);
+        cursor: pointer;
+    }
+
+    .empty-state-btn:hover {
+        background: #32a813;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(60, 183, 20, 0.4);
+    }
+
+    /* ================= PAGINATION STYLE (CIRCULAR DESIGN) ================= */
+    .pagination-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pagination .page-item {
+        margin: 0;
+    }
+
+    .pagination .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid #eee;
+        background-color: white;
+        color: #999;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .pagination .page-link:hover {
+        background-color: #f5f5f5;
+        color: #333;
+        border-color: #ddd;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: var(--primary-nl);
+        color: white;
+        border-color: var(--primary-nl);
+        box-shadow: 0 4px 10px rgba(60, 183, 20, 0.4);
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #ddd;
+        background-color: #fcfcfc;
+        pointer-events: none;
+        border-color: #f0f0f0;
+    }
+
+    .pagination-info {
+        font-size: 0.95rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .ingredient-card {
+        display: none;
+    }
+    /* Ẩn mặc định để JS phân trang */
+
+    /* === FLASH SALE BANNER STYLES === */
+    .fs-banner {
+        background: linear-gradient(135deg, #FF9966, #FF5E62);
+        color: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(255, 94, 98, 0.3);
+    }
+
+    .fs-banner-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .fs-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -20%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        animation: rotate-bg 20s linear infinite;
+        z-index: 1;
+    }
+
+    @@keyframes rotate-bg {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .fs-countdown {
+        display: inline-flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .fs-time-box {
+        background: rgba(0,0,0,0.2);
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-family: monospace;
+        font-size: 1.2rem;
+        min-width: 40px;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+    [data-theme="dark"] .text-description {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+    
+    /* Mobile Sidebar Styles */
+    @@media (max-width: 991px) {
+        #sidebarMainWrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: white;
+            z-index: 10000;
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideRight 0.3s ease-out;
+        }
+        
+        #sidebarMainWrapper.open {
+            display: block;
+        }
+        
+        @@keyframes slideRight {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+    }
+</style>
+
+<script>
+    function toggleMobileSidebar() {
+        document.getElementById('sidebarMainWrapper').classList.toggle('open');
+        // Prevent body scroll when open
+        if (document.getElementById('sidebarMainWrapper').classList.contains('open')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+    }
+</script>
+
+<div class="container py-4">
+
+    @if (activeCampaigns != null && activeCampaigns.Any())
+    {
+        var firstCamp = activeCampaigns.First();
+        <div class="fs-banner">
+            <div class="fs-banner-content row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="font-weight-bold mb-1"><i class="fa fa-bolt text-warning mr-2"></i> @firstCamp.Ten</h2>
+                    <p class="mb-2" style="font-size: 1.1rem; opacity: 0.9;">
+                        Giảm sốc tới <b class="text-warning" style="font-size: 1.3rem;">@firstCamp.Discount%</b> cho @firstCamp.Count sản phẩm!
+                    </p>
+                    <div class="fs-countdown" data-endtime="@firstCamp.End.ToString("yyyy-MM-ddTHH:mm:ss")">
+                        <div class="fs-time-box" id="days">00</div> :
+                        <div class="fs-time-box" id="hours">00</div> :
+                        <div class="fs-time-box" id="minutes">00</div> :
+                        <div class="fs-time-box" id="seconds">00</div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end d-none d-md-block">
+                    <a href="@Url.Action("Index", new { isSale = "on" })" class="btn btn-light text-danger font-weight-bold rounded-pill px-4 shadow">
+                        Xem Ngay <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row align-items-center mb-4 border-bottom pb-3">
+        <div class="col-md-8">
+            <h1 class="display-5 mb-0">
+                <span class="broccoli-icon">🥦</span> Nguyên Liệu Tươi Sạch
+            </h1>
+            <p class="text-muted text-description mt-2 mb-0">Tươi ngon mỗi ngày – Chất lượng đảm bảo.</p>
+        </div>
+        
+        <!-- Mobile Filter Button Trigger -->
+        <button id="mobileFilterBtn" class="btn btn-success d-lg-none mt-3 shadow-sm rounded-pill" onclick="toggleMobileSidebar()">
+            <i class="bi bi-funnel-fill me-2"></i> Lọc & Danh Mục
+        </button>
+        <div class="col-md-4 text-end">
+            <form action="@Url.Action("Index")" method="get" class="d-flex">
+                <input type="hidden" name="danhMucId" value="@currentDM" />
+                <input type="hidden" name="giaMin" value="@minPrice" />
+                <input type="hidden" name="giaMax" value="@maxPrice" />
+                @if (isFilterSale)
+                {<input type="hidden" name="isSale" value="on" />}
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3">
+
+            <div id="sidebarMainWrapper">
+                <!-- Mobile Close Button -->
+                <div class="d-lg-none text-end mb-3">
+                    <button class="btn btn-outline-secondary rounded-circle" onclick="toggleMobileSidebar()"><i class="bi bi-x-lg"></i></button>
+                </div>
+                
+                <div class="sidebar-card">
+                <div class="sidebar-header">
+                    <i class="fas fa-list-ul me-2"></i> Danh Mục
+                </div>
+                <div class="filter-scroll-box" id="categoryFilters">
+                    <label class="filter-item">
+                        <input type="checkbox" id="category-all" class="category-filter" value="" checked>
+                        <span class="checkmark"></span>
+                        <span class="filter-text">Tất cả sản phẩm</span>
+                    </label>
+
+                    @if (danhMucList != null)
+                    {
+                        foreach (var dm in danhMucList)
+                        {
+                            <label class="filter-item">
+                                <input type="checkbox" id="cat-@dm.DanhMucID" class="category-filter" value="@dm.DanhMucID">
+                                <span class="checkmark"></span>
+                                <span class="filter-text">@dm.TenDanhMuc</span>
+                            </label>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="sidebar-header" style="background: var(--secondary-nl);">
+                    <i class="fas fa-filter me-2"></i> Lọc Tìm Kiếm
+                </div>
+                <div class="p-3">
+                    <div class="mb-3 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="flexSwitchCheckChecked">
+                        <label class="form-check-label fw-bold text-danger" for="flexSwitchCheckChecked">
+                            <i class="fas fa-tags me-1"></i> Đang giảm giá
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Thấp nhất (VNĐ)</label>
+                        <input type="number" id="priceMin" class="form-control price-filter-input"
+                               min="0" placeholder="0" 
+                               onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Cao nhất (VNĐ)</label>
+                        <input type="number" id="priceMax" class="form-control price-filter-input"
+                               min="0" placeholder="0"
+                               onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    </div>
+
+                    <button type="button" class="btn-apply-filter" onclick="applyFiltersManually()">
+                        <i class="bi bi-check-circle me-2"></i>Áp dụng
+                    </button>
+
+                    <button type="button" class="btn-clear-filter" onclick="clearAllFilters()">
+                        <i class="bi bi-arrow-counterclockwise"></i> Đặt lại bộ lọc
+                    </button>
+                </div>
+            </div>
+
+            @if (ViewBag.IsAdmin == true)
+            {
+                <div class="text-center mb-4">
+                    <a href="@Url.Action("Create","QuanLySanPham_65131708")"
+                       class="btn btn-success w-100 py-2 shadow-sm fw-bold">
+                        <i class="fas fa-plus-circle me-2"></i> Thêm Mới
+                    </a>
+                </div>
+            }
+            
+            </div> <!-- End sidebarMainWrapper -->
+
+        </div>
+
+        <div class="col-lg-9">
+
+            <div class="row g-4 product-grid-mobile-2" id="ingredientContainer">
+                @{ int index = 0; }
+                @foreach (var item in displayList)
+                {
+                    // =======================================================
+                    // 🔥 LOGIC TÍNH GIÁ KHUYẾN MÃI (Giống Controller)
+                    // =======================================================
+                    var isOutOfStock = (item.SoLuong ?? 0) <= 0;
+                    var imagePath = string.IsNullOrEmpty(item.HinhAnh) ? "default-image.png" : item.HinhAnh;
+
+                    // 1. Tìm khuyến mãi đang active
+                    var activeSale = item.KhuyenMais
+                        .Where(k => k.NgayBatDau <= DateTime.Now && k.NgayKetThuc > DateTime.Now)
+                        .OrderByDescending(k => k.TiLeGiamGia)
+                        .FirstOrDefault();
+
+                    // 2. Thiết lập giá gốc
+                    decimal giaGoc = item.Gia ?? 0;
+                    decimal giaBan = giaGoc;
+
+                    // 3. Tính giá bán
+                    bool isSale = false;
+                    int phanTramGiam = 0;
+
+                    if (activeSale != null)
+                    {
+                        phanTramGiam = activeSale.TiLeGiamGia ?? 0;
+                        if (phanTramGiam > 0)
+                        {
+                            isSale = true;
+                            // Nếu DB đã lưu sẵn giá sau giảm thì lấy, ko thì tính
+                            if (activeSale.GiaSauGiam.HasValue && activeSale.GiaSauGiam > 0)
+                            {
+                                giaBan = activeSale.GiaSauGiam.Value;
+                            }
+                            else
+                            {
+                                decimal soTienGiam = giaGoc * phanTramGiam / 100;
+                                giaBan = giaGoc - soTienGiam;
+                            }
+                        }
+                    }
+                    // =======================================================
+
+                    <div class="col-xl-4 col-md-4 col-6 ingredient-card" data-index="@index"
+                         data-category="@item.DanhMucID"
+                         data-price="@giaBan"
+                         data-on-sale="@(isSale ? "true" : "false")">
+                        <a href="@Url.Action("Details","SanPham_65131708", new { id = item.NguyenLieuID })" class="product-card-link">
+                            <div class="card h-100 shadow-sm border-0 product-card-3d @(isOutOfStock ? "out-of-stock-card" : "")">
+                                <div class="product-image-wrapper">
+                                    <img src="~/Images/NguyenLieu/@imagePath?v=@DateTime.Now.Ticks" class="card-img-top" alt="@item.TenNguyenLieu" />
+
+                                    @if (isOutOfStock)
+                                    {
+                                        <div class="sold-out-overlay">
+                                            <div class="sold-out-content"><i class="fas fa-lock"></i><span>Tạm Hết</span></div>
+                                        </div>
+                                    }
+
+                                    @if (isSale && !isOutOfStock)
+                                    {
+                                        <span class="badge bg-sale text-white"><i class="fa fa-bolt mr-1"></i> -@phanTramGiam%</span>
+                                    }
+                                    @if (!isOutOfStock && !isSale)
+                                    {
+                                        <span class="position-absolute top-0 start-0 m-3 badge bg-danger text-white">New</span>
+                                    }
+                                </div>
+
+                                <div class="card-body d-flex flex-column text-center p-3">
+                                    <h5 class="card-title mb-2" style="font-size: 1.1rem;">@item.TenNguyenLieu</h5>
+                                    <p class="card-text mb-1">
+                                        @if (isSale)
+                                        {
+                                            <strong class="text-danger" style="font-size: 1.2rem;">@giaBan.ToString("N0") VNĐ</strong>
+                                            <br />
+                                            <del class="price-old small">@giaGoc.ToString("N0") VNĐ</del>
+                                        }
+                                        else
+                                        {
+                                            <strong class="text-primary">@giaBan.ToString("N0") VNĐ</strong>
+                                        }
+                                    </p>
+                                    <p class="text-success small mb-0"><i class="fa fa-box"></i> Đơn vị: @(item.DonVi ?? "")</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    { index++; }
+                }
+            </div>
+
+            @if (!displayList.Any())
+            {
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" class="img-fluid" style="max-height: 280px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.15));" onerror="this.onerror=null;this.src='@Url.Content("~/Images/empty-state-human.png")';" alt="Chưa có dữ liệu" />
+                    </div>
+                    <h4 class="font-weight-bold text-dark mb-2">Không tìm thấy nguyên liệu phù hợp!</h4>
+                    <p class="text-muted mb-4">Hiện tại kho hàng đang trống hoặc không tìm thấy kết quả.</p>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-primary mt-2">Xem tất cả</a>
+                </div>
+            }
+
+            <div id="noResults" class="empty-state-container" style="display:none;">
+                <div class="mb-4">
+                    <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-state-2130362-1800926.png" class="img-fluid" style="max-height: 280px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.15));" onerror="this.onerror=null;this.src='@Url.Content("~/Images/empty-state-human.png")';" alt="Chưa có dữ liệu" />
+                </div>
+                <h3 class="empty-state-title">Không tìm thấy sản phẩm nào phù hợp</h3>
+                <p class="empty-state-description">
+                    Thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác để khám phá các sản phẩm tuyệt vời của chúng tôi.
+                </p>
+                <button class="empty-state-btn" onclick="clearAllFilters()">
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>Đặt lại bộ lọc
+                </button>
+            </div>
+
+            @if (displayList.Count() > ViewBag.ItemsPerPage)
+            {
+                <div class="pagination-wrapper">
+                    <ul class="pagination" id="paginationControls"></ul>
+                    <div class="pagination-info" id="paginationInfo">Trang 1 / 1</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // === CONFIGURATION ===
+            const ingredientCards = Array.from(document.querySelectorAll('.ingredient-card'));
+            const paginationControls = document.getElementById('paginationControls');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const noResults = document.getElementById('noResults');
+            const itemsPerPage = @ViewBag.ItemsPerPage;
+            let currentPage = 1;
+            let visibleCards = [...ingredientCards];
+
+            // === FILTER LOGIC ===
+            document.querySelectorAll('.category-filter').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    handleSingleSelect(this, '.category-filter', 'category-all');
+                });
+            });
+
+            function handleSingleSelect(clickedInput, selector, allId) {
+                if (clickedInput.id === allId) {
+                    if (clickedInput.checked) {
+                        document.querySelectorAll(selector).forEach(el => {
+                            if (el.id !== allId) el.checked = false;
+                        });
+                    }
+                } else {
+                    document.getElementById(allId).checked = false;
+                    const anyChecked = Array.from(document.querySelectorAll(selector)).some(el => el.id !== allId && el.checked);
+                    if (!anyChecked) document.getElementById(allId).checked = true;
+                }
+            }
+
+            function applyFilters() {
+                const cats = Array.from(document.querySelectorAll('.category-filter:checked')).map(el => el.value).filter(v => v !== "");
+                const isSaleFilter = document.getElementById('flexSwitchCheckChecked').checked;
+                const minPrice = parseFloat(document.getElementById('priceMin').value) || 0;
+                const maxPrice = parseFloat(document.getElementById('priceMax').value) || Infinity;
+
+                console.log('Filtering with:', { cats, isSaleFilter, minPrice, maxPrice });
+
+                visibleCards = ingredientCards.filter(card => {
+                    const cCat = String(card.getAttribute('data-category'));
+                    const cPrice = parseFloat(card.getAttribute('data-price'));
+                    const cOnSale = card.getAttribute('data-on-sale') === 'true';
+
+                    const matchCat = cats.length === 0 || cats.includes(cCat);
+                    const matchPrice = cPrice >= minPrice && cPrice <= maxPrice;
+                    const matchSale = !isSaleFilter || cOnSale;
+
+                    return matchCat && matchPrice && matchSale;
+                });
+
+                console.log('Visible cards:', visibleCards.length);
+
+                // Show/hide empty state
+                if (visibleCards.length === 0) {
+                    noResults.style.display = 'block';
+                    if (paginationControls) paginationControls.parentElement.style.display = 'none';
+                } else {
+                    noResults.style.display = 'none';
+                    if (paginationControls) paginationControls.parentElement.style.display = 'flex';
+                }
+
+                currentPage = 1;
+                renderPagination(visibleCards.length);
+                displayPage(1, visibleCards);
+            }
+
+            window.applyFiltersManually = function() {
+                applyFilters();
+            }
+
+            window.clearAllFilters = function() {
+                document.querySelectorAll('.category-filter').forEach(cb => cb.checked = false);
+                document.getElementById('category-all').checked = true;
+                document.getElementById('flexSwitchCheckChecked').checked = false;
+                document.getElementById('priceMin').value = '';
+                document.getElementById('priceMax').value = '';
+                applyFilters();
+            }
+
+            // === PAGINATION LOGIC ===
+            function displayPage(page, cards) {
+                currentPage = page;
+                const startIndex = (page - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+
+                // Hide all cards first
+                ingredientCards.forEach(card => card.style.display = 'none');
+
+                // Show only visible cards for current page
+                cards.forEach((card, index) => {
+                    if (index >= startIndex && index < endIndex) {
+                        card.style.display = 'block';
+                    }
+                });
+                
+                updatePaginationControls(cards.length);
+            }
+
+            function renderPagination(totalVisibleItems) {
+                paginationControls.innerHTML = '';
+                const totalPages = Math.ceil(totalVisibleItems / itemsPerPage);
+
+                if (paginationInfo) {
+                    paginationInfo.textContent = `Trang ${currentPage} / ${totalPages > 0 ? totalPages : 1}`;
+                }
+
+                if (totalPages <= 1) return;
+
+                    let html = '';
+
+                    // First page button (<<)
+                    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(1, event)"><i class="bi bi-chevron-double-left"></i></a>
+                        </li>`;
+
+                    // Previous button (<)
+                    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${currentPage - 1}, event)"><i class="bi bi-chevron-left"></i></a>
+                        </li>`;
+
+                    // Page numbers with ellipsis
+                    const maxVisibleButtons = 5;
+                    let startPage = Math.max(1, currentPage - 2);
+                    let endPage = Math.min(totalPages, startPage + maxVisibleButtons - 1);
+
+                    if (endPage - startPage < maxVisibleButtons - 1) {
+                        startPage = Math.max(1, endPage - maxVisibleButtons + 1);
+                    }
+
+                    if (startPage > 1) {
+                        html += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(1, event)">1</a></li>`;
+                        if (startPage > 2) {
+                            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                        }
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        html += `<li class="page-item ${i === currentPage ? 'active' : ''}" id="page-${i}">
+                            <a class="page-link" href="#" onclick="changePage(${i}, event)">${i}</a>
+                        </li>`;
+                    }
+
+                    if (endPage < totalPages) {
+                        if (endPage < totalPages - 1) {
+                            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                        }
+                        html += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(${totalPages}, event)">${totalPages}</a></li>`;
+                    }
+
+                    // Next button (>)
+                    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${currentPage + 1}, event)"><i class="bi bi-chevron-right"></i></a>
+                        </li>`;
+
+                    // Last page button (>>)
+                    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${totalPages}, event)"><i class="bi bi-chevron-double-right"></i></a>
+                        </li>`;
+
+                paginationControls.innerHTML = html;
+            }
+
+            function updatePaginationControls(totalVisibleItems) {
+                const totalPages = Math.ceil(totalVisibleItems / itemsPerPage);
+
+                // Update pagination info text
+                    if (paginationInfo) {
+                        paginationInfo.textContent = `Trang ${currentPage} / ${totalPages}`;
+                }
+
+                // Update active state
+                document.querySelectorAll('.pagination .page-item').forEach(li => li.classList.remove('active'));
+                const activeLi = document.getElementById(`page-${currentPage}`);
+                if (activeLi) activeLi.classList.add('active');
+
+                // Re-render pagination to update disabled states
+                renderPagination(totalVisibleItems);
+            }
+
+            window.changePage = function(newPage, e) {
+                e.preventDefault();
+                const totalPages = Math.ceil(visibleCards.length / itemsPerPage);
+                if (newPage < 1 || newPage > totalPages) return;
+                displayPage(newPage, visibleCards);
+            };
+
+            // Initialize with all cards visible
+            applyFilters();
+
+            // === LOGIC ĐẾM NGƯỢC (COUNTDOWN) ===
+            const countdownEl = document.querySelector('.fs-countdown');
+            if(countdownEl) {
+                const endTime = new Date(countdownEl.dataset.endtime).getTime();
+
+                const timer = setInterval(() => {
+                    const now = new Date().getTime();
+                    const distance = endTime - now;
+
+                    if (distance < 0) {
+                        clearInterval(timer);
+                        document.querySelector('.fs-banner').style.display = 'none';
+                        return;
+                    }
+
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    document.getElementById('days').innerText = days < 10 ? '0' + days : days;
+                    document.getElementById('hours').innerText = hours < 10 ? '0' + hours : hours;
+                    document.getElementById('minutes').innerText = minutes < 10 ? '0' + minutes : minutes;
+                    document.getElementById('seconds').innerText = seconds < 10 ? '0' + seconds : seconds;
+                }, 1000);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,846 @@
+﻿@model Project_65131708.Models.MonAn
+
+@{
+    ViewBag.Title = "Thêm món ăn mới";
+    Layout = null;
+}
+
+<style>
+    /* CRITICAL: STRICT ISOLATION FOR MODAL CONTENT */
+    .admin-recipe-create-context {
+        /* Reset and Isolation */
+        all: unset; 
+        display: block;
+        font-family: inherit;
+        color: inherit;
+        box-sizing: border-box;
+        
+        /* Layout Constraints */
+        width: 100%;
+        max-width: 100%;
+        padding: 10px;
+        padding-bottom: 20px;
+        
+        /* Internal Scroll Handling */
+        max-height: 75vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* Hide scrollbar for IE, Edge and Firefox */
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+
+    /* Restore Box Sizing for Children */
+    .admin-recipe-create-context * {
+        box-sizing: border-box;
+    }
+
+    /* Scoped Bootstrap Overrides */
+    .admin-recipe-create-context .card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+        overflow: visible;
+        background-color: #fff;
+    }
+
+    .admin-recipe-create-context .card-body {
+        padding: 1.5rem;
+    }
+    
+    .admin-recipe-create-context .row {
+        margin-left: -5px;
+        margin-right: -5px;
+    }
+    
+    .admin-recipe-create-context .col-12, 
+    .admin-recipe-create-context .col-md-5, 
+    .admin-recipe-create-context .col-md-7,
+    .admin-recipe-create-context .col-5,
+    .admin-recipe-create-context .col-3,
+    .admin-recipe-create-context .col-2,
+    .admin-recipe-create-context .col-1 {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    /* Fix for Select2 in Modal */
+    .select2-container--default .select2-dropdown {
+        z-index: 1056 !important;
+    }
+    
+    /* Scoped Input Styles */
+    .admin-recipe-create-context .form-control {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        appearance: none;
+        border-radius: 0.25rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+
+    .admin-recipe-create-context .form-control:focus {
+        border-color: #9575cd;
+        box-shadow: 0 0 0 0.2rem rgba(149, 117, 205, 0.25);
+    }
+    
+    /* Navigation Tabs */
+    .admin-recipe-create-context .nav {
+        display: flex;
+        flex-wrap: wrap;
+        padding-left: 0;
+        margin-bottom: 0;
+        list-style: none;
+    }
+
+    .admin-recipe-create-context .nav-pills {
+        margin-bottom: 1rem;
+    }
+    
+    .admin-recipe-create-context .nav-link {
+        border-radius: 50px;
+        color: #6c757d;
+        background: #f8f9fa;
+        margin: 0 5px;
+        border: 1px solid #dee2e6;
+        display: block;
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out;
+    }
+    
+    .admin-recipe-create-context .nav-link.active {
+        background: linear-gradient(135deg, #9575cd, #7e57c2);
+        color: white !important;
+        border: none;
+    }
+    
+    /* Typography */
+    .admin-recipe-create-context .text-center { text-align: center !important; }
+    .admin-recipe-create-context .text-end { text-align: right !important; }
+    .admin-recipe-create-context .text-muted { color: #6c757d !important; }
+    .admin-recipe-create-context .text-danger { color: #dc3545 !important; }
+    .admin-recipe-create-context .fw-bold { font-weight: 700 !important; }
+    .admin-recipe-create-context .mb-3 { margin-bottom: 1rem !important; }
+    .admin-recipe-create-context .mb-4 { margin-bottom: 1.5rem !important; }
+    
+    .admin-recipe-create-context h2.text-success { 
+        background: linear-gradient(145deg, #198754, #13653f); 
+        -webkit-background-clip: text; 
+        -webkit-text-fill-color: transparent; 
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 2rem;
+    }
+
+    /* Buttons */
+    .admin-recipe-create-context .btn {
+        display: inline-block;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        text-align: center;
+        text-decoration: none;
+        vertical-align: middle;
+        cursor: pointer;
+        user-select: none;
+        background-color: transparent;
+        border: 1px solid transparent;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        border-radius: 0.25rem;
+        transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+
+    .admin-recipe-create-context .btn-primary {
+        color: #fff;
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .admin-recipe-create-context .btn-secondary {
+        color: #fff;
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+    
+    .admin-recipe-create-context .btn-success {
+        color: #fff;
+        background-color: #198754;
+        border-color: #198754;
+    }
+    
+    .admin-recipe-create-context .btn-danger {
+        color: #fff;
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .admin-recipe-create-context .rounded-pill { border-radius: 50rem !important; }
+    .admin-recipe-create-context .w-100 { width: 100% !important; }
+    .admin-recipe-create-context .px-0 { padding-left: 0 !important; padding-right: 0 !important; }
+
+    /* Image Preview */
+    .admin-recipe-create-context #imagePreview {
+        transition: transform 0.2s;
+        max-width: 100%;
+        height: auto;
+    }
+    .admin-recipe-create-context #imagePreview:hover {
+        transform: scale(1.02);
+    }
+
+    /* Mobile Responsive Adjustments scoped to this container */
+    @@media (max-width: 768px) {
+        .admin-recipe-create-context .btn-text-mobile { display: none; }
+        .admin-recipe-create-context .btn-icon-mobile { display: inline-block; }
+    }
+    @@media (min-width: 769px) {
+        .admin-recipe-create-context .btn-text-mobile { display: inline; }
+        .admin-recipe-create-context .btn-icon-mobile { display: none; }
+    }
+
+    /* Toast Notification Styles */
+    .toast-container {
+        z-index: 9999 !important;
+    }
+
+    .toast {
+        min-width: 300px;
+        backdrop-filter: blur(10px);
+        border-radius: 12px !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        animation: slideInRight 0.4s ease-out;
+    }
+
+    .toast.toast-success {
+        background: linear-gradient(135deg, #00b09b, #96c93d) !important;
+        color: white;
+    }
+
+    .toast.toast-error {
+        background: linear-gradient(135deg, #ee0979, #ff6a00) !important;
+        color: white;
+    }
+
+    .toast.toast-warning {
+        background: linear-gradient(135deg, #f2994a, #f2c94c) !important;
+        color: white;
+    }
+
+    .toast.toast-info {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+        color: white;
+    }
+
+    @@keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+@* =========================================================================
+    PHẦN 2: HTML BODY (3 TAB CHUYÊN BIỆT)
+    ========================================================================= *@
+<div class="admin-recipe-create-context px-1" style="padding-bottom: 20px;">
+    
+    @* TOAST NOTIFICATION CONTAINER *@
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+        <div id="liveToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-bold" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-center mb-4 text-success">🍲 Thêm món ăn mới</h2>
+
+    @using (Html.BeginForm("Create", "QuanLyCongThuc_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "createForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <ul class="nav nav-pills nav-fill mb-4 justify-content-center" id="createMonAnTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-info-btn" data-bs-toggle="pill" data-bs-target="#tab-info" type="button" role="tab">
+                    <i class="fas fa-info-circle me-1"></i> 1. Thông tin cơ bản
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-nguyenlieu-btn" data-bs-toggle="pill" data-bs-target="#tab-nguyenlieu" type="button" role="tab">
+                    <i class="fas fa-carrot me-1"></i> 2. Nguyên liệu
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-steps-btn" data-bs-toggle="pill" data-bs-target="#tab-steps" type="button" role="tab">
+                    <i class="fas fa-list-ol me-1"></i> 3. Cách làm
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="createMonAnTabContent">
+
+            @* --- TAB 1: THÔNG TIN CƠ BẢN --- *@
+            <div class="tab-pane fade show active" id="tab-info" role="tabpanel" tabindex="0">
+                <div class="card shadow-sm border-0 rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-12 col-md-5 text-center text-md-start">
+                                <label class="form-label fw-bold">Ảnh món ăn</label>
+                                <div class="mb-3">
+                                    <img id="imagePreview" src="~/Images/default-image.png" alt="Ảnh xem trước" class="img-fluid rounded-3 shadow-sm" style="width: 100%; height: 200px; object-fit: cover; border: 2px dashed #dee2e6;" />
+                                </div>
+                                <input type="file" name="HinhAnhUpload" id="HinhAnhUpload" class="form-control" onchange="previewFile()" required />
+                                <small class="text-muted">Vui lòng chọn ảnh cho món ăn.</small>
+                                @Html.ValidationMessage("HinhAnhUpload", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-12 col-md-7">
+                                <div class="mb-3">
+                                    @Html.LabelFor(model => model.TenMon, "Tên món ăn", new { @class = "form-label fw-bold" })
+                                    @Html.EditorFor(model => model.TenMon, new { htmlAttributes = new { @class = "form-control", placeholder = "Ví dụ: Phở Bò" } })
+                                    @Html.ValidationMessageFor(model => model.TenMon, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="mb-3">
+                                    @Html.LabelFor(model => model.MoTa, "Mô tả", new { @class = "form-label fw-bold" })
+                                    @Html.TextAreaFor(model => model.MoTa, 3, 0, new { @class = "form-control", placeholder = "Mô tả hương vị, đặc điểm..." })
+                                    @Html.ValidationMessageFor(model => model.MoTa, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Danh mục món</label>
+                                    @Html.DropDownList("LoaiMonID", (SelectList)ViewBag.LoaiMonList, "--- Chọn danh mục ---", new { @class = "form-select" })
+                                    @Html.ValidationMessage("LoaiMonID", "", new { @class = "text-danger" })
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label fw-bold">Độ khó</label>
+                                        @Html.DropDownList("MucDoID", (SelectList)ViewBag.MucDoList, "--- Chọn mức độ ---", new { @class = "form-select" })
+                                        @Html.ValidationMessage("MucDoID", "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        @Html.LabelFor(model => model.ThoiGianNau, "Thời gian (phút)", new { @class = "form-label fw-bold" })
+                                        @Html.EditorFor(model => model.ThoiGianNau, new { htmlAttributes = new { @class = "form-control", type = "number", min = "1", placeholder = "30" } })
+                                        @Html.ValidationMessageFor(model => model.ThoiGianNau, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button type="button" class="btn btn-primary btn-shine rounded-pill px-4" onclick="validateTab1AndContinue()">
+                        Tiếp tục <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            @* --- TAB 2: NGUYÊN LIỆU --- *@
+            <div class="tab-pane fade" id="tab-nguyenlieu" role="tabpanel" tabindex="0">
+                <div class="card shadow-sm border-0 rounded-4 mb-4">
+                    <div class="card-body p-2 p-md-4 card-body-nguyenlieu">
+                        <div id="danhSachNguyenLieuContainer">
+                            <p id="nl-empty-msg" class="text-center text-muted fst-italic py-3">Chưa có nguyên liệu nào được thêm.</p>
+                        </div>
+                        <hr class="my-3" />
+                        <h6 class="text-success mb-3">Thêm nguyên liệu mới</h6>
+                        <div class="row g-1 align-items-end flex-nowrap" style="position: relative; z-index: 1000;">
+                            <div class="col-5" style="width: 45%;">
+                                <label class="form-label small text-muted d-none d-md-block">Tên nguyên liệu</label>
+                                <div id="select2-wrapper">
+                                    @Html.DropDownList("NguyenLieuChon", (SelectList)ViewBag.NguyenLieuList, "", new { @class = "form-select", @id = "NguyenLieuChon" })
+                                </div>
+                            </div>
+                            <div class="col-3" style="width: 20%;">
+                                <label class="form-label small text-muted d-none d-md-block">SL</label>
+                                <input type="number" step="0.1" id="SoLuongMoi" class="form-control text-center" placeholder="0" />
+                            </div>
+                            <div class="col-3" style="width: 20%;">
+                                <label class="form-label small text-muted d-none d-md-block">ĐV</label>
+                                <input type="text" id="DonViMoi" class="form-control text-center" placeholder="gram" />
+                            </div>
+                            <div class="col-1" style="width: 15%;">
+                                <button type="button" id="btnAddNguyenLieu" class="btn btn-primary w-100 px-0 btn-shine">
+                                    <span class="btn-text-mobile">Thêm</span><i class="fas fa-plus btn-icon-mobile"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-danger" id="nl-validation-msg"></small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="switchTab('#tab-info-btn')">
+                        <i class="fas fa-arrow-left me-2"></i> Quay lại
+                    </button>
+                    <button type="button" class="btn btn-primary btn-shine rounded-pill px-4" onclick="validateTab2AndContinue()">
+                        Tiếp tục <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            @* --- TAB 3: CÁC BƯỚC THỰC HIỆN --- *@
+            <div class="tab-pane fade" id="tab-steps" role="tabpanel" tabindex="0">
+                <div class="card shadow-sm border-0 rounded-4 mb-4">
+                    <div class="card-body p-2 p-md-4">
+                        <div id="danhSachCongThucContainer">
+                            <p id="ct-empty-msg" class="text-center text-muted fst-italic py-3">Chưa có bước thực hiện nào.</p>
+                        </div>
+                        <hr class="my-3" />
+                        <button type="button" id="btnAddCongThuc" class="btn btn-primary w-25 btn-shine"><i class="fas fa-plus-circle me-1"></i> Thêm bước mới</button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="switchTab('#tab-nguyenlieu-btn')">
+                        <i class="fas fa-arrow-left me-2"></i> Quay lại
+                    </button>
+
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4 me-2 btn-shine" onclick="if(window.closeModal) { window.closeModal(); } else { window.location.href='@Url.Action("Index", "QuanLyCongThuc_65131708")'; }">
+                            <i class="fas fa-times me-2"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold shadow btn-glow-success btn-shine btn-no-wrap">
+                            <i class="fas fa-save me-2"></i> Hoàn tất
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+@* =========================================================================
+    PHẦN 3: SCRIPTS
+    ========================================================================= *@
+@* Removed duplicate libraries that are already in Layout *@
+@* <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script> *@
+@* <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" /> *@
+@* <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> *@
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+    // ===================================================================
+    // TOAST NOTIFICATION FUNCTIONS
+    // ===================================================================
+    function showToast(message, type = 'success') {
+        var toastEl = document.getElementById('liveToast');
+        var toastBody = document.getElementById('toastMessage');
+        
+        // Remove previous type classes
+        toastEl.classList.remove('toast-success', 'toast-error', 'toast-warning', 'toast-info');
+        
+        // Add new type class
+        toastEl.classList.add('toast-' + type);
+        
+        // Set message
+        toastBody.textContent = message;
+        
+        // Show toast
+        var toast = new bootstrap.Toast(toastEl, {
+            animation: true,
+            autohide: true,
+            delay: 4000
+        });
+        toast.show();
+    }
+
+    $(document).ready(function () {
+
+        // --- SHOW TEMPDATA MESSAGES ---
+        @{
+            string successMsg = TempData["Success"] as string;
+            string errorMsg = TempData["Error"] as string;
+            string reviewSuccess = TempData["ReviewSuccess"] as string;
+            string reviewError = TempData["ReviewError"] as string;
+        }
+        @if (!string.IsNullOrEmpty(successMsg))
+        {
+            <text>showToast('@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(successMsg))', 'success');</text>
+        }
+        @if (!string.IsNullOrEmpty(errorMsg))
+        {
+            <text>showToast('@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(errorMsg))', 'error');</text>
+        }
+        @if (!string.IsNullOrEmpty(reviewSuccess))
+        {
+            <text>showToast('@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(reviewSuccess))', 'success');</text>
+        }
+        @if (!string.IsNullOrEmpty(reviewError))
+        {
+            <text>showToast('@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(reviewError))', 'error');</text>
+        }
+
+        // --- VALIDATION FUNCTIONS FOR TAB NAVIGATION ---
+        window.validateTab1AndContinue = function() {
+            var errorMessages = [];
+            
+            // Validate image upload
+            var imageFile = $('#HinhAnhUpload')[0].files[0];
+            if (!imageFile) {
+                errorMessages.push('Vui lòng chọn ảnh món ăn');
+            }
+
+            // Validate required fields
+            var tenMon = $('input[name="TenMon"]').val();
+            if (!tenMon || tenMon.trim() === '') {
+                errorMessages.push('Vui lòng nhập tên món ăn');
+            }
+
+            var loaiMon = $('#LoaiMonID').val();
+            if (!loaiMon || loaiMon === '') {
+                errorMessages.push('Vui lòng chọn danh mục món');
+            }
+
+            var mucDo = $('#MucDoID').val();
+            if (!mucDo || mucDo === '') {
+                errorMessages.push('Vui lòng chọn độ khó');
+            }
+
+            var thoiGian = $('input[name="ThoiGianNau"]').val();
+            if (!thoiGian || thoiGian.trim() === '' || parseFloat(thoiGian) <= 0) {
+                errorMessages.push('Vui lòng nhập thời gian nấu (phút)');
+            }
+
+            if (errorMessages.length > 0) {
+                showToast(errorMessages.join('. '), 'error');
+                return false;
+            }
+
+            // All validations passed, switch to next tab
+            switchTab('#tab-nguyenlieu-btn');
+        }
+
+        window.validateTab2AndContinue = function() {
+            // Validate at least one ingredient
+            var ingredientCount = $('#danhSachNguyenLieuContainer .nl-row').length;
+            if (ingredientCount === 0) {
+                showToast('Vui lòng thêm ít nhất 1 nguyên liệu trước khi tiếp tục', 'error');
+                return false;
+            }
+
+            // All validations passed, switch to next tab
+            switchTab('#tab-steps-btn');
+        }
+
+        // --- HÀM CHUYỂN TAB (DÙNG CHO NÚT NEXT/PREV) - FIXED ---
+        window.switchTab = function(tabId) {
+            try {
+                console.log('Switching to tab:', tabId);
+                var triggerEl = document.querySelector(tabId);
+                if (!triggerEl) {
+                    console.error('Tab element not found:', tabId);
+                    return;
+                }
+                
+                // Trigger click event to activate tab (works better than Bootstrap API in modal)
+                triggerEl.click();
+                
+                // Cuộn lên đầu tab pills
+                setTimeout(function() {
+                    var navPills = document.querySelector('.nav-pills');
+                    if (navPills) {
+                        navPills.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }, 150);
+            } catch (error) {
+                console.error('Error switching tab:', error);
+                showToast('Lỗi chuyển tab. Vui lòng thử lại.', 'error');
+            }
+        }
+
+        // --- MODAL FIX ---
+        var $modalParent = $('#createForm').closest('.modal');
+        if ($modalParent.length > 0) {
+            $modalParent.attr('data-bs-backdrop');
+            $modalParent.attr('data-backdrop');
+            $modalParent.attr('data-keyboard', 'false');
+        }
+
+        // --- VALIDATION FOR "ĐƠN VỊ" INPUT: CHẶN SỐ VÀ KÝ TỰ ĐẶC BIỆT ---
+        var isComposing = false;
+        
+        $('#DonViMoi').on('compositionstart', function() {
+            isComposing = true; // Đang gõ tiếng Việt
+        });
+        
+        $('#DonViMoi').on('compositionend', function() {
+            isComposing = false; // Hoàn thành gõ tiếng Việt
+            var value = $(this).val();
+            // Block List: Loại bỏ số và các ký tự đặc biệt
+            var cleaned = value.replace(/[0-9`~!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g, '');
+            $(this).val(cleaned);
+        });
+        
+        $('#DonViMoi').on('input', function() {
+            if (isComposing) return; // Không làm gì khi đang gõ tiếng Việt
+            
+            var value = $(this).val();
+            // Block List: Loại bỏ số và các ký tự đặc biệt
+            var cleaned = value.replace(/[0-9`~!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/g, '');
+            
+            if (value !== cleaned) {
+                $(this).val(cleaned);
+            }
+        });
+
+
+        // --- 1. CẤU HÌNH SELECT2 ---
+        $('#NguyenLieuChon').select2({
+            placeholder: 'Chọn hoặc nhập tên...',
+            tags: true,
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#select2-wrapper'),
+            createTag: function (params) {
+                var term = $.trim(params.term);
+                if (term === '') return null;
+                return { id: term, text: term, newOption: true };
+            },
+            templateResult: function (data) {
+                var $result = $("<span></span>");
+                $result.text(data.text);
+                if (data.newOption) $result.append(" <em class='text-success small'>(Mới)</em>");
+                return $result;
+            }
+        });
+
+        // FIX LỖI SELECT2 KHI TAB ẨN
+        $('button[data-bs-toggle="pill"]').on('shown.bs.tab', function (e) {
+            if (e.target.id === 'tab-nguyenlieu-btn') {
+                 $('#NguyenLieuChon').select2('close'); 
+            }
+        });
+
+        if ($.fn.modal) {
+            $.fn.modal.Constructor.prototype.enforceFocus = function() {};
+        }
+
+        // --- 2. XỬ LÝ NÚT "THÊM NGUYÊN LIỆU"  ---
+        $(document).on('click', '#btnAddNguyenLieu', function (e) {
+            e.preventDefault();
+            var dataArray = $('#NguyenLieuChon').select2('data');
+            var selectedData = (dataArray && dataArray.length > 0) ? dataArray[0] : null;
+            var soLuong = $("#SoLuongMoi").val();
+            var donVi = $("#DonViMoi").val().trim();
+
+            if (!selectedData || !selectedData.text) {
+                showToast('Vui lòng chọn nguyên liệu.', 'warning');
+                return;
+            }
+            if (!soLuong || parseFloat(soLuong) <= 0) {
+                showToast('Vui lòng nhập số lượng lớn hơn 0.', 'warning');
+                return;
+            }
+
+            var tenHienThi = selectedData.text;
+            var isNew = selectedData.newOption || false;
+            if (isNew && donVi === "") {
+                showToast('Nguyên liệu mới cần nhập đơn vị.', 'info');
+                return;
+            }
+
+            var valID = isNew ? 0 : selectedData.id;
+            if (isNaN(parseInt(valID))) valID = 0;
+            var valTen = isNew ? tenHienThi : "";
+            var displayDonVi = isNew ? donVi : (donVi !== "" ? donVi : "Theo danh mục");
+            var valDonVi = donVi;
+
+            // KIỂM TRA TRÙNG
+            var isDuplicate = false;
+            $("#danhSachNguyenLieuContainer .nl-row").each(function() {
+                var rowID = $(this).find('input[name="nguyenLieuIDs"]').val();
+                var rowName = $(this).find('input[type="text"]').eq(0).val();
+                if ((valID != 0 && rowID == valID) || (valID == 0 && rowName.toLowerCase() === tenHienThi.toLowerCase())) {
+                    isDuplicate = true;
+                    var inputSL = $(this).find('input[name="soLuongs"]');
+                    var newQuantity = parseFloat(inputSL.val()) + parseFloat(soLuong);
+                    inputSL.val(newQuantity);
+                    var rowElement = $(this);
+                    rowElement.css("background-color", "#d1e7dd");
+                    setTimeout(function() { rowElement.css("background-color", "transparent") }, 500);
+                    showToast('Đã cộng số lượng vào nguyên liệu có sẵn!', 'info');
+                    return false;
+                }
+            });
+
+            if (isDuplicate) { resetInputs(); return; }
+
+            // THÊM DÒNG MỚI
+            $("#nl-empty-msg").remove();
+            var html = `
+                <div class="row g-1 mb-2 align-items-center nl-row flex-nowrap animate__animated animate__fadeIn">
+                    <div class="col-5" style="width: 45%;">
+                        <input type="text" class="form-control fw-bold" value="${tenHienThi}" readonly />
+                        <input type="hidden" name="nguyenLieuIDs" value="${valID}" />
+                        <input type="hidden" name="tenNguyenLieus" value="${valTen}" />
+                        <input type="hidden" name="donVis" value="${valDonVi}" />
+                    </div>
+                    <div class="col-3" style="width: 20%;">
+                        <input type="number" step="0.1" name="soLuongs" class="form-control text-center" value="${soLuong}" />
+                    </div>
+                    <div class="col-3" style="width: 20%;">
+                        <input type="text" class="form-control text-center" value="${displayDonVi}" readonly disabled />
+                    </div>
+                    <div class="col-1" style="width: 15%;">
+                        <button type="button" class="btn btn-danger w-100 px-0" onclick="removeRow(this, '#danhSachNguyenLieuContainer', '#nl-empty-msg')">
+                            <span class="btn-text-mobile">Xóa</span><i class="fas fa-trash-alt btn-icon-mobile"></i>
+                        </button>
+                    </div>
+                </div>`;
+
+            $("#danhSachNguyenLieuContainer").append(html);
+            showToast('Đã thêm nguyên liệu!', 'success');
+            resetInputs();
+        });
+
+        function resetInputs() {
+            $('#NguyenLieuChon').val(null).trigger('change');
+            $("#SoLuongMoi").val('');
+            $("#DonViMoi").val('');
+        }
+
+        // --- 3. XỬ LÝ NÚT "THÊM CÔNG THỨC" ---
+        $(document).on('click', '#btnAddCongThuc', function () {
+            $("#ct-empty-msg").remove();
+            var buocSo = $("#danhSachCongThucContainer .ct-row").length + 1;
+            var html = `
+                <div class="row g-1 mb-2 align-items-center ct-row animate__animated animate__fadeIn">
+                    <div class="col-2 col-md-1 text-center">
+                        <span class="badge bg-success rounded-pill fs-6 step-idx">${buocSo}</span>
+                    </div>
+                    <div class="col-8 col-md-9">
+                        <textarea name="buocCongThucs" class="form-control" rows="2" placeholder="Nhập mô tả bước ${buocSo}..."></textarea>
+                    </div>
+                    <div class="col-2 col-md-2">
+                        <button type="button" class="btn btn-danger w-100 p-1" onclick="removeRow(this, '#danhSachCongThucContainer', '#ct-empty-msg', true)">
+                            <span class="btn-text-mobile">Xóa</span> <i class="fas fa-trash-alt btn-icon-mobile"></i>
+                        </button>
+                    </div>
+                </div>`;
+            $("#danhSachCongThucContainer").append(html);
+            showToast('Đã thêm bước mới!', 'success');
+        });
+
+        // --- 4. FORM VALIDATION BEFORE SUBMIT ---
+        $('#createForm').on('submit', function(e) {
+            var isValid = true;
+            var errorMessages = [];
+
+            // Validate image upload
+            var imageFile = $('#HinhAnhUpload')[0].files[0];
+            if (!imageFile) {
+                errorMessages.push('Vui lòng chọn ảnh món ăn');
+                isValid = false;
+            }
+
+            // Validate required fields
+            var tenMon = $('input[name="TenMon"]').val();
+            if (!tenMon || tenMon.trim() === '') {
+                errorMessages.push('Vui lòng nhập tên món ăn');
+                isValid = false;
+            }
+
+            var loaiMon = $('#LoaiMonID').val();
+            if (!loaiMon || loaiMon === '') {
+                errorMessages.push('Vui lòng chọn danh mục món');
+                isValid = false;
+            }
+
+            var mucDo = $('#MucDoID').val();
+            if (!mucDo || mucDo === '') {
+                errorMessages.push('Vui lòng chọn độ khó');
+                isValid = false;
+            }
+
+            // Validate at least one ingredient
+            var ingredientCount = $('#danhSachNguyenLieuContainer .nl-row').length;
+            if (ingredientCount === 0) {
+                errorMessages.push('Vui lòng thêm ít nhất 1 nguyên liệu');
+                isValid = false;
+            }
+
+            // Validate at least one recipe step
+            var stepCount = $('#danhSachCongThucContainer .ct-row').length;
+            if (stepCount === 0) {
+                errorMessages.push('Vui lòng thêm ít nhất 1 bước thực hiện');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                showToast(errorMessages.join('. '), 'error');
+                
+                // Auto switch to the first tab with error
+                if (!imageFile || !tenMon || !loaiMon || !mucDo) {
+                    switchTab('#tab-info-btn');
+                } else if (ingredientCount === 0) {
+                    switchTab('#tab-nguyenlieu-btn');
+                } else if (stepCount === 0) {
+                    switchTab('#tab-steps-btn');
+                }
+                
+                return false;
+            }
+
+            // Show loading state on submit button
+            var $submitBtn = $('#createForm button[type="submit"]');
+            $submitBtn.prop('disabled', true);
+            $submitBtn.html('<i class="fas fa-spinner fa-spin me-2"></i> Đang xử lý...');
+            
+            return true;
+        });
+    });
+
+    // GLOBAL FUNCTIONS
+    window.previewFile = function() {
+        var p = document.getElementById('imagePreview');
+        var f = document.getElementById('HinhAnhUpload').files[0];
+        var r = new FileReader();
+        r.onloadend = function () { p.src = r.result; }
+        if (f) r.readAsDataURL(f);
+    }
+
+    window.removeRow = function(btn, containerId, emptyMsgId, updateSteps = false) {
+        $(btn).closest('.row').animate({ opacity: 0, height: 0 }, 300, function() {
+            $(this).remove();
+            
+            if ($(containerId).children('.row').length === 0) {
+                var defaultMsg = (containerId.includes('NguyenLieu')) ? 'Chưa có nguyên liệu nào được thêm.' : 'Chưa có bước thực hiện nào.';
+                $(containerId).append(`<p id="${emptyMsgId.replace('#','')}" class="text-center text-muted fst-italic py-3 animate__animated animate__fadeIn">${defaultMsg}</p>`);
+            }
+            if (updateSteps) {
+                $("#danhSachCongThucContainer .ct-row").each(function (i) {
+                    var n = i + 1;
+                    $(this).find('.step-idx').text(n);
+                    $(this).find('textarea').attr('placeholder', 'Nhập mô tả bước ' + n + '...');
+                });
+            }
+        });
+
+        // Show specific toast message
+        if (containerId.includes('NguyenLieu')) {
+            showToast('Đã xóa nguyên liệu!', 'success');
+        } else {
+            showToast('Đã xóa bước thực hiện!', 'success');
+        }
+    }
+    </script>

@@ -1,0 +1,1577 @@
+﻿@model IEnumerable<Project_65131708.Models.MonAn>
+
+@{
+    ViewBag.Title = "Quản lý Món ăn (Admin)";
+    Layout = "~/Areas/Admin_65131708/Views/Shared/_LayoutQL.cshtml";
+
+    int? currentLoaiID = ViewBag.CurrentLoaiMon as int?;
+    int? currentMucDoID = ViewBag.CurrentMucDo as int?;
+    string currentStatus = ViewBag.CurrentStatus as string ?? "";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+
+        :root {
+
+        /* Màu chính - Xanh lá tươi mát */
+                --primary-green: #7FCC9F;
+                --primary-green-light: #A8E6CF;
+                --primary-green-lighter: #D4F1E8;
+                --primary-green-dark: #5FB489;
+
+        /* Màu nền */
+                --bg-main: #F8FAFB;
+                --bg-card: #FFFFFF;
+                --bg-secondary: #F0F4F8;
+
+        /* Màu chữ */
+                --text-primary: #2C3E50;
+                --text-secondary: #5A6C7D;
+                --text-muted: #95A5A6;
+
+        /* Màu trạng thái nhẹ nhàng */
+                --color-success: #81C784;
+                --color-warning: #FFB74D;
+                --color-danger: #E57373;
+                --color-info: #64B5F6;
+                --color-purple: #BA68C8;
+
+        /* Shadow nhẹ */
+                --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+                --shadow-md: 0 4px 8px rgba(0,0,0,0.08);
+                --shadow-lg: 0 8px 16px rgba(0,0,0,0.1);
+
+        /* Border radius */
+                --radius-sm: 8px;
+                --radius-md: 12px;
+                --radius-lg: 16px;
+
+    }
+
+        body {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                background-color: var(--bg-main);
+                color: var(--text-primary);
+                overflow-x: hidden;
+
+    }
+
+        .container-fluid {
+                padding: 0.75rem 1rem;
+                max-width: 100%;
+
+    }
+
+        .text-green-badge {
+                color: var(--primary-green-dark) !important;
+                font-weight: 700;
+                font-family: 'Consolas', monospace;
+                letter-spacing: 0.5px;
+                background: var(--primary-green-lighter);
+                padding: 6px 10px;
+                border-radius: var(--radius-sm);
+                border: 1px solid var(--primary-green-light);
+
+    }
+
+
+    /* === STATS CARDS === */
+        .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 1rem;
+                margin-bottom: 1rem;
+                margin-top: 1rem;
+
+    }
+
+        .stat-card {
+                background: var(--bg-card);
+                padding: 1.25rem;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-sm);
+                border: 1px solid #E8EEF2;
+                transition: all 0.2s ease;
+                position: relative;
+                z-index: 1;
+
+    }
+
+            .stat-card:hover {
+                    box-shadow: var(--shadow-md);
+                    transform: translateY(-2px);
+                    border-color: var(--primary-green);
+                    z-index: 1;
+
+        }
+
+        .stat-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 0.75rem;
+
+    }
+
+        .stat-label {
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                font-weight: 500;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+
+    }
+
+        .stat-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: var(--radius-sm);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.2rem;
+
+    }
+
+        .stat-value {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+
+    }
+
+        .stat-trend {
+                font-size: 0.8rem;
+                color: var(--color-success);
+                margin-top: 0.25rem;
+
+    }
+
+        .header-gradient-box {
+                background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%);
+                color: white;
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-md);
+                position: relative;
+                overflow: visible !important;
+                z-index: 10;
+
+    }
+
+            .header-gradient-box::before,
+            .header-gradient-box::after {
+                    position: absolute;
+                    font-size: 80px;
+                    opacity: 0.15;
+                    pointer-events: none;
+
+    }
+
+            .header-gradient-box::before {
+                    content: '🍜';
+                    left: 50px;
+                    top: -10px;
+                    animation: float 6s ease-in-out infinite;
+
+    }
+
+            .header-gradient-box::after {
+                    content: '🥗';
+                    right: 80px;
+                    bottom: -10px;
+                    animation: float 5s ease-in-out infinite reverse;
+
+    }
+
+        .header-gradient-box .card-body {
+                padding: 1.5rem !important;
+
+    }
+
+        @@keyframes float {
+                0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+                50% {
+            transform: translateY(-10px) rotate(5deg);
+        }
+
+
+    }
+
+        .btn-shine {
+                position: relative;
+                overflow: hidden;
+                z-index: 1;
+                transition: all 0.3s ease;
+                font-weight: 500;
+                border: none;
+                color: white !important;
+
+    }
+
+        .btn-filter {
+                background: rgba(255, 255, 255, 0.3);
+                color: white !important;
+                border: 2px solid rgba(255,255,255,0.6);
+                backdrop-filter: blur(5px);
+                border-radius: 12px;
+                padding: 0.6rem 1rem;
+                font-weight: 600;
+                transition: all 0.2s ease;
+                height: 38px;
+                display: inline-flex;
+                align-items: center;
+
+    }
+
+            .btn-filter:hover, .btn-filter.active {
+                    background: white;
+                    color: var(--primary-green-dark) !important;
+                    border-color: white;
+                    box-shadow: 0 4px 12px rgba(255,255,255,0.3);
+
+    }
+
+
+    /* === DROPDOWN STYLING === */
+        .dropdown {
+                position: relative;
+                z-index: 100;
+
+    }
+
+        .dropdown.show {
+                z-index: 100;
+
+    }
+
+        .dropdown-menu {
+                z-index: 1050 !important;
+                border-radius: var(--radius-md);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+                border: 1px solid #E8EEF2;
+                margin-top: 0.5rem !important;
+                padding: 0.5rem 0;
+
+    }
+
+        .dropdown-item {
+                padding: 0.6rem 1.25rem;
+                font-size: 0.9rem;
+                transition: all 0.15s ease;
+
+    }
+
+            .dropdown-item:hover {
+                    background-color: #F8FAFC;
+                    color: var(--primary-green-dark);
+
+        }
+
+            .dropdown-item.active {
+                    background-color: var(--primary-green-lighter);
+                    color: var(--primary-green-dark);
+                    font-weight: 600;
+
+        }
+
+        .card-custom {
+                border: none;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+                background: white;
+                overflow: visible !important;
+                z-index: 1;
+
+    }
+
+
+    /* Force modal to be on top of everything */
+        #mainModal,
+        .modal.show,
+        .modal.fade.show {
+                z-index: 999999 !important;
+                position: fixed !important;
+
+    }
+
+        #mainModal .modal-dialog {
+                z-index: 999999 !important;
+
+    }
+
+
+    /* === MODAL STYLING === */
+        #mainModal .modal-content {
+                border: none;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+
+    }
+
+        #mainModal .modal-header {
+                background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%);
+                color: white;
+                border: none;
+                padding: 1.25rem 1.5rem;
+                border-radius: 16px 16px 0 0;
+                position: relative;
+
+    }
+
+            #mainModal .modal-header .modal-title {
+                    font-weight: 700;
+                    font-size: 1.1rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+
+        }
+
+        .modal-header .close {
+                color: white;
+                opacity: 1;
+                text-shadow: none;
+                font-size: 1.8rem;
+                font-weight: 300;
+                transition: all 0.3s ease;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.1);
+                cursor: pointer !important;
+                border: none;
+                outline: none;
+                margin-left: auto;
+                flex-shrink: 0;
+
+    }
+
+            .modal-header .close:hover {
+                    opacity: 1;
+                    background: rgba(255, 255, 255, 0.25);
+                    transform: scale(1.1);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+        }
+
+            .modal-header .close:active {
+                    transform: scale(0.95);
+
+        }
+
+        #mainModal .modal-body {
+                padding: 2rem 1.5rem;
+                background: #FAFBFC;
+
+    }
+
+
+    /* Tab Styling in Modal */
+        #mainModal .nav-pills .nav-link {
+                border-radius: 24px;
+                padding: 0.65rem 1.5rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+                background: transparent;
+                border: 2px solid #E5E7EB;
+                transition: all 0.2s ease;
+                margin-right: 0.5rem;
+
+    }
+
+        #mainModal .nav-pills .nav-link:hover {
+                background: #F3F4F6;
+                border-color: var(--primary-green-lighter);
+                color: var(--primary-green-dark);
+
+    }
+
+        #mainModal .nav-pills .nav-link.active {
+                background: var(--primary-green);
+                border-color: var(--primary-green);
+                color: white;
+                box-shadow: 0 4px 12px rgba(127, 204, 159, 0.3);
+
+    }
+
+
+    /* Form Controls in Modal */
+        #mainModal .modal-body .form-control,
+        #mainModal .modal-body .custom-file-input + .custom-file-label {
+                border-radius: 10px;
+                border: 2px solid #E5E7EB;
+                padding: 0.65rem 1rem;
+                font-size: 0.95rem;
+                transition: all 0.2s ease;
+                background: white;
+
+    }
+
+        #mainModal .modal-body .form-control:focus {
+                border-color: var(--primary-green);
+                box-shadow: 0 0 0 3px rgba(127, 204, 159, 0.1);
+                background: white;
+
+    }
+
+        #mainModal .modal-body .form-label,
+        #mainModal .modal-body label {
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+
+    }
+
+        #mainModal .modal-body textarea.form-control {
+                min-height: 100px;
+                resize: vertical;
+
+    }
+
+
+    /* File Upload Styling */
+        #mainModal .custom-file-label {
+                border: 2px dashed #D1D5DB !important;
+                background: #F9FAFB !important;
+                color: #6B7280;
+                cursor: pointer;
+
+    }
+
+        #mainModal .custom-file-label:hover {
+                border-color: var(--primary-green) !important;
+                background: #F0FDF4 !important;
+
+    }
+
+        #mainModal .custom-file-label::after {
+                background: var(--primary-green);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 0.5rem 1rem;
+                font-weight: 600;
+
+    }
+
+
+    /* Modal Footer */
+        #mainModal .modal-footer {
+                border: none;
+                padding: 1rem 1.5rem 1.5rem;
+                background: #FAFBFC;
+
+    }
+
+        #mainModal .modal-footer .btn {
+                border-radius: 10px;
+                padding: 0.65rem 2rem;
+                font-weight: 600;
+                font-size: 0.95rem;
+                transition: all 0.2s ease;
+
+    }
+
+        #mainModal .modal-footer .btn-primary {
+                background: var(--primary-green);
+                border: none;
+                box-shadow: 0 4px 12px rgba(127, 204, 159, 0.3);
+
+    }
+
+            #mainModal .modal-footer .btn-primary:hover {
+                    background: var(--primary-green-dark);
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 16px rgba(127, 204, 159, 0.4);
+
+        }
+
+        #mainModal .modal-footer .btn-secondary {
+                background: #E5E7EB;
+                border: none;
+                color: #4B5563;
+
+    }
+
+            #mainModal .modal-footer .btn-secondary:hover {
+                    background: #D1D5DB;
+
+        }
+
+
+    /* Image Preview in Modal */
+        #mainModal .image-preview-container {
+                border: 2px dashed #D1D5DB;
+                border-radius: 12px;
+                padding: 1rem;
+                background: #F9FAFB;
+                min-height: 200px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s ease;
+
+    }
+
+        #mainModal .image-preview-container:hover {
+                border-color: var(--primary-green);
+                background: #F0FDF4;
+
+    }
+
+        #mainModal .image-preview-container img {
+                max-width: 100%;
+                max-height: 300px;
+                border-radius: 8px;
+                object-fit: cover;
+
+    }
+
+
+        .table-responsive {
+                overflow-y: hidden;
+                padding-bottom: 100px;
+                margin-bottom: -100px;
+
+    }
+
+        .table-custom thead th {
+                background: var(--bg-secondary);
+                color: var(--text-secondary);
+                border: none;
+                border-bottom: 2px solid #E8EEF2;
+                vertical-align: middle;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+
+    }
+
+        .table-custom tbody tr:hover {
+                background-color: #F8FAFC;
+                z-index: 1;
+                position: relative;
+
+    }
+
+        .badge-custom {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                border-radius: 30px;
+                font-weight: 600;
+                display: inline-block;
+                min-width: 100px;
+
+    }
+
+        .bg-waiting {
+                background-color: #fff8e1;
+                color: #ff8f00;
+                border: 1px solid #ffe0b2;
+
+    }
+
+        .bg-approved {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+                border: 1px solid #c8e6c9;
+
+    }
+
+        .bg-rejected {
+                background-color: #ffebee;
+                color: #c62828;
+                border: 1px solid #ffcdd2;
+
+    }
+
+        .bg-dokho {
+                background-color: #E8F5E9;
+                color: #2E7D32;
+                border: 1px solid #C8E6C9;
+                font-weight: 600;
+
+    }
+
+        .bg-hidden {
+                background-color: #eeeeee;
+                color: #757575;
+                border: 1px solid #e0e0e0;
+
+    }
+
+        .badge-counter {
+                background: white;
+                color: var(--primary-green-dark);
+                font-size: 0.9rem;
+                padding: 5px 12px;
+                border-radius: 20px;
+                font-weight: 800;
+                margin-left: 10px;
+
+    }
+
+        .btn-action {
+                border-radius: 50%;
+                width: 32px;
+                height: 32px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 2px;
+                border: none;
+                color: white;
+
+    }
+
+        .btn-info-dream {
+                background: linear-gradient(135deg, #4fc3f7, #039be5);
+
+    }
+
+        .btn-success-dream {
+                background: linear-gradient(135deg, #81c784, #388e3c);
+
+    }
+
+        .btn-danger-dream {
+                background: linear-gradient(135deg, #e57373, #d32f2f);
+
+    }
+
+        .btn-warning-dream {
+                background: linear-gradient(135deg, #ffca28, #ff6f00);
+
+    }
+
+        .btn-purple-dream {
+                background: linear-gradient(135deg, #ab47bc, #7b1fa2);
+
+    }
+
+        .btn-light-dream {
+                background: #f5f5f5;
+                color: #616161;
+
+    }
+
+        .modal-header-custom {
+                background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%);
+                color: white;
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+                padding: 1rem 1.5rem;
+
+    }
+
+        .img-zoom {
+                transition: transform 0.3s;
+                border-radius: 8px;
+                border: 1px solid #e0e0e0;
+
+    }
+
+            .img-zoom:hover {
+                    transform: scale(1.5);
+                    z-index: 100;
+                    position: relative;
+
+    }
+
+        .btn-add-pill {
+                height: 38px;
+                padding: 0 20px;
+                border-radius: 12px;
+                background: white;
+                color: var(--primary-green-dark) !important;
+                font-size: 0.9rem;
+                font-weight: 700;
+                border: 2px solid rgba(255,255,255,0.9);
+                transition: all 0.2s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+
+    }
+
+            .btn-add-pill:hover {
+                    background: rgba(255,255,255,0.95);
+                    color: var(--primary-green) !important;
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+                    border-color: white;
+
+    }
+
+
+
+        #searchInput {
+                height: 38px !important;
+                border-radius: 12px;
+                border: 2px solid rgba(255,255,255,0.6);
+                background: rgba(255,255,255,0.95) !important;
+                padding-left: 15px;
+                padding-right: 40px;
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: var(--text-primary) !important;
+                transition: all 0.2s ease;
+
+    }
+
+            #searchInput::placeholder {
+                    color: var(--text-secondary);
+                    opacity: 0.7;
+
+        }
+
+            #searchInput:focus {
+                    outline: none;
+                    border-color: white;
+                    box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+                    background: white !important;
+
+        }
+
+        .search-container-small {
+                max-width: 280px;
+                width: 100%;
+
+    }
+
+    /* Backdrop CSS */
+    .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 99998 !important;
+    }
+
+    /* Tăng z-index cho modal */
+    #mainModal {
+        z-index: 99999 !important;
+    }
+
+    #mainModal .modal-dialog {
+        z-index: 100000 !important;
+    }
+
+    /* Modal header styling */
+    .modal-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+    }
+
+    .modal-header .close {
+        padding: 0;
+        background: transparent;
+        border: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #000;
+        opacity: 0.5;
+        cursor: pointer;
+    }
+
+    .modal-header .close:hover {
+        opacity: 0.75;
+    }
+
+</style>
+
+<div class="container-fluid">
+    <div class="card border-0 header-gradient-box">
+        <div class="card-body p-4">
+            <!-- ROW 1: Title and Search -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                    <a href="@Url.Action("Index", "QuanLyCongThuc_65131708")" class="d-flex align-items-center text-decoration-none text-white header-reload">
+                        <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center mr-3 shadow-sm" style="width: 50px; height: 50px; backdrop-filter: blur(5px); background: rgba(255,255,255,0.2);">
+                            <i class="fa fa-utensils fa-lg"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center">
+                                <h2 class="mb-0 text-uppercase" style="letter-spacing: 1px; font-size: 1.75rem; font-weight: 800;">Quản lý Món ăn</h2>
+                                <span class="badge badge-counter" style="font-size: 1.2rem; padding: 8px 15px;">@Model.Count()</span>
+                            </div>
+                            <small class="text-white-50">Danh sách & Kiểm duyệt món ăn</small>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-container position-relative">
+                    <input type="text" id="searchInput" class="form-control shadow-sm" placeholder="Tìm tên món hoặc người đăng..." style="height: 38px; min-width: 320px;">
+                    <i class="fa fa-search position-absolute" style="top: 50%; right: 14px; transform: translateY(-50%); color: var(--primary-green-dark) !important; font-size: 0.9rem;"></i>
+                </div>
+            </div>
+
+            <!-- ROW 2: Filters and Add Button -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 0.75rem;">
+                <div class="d-flex align-items-center flex-wrap" style="gap: 0.75rem;">
+                    <!-- Danh mục Dropdown -->
+                    <div class="dropdown mr-1">
+                        @{
+                            string loaiText = "Danh mục";
+                            if (currentLoaiID != null)
+                            {
+                                var selectedLoai = ((SelectList)ViewBag.LoaiMonList).FirstOrDefault(x => x.Value == currentLoaiID.ToString());
+                                loaiText = selectedLoai != null ? selectedLoai.Text : "Danh mục";
+                            }
+                        }
+                        <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle px-3" id="dropdownLoai"
+                                                type="button" data-toggle="dropdown" data-display="static" style="height: 36px;">
+                            <i class="fa fa-th-large mr-2"></i> @loaiText
+                        </button>
+                        <div class="dropdown-menu shadow-lg mt-2">
+                            <a class="dropdown-item py-2 filter-loai @(currentLoaiID == null ? "active" : "")" href="javascript:void(0);" data-loai="" data-loai-name="Tất cả">
+                                <i class="fa fa-utensils text-secondary mr-2"></i> Tất cả loại
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            @foreach (var item in (SelectList)ViewBag.LoaiMonList)
+                            {
+                                <a class="dropdown-item py-2 filter-loai @(currentLoaiID?.ToString() == item.Value ? "active" : "")"
+                                                     href="javascript:void(0);" data-loai="@item.Value" data-loai-name="@item.Text">
+                                    <i class="fa fa-angle-right text-secondary mr-2"></i> @item.Text
+                                </a>
+                            }
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item py-2 text-success" href="javascript:void(0);" onclick="loadModal('@Url.Action("Create", "LoaiMon_65131708", new { area = "Admin_65131708" })')">
+                                <i class="fa fa-plus mr-2"></i> Thêm danh mục mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Mức độ Dropdown -->
+                    <div class="dropdown mr-1">
+                        @{
+                            string mucDoText = "Mức độ";
+                            if (currentMucDoID != null)
+                            {
+                                var selectedMucDo = ((SelectList)ViewBag.MucDoList).FirstOrDefault(x => x.Value == currentMucDoID.ToString());
+                                mucDoText = selectedMucDo != null ? selectedMucDo.Text : "Mức độ";
+                            }
+                        }
+                        <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle px-3" id="dropdownMucDo"
+                                                type="button" data-toggle="dropdown" data-display="static" style="height: 36px;">
+                            <i class="fa fa-layer-group mr-2"></i> @mucDoText
+                        </button>
+                        <div class="dropdown-menu shadow-lg mt-2">
+                            <a class="dropdown-item py-2 filter-mucdo @(currentMucDoID == null ? "active" : "")" href="javascript:void(0);" data-mucdo="" data-mucdo-name="Tất cả">
+                                <i class="fa fa-star-half-alt text-secondary mr-2"></i> Tất cả mức độ
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            @foreach (var item in (SelectList)ViewBag.MucDoList)
+                            {
+                                <a class="dropdown-item py-2 filter-mucdo @(currentMucDoID?.ToString() == item.Value ? "active" : "")"
+                                                     href="javascript:void(0);" data-mucdo="@item.Value" data-mucdo-name="@item.Text">
+                                    <i class="fa fa-circle-notch text-secondary mr-2"></i> @item.Text
+                                </a>
+                            }
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item py-2 text-success" href="javascript:void(0);" onclick="loadModal('@Url.Action("Create", "MucDo_65131708", new { area = "Admin_65131708" })')">
+                                <i class="fa fa-plus mr-2"></i> Thêm mức độ mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- HOT Filter Dropdown -->
+                    <div class="dropdown mr-1">
+                        @{
+                            string currentHot = ViewBag.CurrentHotFilter as string ?? "";
+                            string hotText = "HOT";
+                            string hotIcon = "fa-fire";
+                            string hotClass = "";
+                            
+                            if (currentHot == "trending")
+                            {
+                                hotText = "Trending";
+                                hotClass = "text-info";
+                                hotIcon = "fa-chart-line";
+                            }
+                            else if (currentHot == "hot")
+                            {
+                                hotText = "Hot";
+                                hotClass = "text-warning";
+                                hotIcon = "fa-fire";
+                            }
+                            else if (currentHot == "very_hot")
+                            {
+                                hotText = "Siêu Hot";
+                                hotClass = "text-danger";
+                                hotIcon = "fa-fire-alt";
+                            }
+                        }
+                        <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle px-3"
+                                type="button" data-toggle="dropdown" data-display="static" style="height: 36px;" id="dropdownHot">
+                            <i class="fa @hotIcon mr-2 @hotClass"></i> @hotText
+                        </button>
+                        <div class="dropdown-menu shadow-lg mt-2">
+                            <a class="dropdown-item py-2 filter-hot @(string.IsNullOrEmpty(currentHot) ? "active" : "")" href="javascript:void(0);" data-hot="" data-hot-name="HOT" data-hot-icon="fa-fire" data-hot-class="">
+                                <i class="fa fa-list-ul text-secondary mr-2"></i> Tất cả
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item py-2 filter-hot @(currentHot == "trending" ? "active" : "")" href="javascript:void(0);" data-hot="trending" data-hot-name="Trending" data-hot-icon="fa-chart-line" data-hot-class="text-info">
+                                <i class="fa fa-chart-line text-info mr-2"></i> Trending <span class="small text-muted">(≥20 lượt xem)</span>
+                            </a>
+                            <a class="dropdown-item py-2 filter-hot @(currentHot == "hot" ? "active" : "")" href="javascript:void(0);" data-hot="hot" data-hot-name="Hot" data-hot-icon="fa-fire" data-hot-class="text-warning">
+                                <i class="fa fa-fire text-warning mr-2"></i> Hot <span class="small text-muted">(≥50 lượt xem)</span>
+                            </a>
+                            <a class="dropdown-item py-2 filter-hot @(currentHot == "very_hot" ? "active" : "")" href="javascript:void(0);" data-hot="very_hot" data-hot-name="Siêu Hot" data-hot-icon="fa-fire-alt" data-hot-class="text-danger">
+                                <i class="fa fa-fire-alt text-danger mr-2"></i> Siêu Hot <span class="small text-muted">(≥100 lượt xem)</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái Dropdown -->
+                    @using (Html.BeginForm("Index", "QuanLyCongThuc_65131708", FormMethod.Get, new { @class = "d-inline-block mr-1" }))
+                    {
+                        <div class="dropdown">
+                            @{
+                                string statusText = "Trạng thái"; string statusClass = "";
+                                if (currentStatus == "0") { statusText = "Chờ duyệt"; statusClass = "text-warning"; }
+                                else if (currentStatus == "1") { statusText = "Đã duyệt"; statusClass = "text-success"; }
+                                else if (currentStatus == "2") { statusText = "Đã từ chối"; statusClass = "text-danger"; }
+                                else if (currentStatus == "3") { statusText = "Đã ẩn"; statusClass = "text-secondary"; }
+                            }
+                            <button class="btn btn-filter shadow-sm font-weight-bold d-flex align-items-center dropdown-toggle px-3"
+                                                      type="button" data-toggle="dropdown" data-display="static" style="height: 36px;">
+                                <i class="fa fa-tasks mr-2 @statusClass"></i> @statusText
+                            </button>
+                            <div class="dropdown-menu shadow-lg mt-2">
+                                <a class="dropdown-item py-2" href="@Url.Action("Index", new { statusFilter = "", loaiMonID = currentLoaiID, mucDoID = currentMucDoID })"><i class="fa fa-list-ul text-secondary mr-2"></i> Tất cả</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item py-2" href="@Url.Action("Index", new { statusFilter = "0", loaiMonID = currentLoaiID, mucDoID = currentMucDoID })"><i class="fa fa-clock text-warning mr-2"></i> Chờ duyệt</a>
+                                <a class="dropdown-item py-2" href="@Url.Action("Index", new { statusFilter = "1", loaiMonID = currentLoaiID, mucDoID = currentMucDoID })"><i class="fa fa-check-circle text-success mr-2"></i> Đã duyệt</a>
+                                <a class="dropdown-item py-2" href="@Url.Action("Index", new { statusFilter = "2", loaiMonID = currentLoaiID, mucDoID = currentMucDoID })"><i class="fa fa-times-circle text-danger mr-2"></i> Đã từ chối</a>
+                                <a class="dropdown-item py-2" href="@Url.Action("Index", new { statusFilter = "3", loaiMonID = currentLoaiID, mucDoID = currentMucDoID })"><i class="fa fa-eye-slash text-secondary mr-2"></i> Đã ẩn</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Add Button on Right -->
+                <button type="button" onclick="loadModal('@Url.Action("Create", "QuanLyCongThuc_65131708", new { area = "Admin_65131708" })')" class="btn btn-add-pill btn-shine shadow-sm">
+                    <i class="fa fa-plus mr-1"></i> Thêm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="stats-grid">
+        @{
+            int totalRecipes = Model.Count();
+            int approvedRecipes = Model.Count(m => m.TrangThai == 1);
+            int pendingRecipes = Model.Count(m => m.TrangThai == 0);
+            int hiddenRecipes = Model.Count(m => m.TrangThai == 3);
+        }
+
+        <a href="@Url.Action("Index", new { statusFilter = "", loaiMonID = (int?)null, mucDoID = (int?)null })" class="text-decoration-none">
+            <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Tổng công thức</div>
+                    </div>
+                    <div class="stat-icon" style="background: #E3F2FD; color: #1976D2;">
+                        <i class="fa fa-utensils"></i>
+                    </div>
+                </div>
+                <div class="stat-value text-center">@totalRecipes</div>
+                <div class="stat-trend">
+                    <i class="fa fa-chart-line me-1"></i>Tất cả công thức
+                </div>
+            </div>
+        </a>
+
+        <a href="@Url.Action("Index", new { statusFilter = "1", loaiMonID = (int?)null, mucDoID = (int?)null })" class="text-decoration-none">
+            <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Đã duyệt</div>
+                    </div>
+                    <div class="stat-icon" style="background: #E8F5E9; color: #43A047;">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-value text-center">@approvedRecipes</div>
+                <div class="stat-trend" style="color: var(--color-success);">
+                    <i class="fa fa-arrow-up me-1"></i>@(totalRecipes > 0 ? Math.Round((double)approvedRecipes / totalRecipes * 100, 1) : 0)% đã duyệt
+                </div>
+            </div>
+        </a>
+
+        <a href="@Url.Action("Index", new { statusFilter = "0", loaiMonID = (int?)null, mucDoID = (int?)null })" class="text-decoration-none">
+            <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Chờ duyệt</div>
+                    </div>
+                    <div class="stat-icon" style="background: #FFF3E0; color: #F57C00;">
+                        <i class="fa fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-value text-center">@pendingRecipes</div>
+                <div class="stat-trend" style="color: var(--color-warning);">
+                    <i class="fa fa-hourglass me-1"></i>Cần xử lý
+                </div>
+            </div>
+        </a>
+
+        <a href="@Url.Action("Index", new { statusFilter = "3", loaiMonID = (int?)null, mucDoID = (int?)null })" class="text-decoration-none">
+            <div class="stat-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Đã ẩn</div>
+                    </div>
+                    <div class="stat-icon" style="background: #F5F5F5; color: #757575;">
+                        <i class="fa fa-eye-slash"></i>
+                    </div>
+                </div>
+                <div class="stat-value text-center">@hiddenRecipes</div>
+                <div class="stat-trend" style="color: var(--text-muted);">
+                    <i class="fa fa-archive me-1"></i>Công thức ẩn
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="card card-custom mt-3">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0" id="myTable">
+                <thead>
+                    <tr class="text-secondary font-weight-bold text-uppercase" style="font-size: 0.85rem;">
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 10%">Mã</th>
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 10%">Hình ảnh</th>
+                        <th class="align-middle border-top-0 py-3 text-left pl-4" style="width: 25%">Tên món</th>
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 15%">Người đăng</th>
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 10%">Mức độ</th>
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 15%">Trạng thái</th>
+                        <th class="text-center align-middle border-top-0 py-3" style="width: 15%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    @foreach (var item in Model)
+                    {
+                        string displayName = (item.User != null) ? (!string.IsNullOrEmpty(item.User.HoTen) ? item.User.HoTen : item.User.Username) : "Admin / Hệ thống";
+                        var userAvatarName = (item.User != null && !string.IsNullOrEmpty(item.User.HinhAnh)) ? item.User.HinhAnh : "employee.png";
+                        string userAvatarPath = (userAvatarName == "employee.png") ? "/Images/" + userAvatarName : "/Images/Avatars/" + userAvatarName;
+
+                        <tr data-name="@item.TenMon" data-id="@item.MonAnID" data-poster="@displayName" data-search-term="@item.TenMon.ToLower() @displayName.ToLower()" data-loai-id="@(item.LoaiMonID?.ToString() ?? "")" data-mucdo-id="@(item.MucDoID?.ToString() ?? "")" data-trangthai="@item.TrangThai" data-luotxem="@(item.LuotXem ?? 0)">
+                            <td class="text-center align-middle"><span class="text-green-badge">CT@(item.MonAnID.ToString("D5"))</span></td>
+                            <td class="align-middle">
+                                <div class="d-flex justify-content-center align-items-center">
+                                    @if (!string.IsNullOrEmpty(item.HinhAnh))
+                                    {<img src="@Url.Content("~/Images/" + item.HinhAnh)" class="img-zoom shadow-sm" style="width: 60px; height: 60px; object-fit: cover;" /> }
+                                    else
+                                    { <div class="bg-light rounded d-inline-flex align-items-center justify-content-center text-muted border" style="width: 60px; height: 60px;"><i class="fa fa-image fa-lg"></i></div>}
+                                </div>
+                            </td>
+                            <td class="align-middle pl-4"><h6 class="mb-1 font-weight-bold text-dark">@item.TenMon</h6><small class="text-muted"><i class="fa fa-tag mr-1"></i> @(item.LoaiMon != null ? item.LoaiMon.TenLoai : "Chưa phân loại")</small></td>
+                            <td class="text-center align-middle"><div class="d-flex align-items-center justify-content-center"><img src="@userAvatarPath" class="rounded-circle mr-2 border" style="width: 30px; height: 30px; object-fit: cover;" onerror="this.src='/Images/employee.png';" /><span class="font-weight-bold text-secondary small text-nowrap">@displayName</span></div></td>
+                            <td class="text-center align-middle"><span class="badge badge-custom bg-dokho">@(item.MucDo != null ? item.MucDo.TenMucDo : "N/A")</span></td>
+                            <td class="text-center align-middle">
+                                @if (item.TrangThai == 0)
+                                {<span class="badge badge-custom bg-waiting"><i class="fa fa-clock mr-1"></i> Chờ duyệt</span> }
+                                else if (item.TrangThai == 1)
+                                { <span class="badge badge-custom bg-approved"><i class="fa fa-check-circle mr-1"></i> Đã duyệt</span> }
+                                else if (item.TrangThai == 2)
+                                { <span class="badge badge-custom bg-rejected"><i class="fa fa-ban mr-1"></i> Bị từ chối</span>}
+                                else if (item.TrangThai == 3)
+                                { <span class="badge badge-custom bg-hidden"><i class="fa fa-eye-slash mr-1"></i> Đã ẩn</span>}
+                            </td>
+                            <td class="align-middle text-center">
+                                <div class="d-flex justify-content-center">
+                                    <a href="javascript:void(0);" onclick="loadModal('@Url.Action("Details", "QuanLyCongThuc_65131708", new { id = item.MonAnID, area = "Admin_65131708" })')" class="btn btn-action btn-info-dream" title="Xem"><i class="fa fa-eye"></i></a>
+                                    @if (item.TrangThai == 0)
+                                    {
+                                        using (Html.BeginForm("Approve", "QuanLyCongThuc_65131708", new { id = item.MonAnID }, FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken() <button type="submit" class="btn btn-action btn-success-dream mx-1" title="Duyệt"><i class="fa fa-check"></i></button>
+                                        }
+                                        using (Html.BeginForm("Reject", "QuanLyCongThuc_65131708", new { id = item.MonAnID }, FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken() <button type="submit" class="btn btn-action btn-danger-dream" title="Từ chối"><i class="fa fa-times"></i></button>
+                                        }
+                                    }
+
+                                    @if (item.TrangThai == 1)
+                                    {
+                                        using (Html.BeginForm("ToggleVisibility", "QuanLyCongThuc_65131708", new { id = item.MonAnID }, FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-action btn-warning-dream mx-1" title="Ẩn món ăn">
+                                                <i class="fa fa-eye-slash text-white"></i>
+                                            </button>
+                                        }
+                                    }
+                                    @if (item.TrangThai == 3)
+                                    {
+                                        using (Html.BeginForm("ToggleVisibility", "QuanLyCongThuc_65131708", new { id = item.MonAnID }, FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-action btn-purple-dream mx-1" title="Hiển thị lại">
+                                                <i class="fa fa-history text-white"></i>
+                                            </button>
+                                        }
+                                    }
+
+                                    <div class="dropdown ml-1">
+                                        <button class="btn btn-action btn-light-dream" type="button" data-toggle="dropdown" data-display="static"><i class="fa fa-ellipsis-v text-secondary"></i></button>
+                                        <div class="dropdown-menu dropdown-menu-right shadow-lg" style="right: 0 !important; left: auto !important; transform: none !important;">
+                                            <a class="dropdown-item py-2" href="javascript:void(0);" onclick="loadModal('@Url.Action("Edit", "QuanLyCongThuc_65131708", new { id = item.MonAnID, area = "Admin_65131708" })')"><i class="fa fa-edit text-primary mr-2"></i> Cập nhật</a>
+                                            <a class="dropdown-item py-2 text-danger" href="javascript:void(0);" onclick="loadModal('@Url.Action("Delete", "QuanLyCongThuc_65131708", new { id = item.MonAnID, area = "Admin_65131708" })')"><i class="fa fa-trash-alt mr-2"></i> Xóa</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+                    <div id="noResultsState" class="text-center py-5" style="display: none;">
+                        <div class="mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 140px; height: 140px; background-color: #E8F5E9; border-radius: 50%;">
+                                <i class="fa fa-inbox" style="font-size: 5rem; color: #7FCC9F;"></i>
+                            </div>
+                        </div>
+                        <h2 class="font-weight-bold mb-3 text-uppercase" style="font-size: 2.5rem; color: #435E55; letter-spacing: 1px;">Không tìm thấy công thức nào</h2>
+                        <p class="text-muted mb-4" style="font-size: 1.2rem;">
+                            Không có công thức phù hợp với bộ lọc hiện tại.<br>
+                            Hãy thử điều chỉnh tiêu chí tìm kiếm hoặc bộ lọc.
+                        </p>
+                        <button onclick="$('#searchInput').val(''); $('.filter-loai[data-loai=\'\']').click(); $('.filter-mucdo[data-mucdo=\'\']').click(); window.location.href='@Url.Action("Index")';" 
+                                class="btn btn-outline-success rounded-pill px-4 py-2 font-weight-bold" 
+                                style="border-width: 2px;">
+                            <i class="fa fa-redo-alt mr-2"></i>Đặt lại bộ lọc
+                        </button>
+                    </div>
+        </div>
+        <div class="card-footer bg-white border-0 pt-3">
+            <div class="d-flex flex-column align-items-center">
+                <div id="pagination-container" class="pagination-container"></div>
+                <div id="pageInfo" class="pagination-info mt-2 text-muted font-weight-bold small"></div>
+            </div>
+        </div>
+    </div>
+</div>
+   
+
+<div class="modal fade" id="mainModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header modal-header-custom">
+                <h5 class="modal-title font-weight-bold" id="modalTitle"><i class="fa fa-info-circle mr-2"></i> Thông tin</h5>
+                <button type="button" class="close" onclick="closeModal()" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="modalContentContainer">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var tableId = '#tableBody';
+            var itemsPerPage = 6;
+            var currentPage = 0;
+
+            // FIX QUAN TRỌNG: Di chuyển modal ra ngoài cùng để tránh lỗi CSS (màn hình đen)
+            // Lệnh này đưa Modal ra khỏi vùng overflow hidden
+            $('#mainModal').appendTo("body");
+
+            // CLOSE ALL DROPDOWNS WHEN MODAL OPENS
+            $('#mainModal').on('show.bs.modal', function () {
+                console.log('Modal opening...');
+                // Close all Bootstrap dropdowns
+                $('.dropdown-menu').removeClass('show');
+                $('.dropdown').removeClass('show');
+                $('[data-toggle="dropdown"]').attr('aria-expanded', 'false');
+            });
+
+            // HANDLE MODAL CLOSE BUTTON CLICK - Use existing closeModal function
+            $(document).on('click', '#mainModal .modal-header .close', function (e) {
+                console.log('Close button clicked!');
+                e.preventDefault();
+                e.stopPropagation();
+                closeModal();
+                return false;
+            });
+
+            // Also handle clicking on the X span
+            $(document).on('click', '#mainModal .modal-header .close span', function (e) {
+                console.log('Close span clicked!');
+                e.preventDefault();
+                e.stopPropagation();
+                closeModal();
+                return false;
+            });
+
+            // Handle clicking outside modal (on backdrop) - DISABLED vì dùng backdrop: false
+            /*
+            $('#mainModal').on('click', function (e) {
+                if ($(e.target).is('#mainModal')) {
+                    console.log('Clicked outside modal');
+                    closeModal();
+                }
+            });
+            */
+
+            // Handle ESC key
+            $(document).on('keydown', function (e) {
+                if (e.key === 'Escape' && $('#mainModal').hasClass('show')) {
+                    console.log('ESC key pressed');
+                    closeModal();
+                }
+            });
+
+            // Handle clicking on backdrop (using event delegation)
+            $(document).on('click', '.modal-backdrop', function(e) {
+                console.log('Backdrop clicked via delegation');
+                closeModal();
+            });
+
+            // Logic phân trang và đếm số lượng
+            function setupPagination() {
+                var items = $(tableId).find('tr').not('.search-hidden').not('.filter-hidden');
+                var numItems = items.length;
+                var numPages = Math.ceil(numItems / itemsPerPage);
+
+                $('#pagination-container').empty();
+
+                // 🌸 XỬ LÝ ẨN/HIỆN EMPTY STATE 🌸
+                if (numItems === 0) {
+                    $('#myTable').hide(); // Ẩn bảng
+                    $('#noResultsState').fadeIn(); // Hiện icon kính lúp
+                    return; // Dừng hàm
+                } else {
+                    $('#myTable').show(); // Hiện bảng
+                    $('#noResultsState').hide(); // Ẩn icon kính lúp
+                }
+
+                if (numPages > 1) {
+                    renderPagination(numPages, 0);
+                    showPage(0);
+                } else {
+                    // Nếu chỉ có 1 trang, vẫn showPage(0) để hiện rows, nhưng không cần thanh phân trang
+                    showPage(0);
+                    $('#pagination-container').empty();
+                }
+            }
+
+            // HÀM RENDER HTML PHÂN TRANG CÓ DẤU CHẤM (...)
+            function renderPagination(numPages, currentPage) {
+                var paginationHtml = '<nav><ul class="pagination mb-0">';
+
+                // Nút First và Previous
+                var prevDisabled = (currentPage === 0) ? ' disabled' : '';
+                paginationHtml += '<li class="page-item' + prevDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="0">&laquo;&laquo;</a></li>';
+                paginationHtml += '<li class="page-item' + prevDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (currentPage - 1) + '">&laquo;</a></li>';
+
+                // Logic dấu chấm (...)
+                var delta = 1; // Số trang hiện bên cạnh trang hiện tại
+                var left = currentPage - delta;
+                var right = currentPage + delta + 1;
+                var range = [];
+                var rangeWithDots = [];
+                var l;
+
+                for (var i = 1; i <= numPages; i++) {
+                    if (i == 1 || i == numPages || i >= left && i < right) {
+                        range.push(i);
+                    }
+                }
+
+                for (var i of range) {
+                    if (l) {
+                        if (i - l === 2) {
+                            rangeWithDots.push(l + 1);
+                        } else if (i - l !== 1) {
+                            rangeWithDots.push('...');
+                        }
+                    }
+                    rangeWithDots.push(i);
+                    l = i;
+                }
+
+                // Render Range
+                for (var i of rangeWithDots) {
+                    if (i === '...') {
+                         paginationHtml += '<li class="page-item disabled"><span class="page-link" style="border:none; background:transparent;">...</span></li>';
+                    } else {
+                         var active = (i - 1 === currentPage) ? ' active' : '';
+                         paginationHtml += '<li class="page-item' + active + '"><a class="page-link" href="javascript:void(0)" data-page="' + (i - 1) + '">' + i + '</a></li>';
+                    }
+                }
+
+                // Nút Next và Last
+                var nextDisabled = (currentPage === numPages - 1) ? ' disabled' : '';
+                paginationHtml += '<li class="page-item' + nextDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (currentPage + 1) + '">&raquo;</a></li>';
+                paginationHtml += '<li class="page-item' + nextDisabled + '"><a class="page-link" href="javascript:void(0)" data-page="' + (numPages - 1) + '">&raquo;&raquo;</a></li>';
+
+                paginationHtml += '</ul></nav>';
+                $('#pagination-container').html(paginationHtml);
+
+                // Gán sự kiện click (đã gỡ sự kiện cũ để tránh duplicate nếu có)
+                $('#pagination-container .page-link').off('click').on('click', function(e) {
+                    e.preventDefault();
+                    if ($(this).parent().hasClass('disabled')) return;
+                    var page = $(this).data('page');
+                    if (typeof page !== 'undefined') {
+                        showPage(page);
+                    }
+                });
+            }
+            function showPage(p) {
+                var items = $(tableId).find('tr').not('.search-hidden').not('.filter-hidden');
+                var numItems = items.length;
+                var numPages = Math.ceil(numItems / itemsPerPage);
+                $(tableId).find('tr').hide();
+                items.slice(p * itemsPerPage, (p + 1) * itemsPerPage).show();
+
+                // Render lại phân trang (cập nhật active state, ellipsis...)
+                renderPagination(numPages, p);
+
+                // Cập nhật text hiển thị số trang và tổng số lượng
+                if (numPages > 0) {
+                    $('#pageInfo').html('Trang ' + (p + 1) + ' / ' + numPages + ' &bull; Tổng cộng: <span class="text-primary font-weight-bold">' + numItems + '</span> bài viết');
+                }
+            }
+
+            // 🔧 FILTER BY CATEGORY, DIFFICULTY, STATUS, AND HOT
+            var currentLoaiFilter = "";
+            var currentMucDoFilter = "";
+            var currentStatusFilter = "";
+            var currentHotFilter = "";
+
+            $('.filter-loai').on('click', function (e) {
+                e.preventDefault();
+                currentLoaiFilter = $(this).data('loai') || "";
+                var displayName = $(this).data('loai-name') || "Danh mục";
+
+                // Update dropdown button text
+                $('#dropdownLoai').html('<i class="fa fa-th-large mr-2"></i> ' + displayName);
+
+                $('.filter-loai').removeClass('active');
+                $(this).addClass('active');
+                applyFilters();
+            });
+
+            $('.filter-mucdo').on('click', function (e) {
+                e.preventDefault();
+                currentMucDoFilter = $(this).data('mucdo') || "";
+                var displayName = $(this).data('mucdo-name') || "Mức độ";
+
+                // Update dropdown button text
+                $('#dropdownMucDo').html('<i class="fa fa-layer-group mr-2"></i> ' + displayName);
+
+                $('.filter-mucdo').removeClass('active');
+                $(this).addClass('active');
+                applyFilters();
+            });
+
+            // HOT Filter Handler
+            $('.filter-hot').on('click', function (e) {
+                e.preventDefault();
+                currentHotFilter = $(this).data('hot') || "";
+                var displayName = $(this).data('hot-name') || "HOT";
+                var hotIcon = $(this).data('hot-icon') || "fa-fire";
+                var hotClass = $(this).data('hot-class') || "";
+
+                // Update dropdown button text and icon
+                $('#dropdownHot').html('<i class="fa ' + hotIcon + ' mr-2 ' + hotClass + '"></i> ' + displayName);
+
+                $('.filter-hot').removeClass('active');
+                $(this).addClass('active');
+                applyFilters();
+            });
+
+            function applyFilters() {
+                $("#tableBody tr").each(function () {
+                    var $row = $(this);
+                    var loaiId = $row.data('loai-id') || "";
+                    var mucDoId = $row.data('mucdo-id') || "";
+                    var trangThai = $row.data('trangthai');
+                    var luotXem = parseInt($row.data('luotxem')) || 0;
+
+                    // Check each filter
+                    var showLoai = (currentLoaiFilter === "" || loaiId.toString() === currentLoaiFilter.toString());
+                    var showMucDo = (currentMucDoFilter === "" || mucDoId.toString() === currentMucDoFilter.toString());
+                    var showStatus = (currentStatusFilter === "" || trangThai.toString() === currentStatusFilter);
+                    
+                    // Check HOT filter
+                    var showHot = true;
+                    if (currentHotFilter === "trending") {
+                        showHot = (luotXem >= 20);
+                    } else if (currentHotFilter === "hot") {
+                        showHot = (luotXem >= 50);
+                    } else if (currentHotFilter === "very_hot") {
+                        showHot = (luotXem >= 100);
+                    }
+
+                    // Show row only if all filters match
+                    if (showLoai && showMucDo && showStatus && showHot) {
+                        $row.removeClass('filter-hidden');
+                    } else {
+                        $row.addClass('filter-hidden');
+                    }
+                });
+                currentPage = 0;
+                setupPagination();
+            }
+
+            // TÌM KIẾM THEO TÊN NGƯỜI ĐĂNG HOẶC TÊN MÓN
+            $('#searchInput').on('keyup', function () {
+                var value = $(this).val().toLowerCase();
+
+                $("#tableBody tr").each(function () {
+                    // Lấy dữ liệu từ thuộc tính data-search-term (chứa cả tên món và tên người đăng)
+                    var searchTerm = $(this).attr('data-search-term');
+
+                    if (searchTerm && searchTerm.indexOf(value) > -1) {
+                        $(this).removeClass('search-hidden');
+                    } else {
+                        $(this).addClass('search-hidden');
+                    }
+                });
+
+                currentPage = 0;
+                setupPagination();
+            });
+
+            setupPagination();
+        });
+
+        window.closeModal = function() {
+            $('#mainModal')
+                .removeClass('show')
+                .css('display', 'none')
+                .attr('aria-hidden', 'true');
+            $('body').removeClass('modal-open');
+            $('.modal-backdrop').remove();
+        }
+
+        function loadModal(url) {
+            console.log('loadModal called with URL:', url);
+            $('#modalContentContainer').html('<div class="text-center py-5"><i class="fa fa-spinner fa-spin fa-3x" style="color:#673ab7"></i><p class="mt-2 text-muted">Đang tải dữ liệu...</p></div>');
+            
+            // Xóa backdrop trước khi mở
+            $('.modal-backdrop').remove();
+            
+            console.log('Opening modal...');
+            
+            // Tạo backdrop thủ công
+            if ($('.modal-backdrop').length === 0) {
+                $('body').append('<div class="modal-backdrop fade show"></div>');
+            }
+            
+            // FORCE modal hiển thị bằng cách thủ công
+            $('#mainModal')
+                .addClass('show')
+                .css({
+                    'display': 'block',
+                    'opacity': '1'
+                })
+                .attr('aria-hidden', 'false');
+            
+            $('body').addClass('modal-open');
+
+            // Debug: Kiểm tra modal sau 500ms
+            setTimeout(function() {
+                console.log('Modal hasClass show:', $('#mainModal').hasClass('show'));
+                console.log('Modal display:', $('#mainModal').css('display'));
+                console.log('Modal visibility:', $('#mainModal').css('visibility'));
+            }, 500);
+
+            // 3. Tải nội dung từ server
+            console.log('Fetching content from:', url);
+            $.get(url, function (data) {
+                console.log('Content loaded successfully');
+                $('#modalContentContainer').html(data);
+            }).fail(function (xhr, status, error) {
+                console.error('AJAX failed:', status, error);
+                console.error('Status code:', xhr.status);
+                console.error('Response:', xhr.responseText);
+                $('#modalContentContainer').html(`
+                    <div class="text-center text-danger py-4">
+                        <i class="fa fa-exclamation-triangle fa-2x mb-2"></i><br>
+                        Không thể tải dữ liệu.<br>
+                        <small>Lỗi ${xhr.status}: ${error || 'Unknown error'}</small>
+                    </div>
+                `);
+            });
+        }
+    
+    // --- TOAST NOTIFICATION LOGIC (SWEETALERT2) ---
+    $(document).ready(function() {
+        // Cấu hình Toast Mixin
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+
+        // Kiểm tra TempData và hiện Toast
+        @if (TempData["Success"] != null)
+        {
+            <text>Toast.fire({ icon: 'success', title: '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Success"].ToString()))' });</text>
+        }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <text>Toast.fire({ icon: 'success', title: '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"].ToString()))' });</text>
+        }
+        @if (TempData["ReviewSuccess"] != null)
+        {
+            <text>Toast.fire({ icon: 'success', title: '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ReviewSuccess"].ToString()))' });</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <text>Toast.fire({ icon: 'error', title: '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Error"].ToString()))' });</text>
+        }
+    });
+
+    // Hàm global gọi Toast từ nơi khác (nếu cần)
+    window.showToast = function(message, type) {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+        Toast.fire({
+            icon: type,
+            title: message
+        });
+    }
+</script>
+}

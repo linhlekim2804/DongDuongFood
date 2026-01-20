@@ -1,0 +1,468 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Đổi mật khẩu";
+
+    // 1. Mặc định về trang chủ User
+    string targetController = "Home_65131708";
+
+    // 2. Lấy Role từ Session["UserRole"]
+    string areaName = "";
+    if (Session["UserRole"] != null)
+    {
+        string roleName = Session["UserRole"].ToString();
+
+        if (roleName == "Admin")
+        {
+            targetController = "AdminHome_65131708";
+            areaName = "Admin_65131708";
+        }
+        else if (roleName == "Poster")
+        {
+            targetController = "HomePoster_65131708";
+            areaName = "Poster_65131708";
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Đông Dương Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="icon" href="@Url.Content("~/Images/logoanuong.png")" />
+
+    <style>
+        :root {
+            --primary-green: #3CB815;
+            --soft-green: #e0f2e9;
+            --dark-green: #006400;
+            --light-bg: #f5fcf8;
+            --text-gray: #6c757d;
+            --input-bg-mint: #F3F9F6;
+            --input-border-mint: #CCE3D4;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--soft-green);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .login-card-wrapper {
+            width: 100%;
+            max-width: 420px;
+            background-color: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-header {
+            padding: 30px 20px 20px;
+            text-align: center;
+            background-color: var(--light-bg);
+            border-bottom: 2px dashed var(--soft-green);
+        }
+
+        .login-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-green);
+            margin-bottom: 15px;
+        }
+
+        .login-form-container {
+            padding: 30px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+
+        .mint-password-group {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg-mint);
+            border: 2px solid var(--input-border-mint);
+            border-radius: 10px;
+            height: 40px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+            .mint-password-group:focus-within {
+                background-color: #fff;
+                border-color: var(--primary-green);
+                box-shadow: 0 0 0 0.2rem rgba(60, 184, 21, 0.15);
+            }
+
+        .mint-input-transparent {
+            border: none !important;
+            background: transparent !important;
+            flex-grow: 1;
+            padding: 0 15px;
+            font-size: 14px;
+            height: 100%;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mint-btn-eye {
+            background: transparent;
+            border: none;
+            padding: 0 12px;
+            color: var(--text-gray);
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-custom-green {
+            background-color: var(--primary-green);
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            font-weight: 700;
+            color: #fff;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-custom-green:hover:not(:disabled) {
+                background-color: var(--dark-green);
+                transform: translateY(-1px);
+            }
+
+        @@keyframes shineRun {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 200%;
+            }
+        }
+
+        .btn-custom-green:hover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg);
+            animation: shineRun 0.75s infinite;
+        }
+
+        /* Tùy chỉnh lại thông báo lỗi chữ đỏ cho đẹp hơn */
+        .invalid-feedback {
+            font-size: 0.75rem;
+            color: #e74c3c;
+            display: none;
+            margin-top: 4px;
+            font-weight: 500;
+            animation: fadeInDown 0.3s;
+        }
+
+        .mint-password-group.is-invalid {
+            border-color: #e74c3c !important;
+            background-color: #fffafa;
+        }
+
+        .strength-meter {
+            height: 4px;
+            width: 100%;
+            background: #eee;
+            margin-top: 6px;
+            border-radius: 2px;
+            display: none;
+        }
+
+        .strength-meter-fill {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s, background 0.3s;
+            border-radius: 2px;
+        }
+
+        .captcha-inline-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #captchaCanvas {
+            border-radius: 8px;
+            border: 1px solid var(--input-border-mint);
+            background-color: #fff;
+            cursor: pointer;
+            height: 40px;
+            width: 100px;
+        }
+
+        .btn-refresh-captcha {
+            background: none;
+            border: none;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+            .btn-refresh-captcha:hover {
+                transform: rotate(180deg);
+            }
+    </style>
+</head>
+<body>
+
+    <div class="login-card-wrapper animate__animated animate__zoomIn">
+        <div class="login-header">
+            <img src="@Url.Content("~/Images/logoanuong.png")" alt="Logo" class="login-logo">
+            <h4 style="font-family: 'Playfair Display', serif; color: var(--dark-green); font-weight: 700; margin: 0; letter-spacing: 0.5px;">ĐỔI MẬT KHẨU</h4>
+        </div>
+
+        <div class="login-form-container">
+            @using (Html.BeginForm("DoiMatKhau", "TaiKhoan_65131708", FormMethod.Post, new { id = "changePasswordForm", novalidate = "true" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu hiện tại</label>
+                    <div class="mint-password-group" id="oldPasswordGroup">
+                        <input type="password" name="oldPassword" id="oldPassword" class="mint-input-transparent" placeholder="********" required autocomplete="new-password" />
+                        <button type="button" class="mint-btn-eye" onclick="togglePass('oldPassword', this)"><i class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                    <div class="invalid-feedback" id="oldPasswordError"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mật khẩu mới</label>
+                    <div class="mint-password-group" id="newPasswordGroup">
+                        <input type="password" name="newPassword" id="newPassword" class="mint-input-transparent" placeholder="********" required autocomplete="new-password" />
+                        <button type="button" class="mint-btn-eye" onclick="togglePass('newPassword', this)"><i class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                    <div class="strength-meter" id="strengthMeter"><div class="strength-meter-fill" id="strengthFill"></div></div>
+                    <div class="invalid-feedback" id="newPasswordError"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Xác nhận mật khẩu mới</label>
+                    <div class="mint-password-group" id="confirmPasswordGroup">
+                        <input type="password" name="confirmPassword" id="confirmPassword" class="mint-input-transparent" placeholder="********" required autocomplete="new-password" />
+                        <button type="button" class="mint-btn-eye" onclick="togglePass('confirmPassword', this)"><i class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                    <div class="invalid-feedback" id="confirmPasswordError"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Mã bảo mật</label>
+                    <div class="captcha-inline-wrapper">
+                        <canvas id="captchaCanvas" width="100" height="40" title="Nhấn để đổi mã"></canvas>
+                        <input type="text" id="captchaInput" name="captchaInput" class="form-control" placeholder="Nhập mã" required style="height: 40px; border-radius: 10px; border: 2px solid var(--input-border-mint); background-color: var(--input-bg-mint);" />
+                        <button type="button" onclick="drawCaptcha()" class="btn-refresh-captcha"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    </div>
+                    <div class="invalid-feedback" id="captchaError">Mã xác nhận không chính xác.</div>
+                </div>
+
+                <button type="submit" class="btn-custom-green mb-3" id="submitBtn">XÁC NHẬN THAY ĐỔI</button>
+
+                <div class="text-center">
+                    <a href="@Url.Action("Index", targetController, new { area = areaName })" class="text-decoration-none small" style="color: var(--primary-green); font-weight: 700;">
+                        <i class="bi bi-house-door"></i> Quay lại trang chủ
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Check Session URL for Ajax
+        const checkPassUrl = '@Url.Action("CheckCurrentPassword", "TaiKhoan_65131708")';
+    </script>
+
+    <script>
+        const oldP = document.getElementById('oldPassword');
+        const newP = document.getElementById('newPassword');
+        const confP = document.getElementById('confirmPassword');
+        const captI = document.getElementById('captchaInput');
+
+        // Hàm báo lỗi tức thì với style mượt mà
+        function setupRealtimeValidation(input, errorId, groupId, validationFn) {
+            input.addEventListener('input', function () {
+                const btn = this.parentElement.querySelector('.mint-btn-eye');
+                if (btn) btn.style.display = this.value.length > 0 ? 'block' : 'none';
+
+                const msg = validationFn(this.value);
+                const errDiv = document.getElementById(errorId);
+                const group = document.getElementById(groupId);
+
+                if (msg) {
+                    errDiv.innerHTML = `<i class="bi bi-exclamation-circle"></i> ` + msg;
+                    errDiv.style.display = 'block';
+                    group.classList.add('is-invalid');
+                } else {
+                    errDiv.style.display = 'none';
+                    group.classList.remove('is-invalid');
+                }
+
+            });
+        }
+        
+        // Check old password validation against server on blur (vừa nhập xong)
+        oldP.addEventListener('blur', function() {
+            const val = this.value;
+            if(!val) return; // Empty handled by input listener
+            
+            $.post(checkPassUrl, { oldPassword: val }, function(res) {
+                if (res.valid === false) {
+                   updateError('oldPasswordError', 'oldPasswordGroup', "Mật khẩu hiện tại không chính xác.");
+                } else {
+                   // Clear error if valid (in case it was previously wrong)
+                   // But only if input listener hasn't flagged it (e.g. empty)
+                   if(val !== "") updateError('oldPasswordError', 'oldPasswordGroup', null);
+                }
+            });
+        });
+
+        setupRealtimeValidation(oldP, 'oldPasswordError', 'oldPasswordGroup', (val) => {
+            if (val === "") return "Vui lòng cung cấp mật khẩu hiện tại.";
+            return null;
+        });
+
+        setupRealtimeValidation(newP, 'newPasswordError', 'newPasswordGroup', (val) => {
+            checkStrength(val);
+            // Trigger confirmation check immediately when new password changes
+            if (confP.value !== "") {
+                const confMsg = (val !== confP.value) ? "Mật khẩu xác nhận không khớp với mật khẩu mới." : null;
+                updateError('confirmPasswordError', 'confirmPasswordGroup', confMsg);
+            }
+
+            if (val === "") return "Bạn chưa nhập mật khẩu mới.";
+            
+            // Expanded regex to allow more special characters (including dot, comma, dash...)
+            // Allows: ! @@ # $ % ^ & * ( ) _ + - = [ ] { } ; ' : " , . / ? < >
+            const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_])(?=.{8,})/;
+            
+            if (!strongRegex.test(val)) return "Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, thường, số và ký tự đặc biệt.";
+            
+            // Validate match against current password input
+            if (val === oldP.value) return "Mật khẩu này trùng với mật khẩu hiện tại của bạn. Hãy chọn một mật khẩu mới để bảo mật tốt hơn nhé!";
+            
+            return null;
+        });
+
+        setupRealtimeValidation(confP, 'confirmPasswordError', 'confirmPasswordGroup', (val) => {
+            if (val !== newP.value) return "Mật khẩu xác nhận không khớp với mật khẩu mới.";
+            return null;
+        });
+        
+        // Helper to manually update error state from outside
+        function updateError(errorId, groupId, msg) {
+            const errDiv = document.getElementById(errorId);
+            const group = document.getElementById(groupId);
+            if (msg) {
+                errDiv.innerHTML = `<i class="bi bi-exclamation-circle"></i> ` + msg;
+                errDiv.style.display = 'block';
+                group.classList.add('is-invalid');
+            } else {
+                errDiv.style.display = 'none';
+                group.classList.remove('is-invalid');
+            }
+        }
+
+        function togglePass(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            input.type = input.type === "password" ? "text" : "password";
+            icon.classList.toggle('fa-eye'); icon.classList.toggle('fa-eye-slash');
+        }
+
+        function checkStrength(pw) {
+            const meter = document.getElementById('strengthMeter');
+            const fill = document.getElementById('strengthFill');
+            if (pw === "") { meter.style.display = "none"; return; }
+            meter.style.display = "block";
+            let s = 0;
+            if (pw.length >= 8) s++;
+            if (/[A-Z]/.test(pw)) s++;
+            if (/[0-9]/.test(pw)) s++;
+            if (/[^A-Za-z0-9]/.test(pw)) s++;
+            const colors = ["#ff4b2b", "#e74c3c", "#f39c12", "#2ecc71", "#3CB815"];
+            fill.style.width = (s * 25) + "%"; fill.style.background = colors[s];
+        }
+
+        // Captcha
+        const canvas = document.getElementById('captchaCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentCaptcha = '';
+        function drawCaptcha() {
+            const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+            currentCaptcha = '';
+            for (let i = 0; i < 5; i++) currentCaptcha += chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillStyle = "#F3F9F6"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = "bold 22px Courier New"; ctx.fillStyle = "#3CB815"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            for (let i = 0; i < 5; i++) {
+                ctx.save(); ctx.translate(15 + i * 18, 20); ctx.rotate((Math.random() - 0.5) * 0.4);
+                ctx.fillText(currentCaptcha[i], 0, 0); ctx.restore();
+            }
+        }
+        drawCaptcha();
+        canvas.onclick = drawCaptcha;
+
+        // Submit với SweetAlert2
+        document.getElementById('changePasswordForm').onsubmit = function (e) {
+            const hasErrors = this.querySelectorAll('.is-invalid').length > 0;
+            const isCaptchaWrong = captI.value.toUpperCase() !== currentCaptcha;
+
+            if (hasErrors || isCaptchaWrong || oldP.value == "" || newP.value == "" || confP.value == "") {
+                e.preventDefault();
+
+                if (isCaptchaWrong && captI.value !== "") {
+                    document.getElementById('captchaError').style.display = 'block';
+                    drawCaptcha();
+                    captI.value = "";
+                }
+
+                Swal.fire({
+                    title: 'Ôi! Có lỗi rồi',
+                    text: 'Vui lòng kiểm tra lại các ô màu đỏ và đảm bảo bạn đã nhập đúng mã xác nhận.',
+                    icon: 'error',
+                    confirmButtonColor: '#3CB815',
+                    showClass: { popup: 'animate__animated animate__headShake' }
+                });
+            } else {
+                // Hiển thị loading khi đang gửi dữ liệu
+                Swal.fire({
+                    title: 'Đang xử lý...',
+                    html: 'Hệ thống đang cập nhật mật khẩu mới của bạn',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading() }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

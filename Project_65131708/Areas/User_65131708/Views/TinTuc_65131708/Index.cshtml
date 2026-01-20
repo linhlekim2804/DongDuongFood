@@ -1,0 +1,289 @@
+﻿@using PagedList.Mvc;
+@using PagedList;
+@model PagedList.IPagedList<Project_65131708.Models.TinTuc>
+
+@{
+    ViewBag.Title = "Tạp Chí Ẩm Thực";
+    Layout = "~/Views/Shared/_LayoutNguyenLieu.cshtml";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@300;400;500&display=swap');
+
+    /* === CẤU HÌNH BIẾN MÀU SẮC === */
+    :root {
+        --body-bg: #f0f8ff;
+        --card-bg: #ffffff;
+        --text-color: #2c3e50;
+        --summary-color: #636e72;
+        --date-color: #95a5a6;
+        --border-color: rgba(176, 196, 222, 0.3);
+    }
+
+    [data-theme="dark"] {
+        --body-bg: #121212;
+        --card-bg: #1e1e1e;
+        --text-color: #ecf0f1;
+        --summary-color: #b2bec3;
+        --date-color: #7f8c8d;
+        --border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* === LỚP NỀN BAO PHỦ TOÀN BỘ === */
+    .full-page-wrapper {
+        background-color: var(--body-bg);
+        min-height: 100vh;
+        width: 100%;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: background-color 0.3s ease;
+    }
+
+    body {
+        background-color: var(--body-bg);
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        transition: background-color 0.3s ease;
+    }
+
+    /* HEADER */
+    .magazine-header {
+        text-align: center;
+        padding: 40px 0 30px;
+        background: transparent;
+    }
+
+    .magazine-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.2rem;
+        color: var(--text-color);
+        margin-bottom: 5px;
+    }
+
+    /* SEARCH BAR */
+    .search-wrapper {
+        max-width: 400px;
+        margin: 20px auto;
+        position: relative;
+    }
+
+    .search-input-lux {
+        width: 100%;
+        padding: 10px 40px 10px 20px;
+        border-radius: 25px;
+        border: 1px solid var(--card-bg);
+        background: var(--card-bg);
+        box-shadow: 0 5px 15px var(--border-color);
+        font-size: 0.9rem;
+        color: var(--text-color);
+    }
+
+    .search-icon-btn {
+        position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+        background: none; border: none; color: #4682b4;
+    }
+
+    /* CARD DESIGN */
+    .post-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        transition: transform 0.3s ease;
+        height: 100%;
+        display: flex; flex-direction: column;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .post-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(70, 130, 180, 0.15); }
+
+    .card-img-container { position: relative; height: 160px; overflow: hidden; }
+    .card-img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .post-card:hover .card-img-container img { transform: scale(1.05); }
+
+    .category-tag {
+        position: absolute; top: 10px; left: 10px;
+        background: rgba(255,255,255,0.95); padding: 3px 10px; border-radius: 15px;
+        font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #4682b4;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card-details { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+    .post-date { font-size: 0.75rem; color: var(--date-color); margin-bottom: 5px; }
+
+    .post-title {
+        font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+        line-height: 1.3; margin-bottom: 8px; height: 2.6rem; overflow: hidden;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .post-title a { color: var(--text-color); text-decoration: none; }
+    .post-title a:hover { color: #4682b4; }
+
+    .post-summary {
+        color: var(--summary-color); font-size: 0.85rem; line-height: 1.5; margin-bottom: 15px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .card-meta {
+        margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-color);
+        display: flex; justify-content: space-between; align-items: center;
+        color: var(--date-color); font-size: 0.8rem;
+    }
+    .read-btn { color: #4682b4; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+
+    /* === CSS PHÂN TRANG === */
+    /* SỬA Ở ĐÂY: Thêm flex-direction column để xếp dọc */
+    .pagination-container {
+        display: flex;
+        flex-direction: column; /* Xếp các phần tử con theo chiều dọc */
+        align-items: center;    /* Căn giữa theo chiều ngang */
+        margin-top: 30px;
+    }
+
+    .pagination {
+        display: inline-flex;
+        padding-left: 0;
+        list-style: none;
+        border-radius: 0.25rem;
+        gap: 8px;
+    }
+
+    /* Nút tròn */
+    .pagination > li > a, .pagination > li > span {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 45px;
+        height: 45px;
+        margin-left: -1px;
+        line-height: 1.25;
+        color: #777;
+        background-color: var(--card-bg);
+        border: 1px solid #eee;
+        border-radius: 50% !important;
+        font-weight: 500;
+        font-size: 16px;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        transition: all 0.3s;
+    }
+
+    .pagination > li > a:hover {
+        background-color: #f0fdf4;
+        color: #33b833;
+        border-color: #33b833;
+    }
+
+    /* Active */
+    .pagination > .active > a,
+    .pagination > .active > span,
+    .pagination > .active > a:hover,
+    .pagination > .active > span:hover {
+        z-index: 3;
+        color: #fff;
+        cursor: default;
+        background-color: #44c23e;
+        border-color: #44c23e;
+        box-shadow: 0 4px 10px rgba(68, 194, 62, 0.4);
+    }
+
+    /* Disabled */
+    .pagination > .disabled > span,
+    .pagination > .disabled > span:hover,
+    .pagination > .disabled > a,
+    .pagination > .disabled > a:hover {
+        color: #d1d5db;
+        background-color: var(--card-bg);
+        border-color: #eee;
+        cursor: not-allowed;
+        box-shadow: none;
+        opacity: 0.6;
+    }
+
+    .page-info-text {
+        color: var(--text-color);
+        font-size: 1.1rem;
+        margin-top: 5px; /* Tạo khoảng cách với hàng nút ở trên */
+        font-family: 'Roboto', sans-serif;
+        font-weight: 500;
+    }
+</style>
+
+<div class="full-page-wrapper">
+
+    <div class="container-fluid p-0 mb-4">
+        <div class="magazine-header">
+            <h1 class="magazine-title">Indochine Cuisine</h1>
+            <p class="small" style="color: var(--summary-color);">Khám phá hương vị ẩm thực</p>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row">
+            @if (Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-3 px-2">
+                        <div class="post-card">
+                            <div class="card-img-container">
+                                <a href="@Url.Action("Details", new { id = item.TinTucID })">
+                                    <img src="~/Images/TinTuc/@item.HinhAnh" alt="@item.TieuDe" onerror="this.src='https://via.placeholder.com/300x200?text=Food'">
+                                </a>
+                                <span class="category-tag">News</span>
+                            </div>
+                            <div class="card-details">
+                                <div class="post-date">
+                                    <i class="fa fa-calendar-o"></i> @item.NgayDang.ToString("dd/MM/yyyy")
+                                </div>
+                                <h3 class="post-title">
+                                    <a href="@Url.Action("Details", new { id = item.TinTucID })" title="@item.TieuDe">@item.TieuDe</a>
+                                </h3>
+                                <p class="post-summary">@item.MoTaNgan</p>
+
+                                <div class="card-meta">
+                                    <span><i class="fa fa-eye"></i> @item.LuotXem</span>
+                                    <a href="@Url.Action("Details", new { id = item.TinTucID })" class="read-btn">
+                                        Xem <i class="fa fa-angle-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5 text-muted">
+                    <p>Chưa có bài viết nào.</p>
+                </div>
+            }
+        </div>
+
+        @if (Model.PageCount > 1)
+        {
+            <div class="pagination-container">
+                @Html.PagedListPager(Model, page => Url.Action("Index", new { page, search = ViewBag.CurrentSearch }),
+                    new PagedListRenderOptions
+                    {
+                        DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                        DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                        DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                        DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                        MaximumPageNumbersToDisplay = 5,
+                        LinkToPreviousPageFormat = "‹",
+                        LinkToNextPageFormat = "›",
+                        LinkToFirstPageFormat = "«",
+                        LinkToLastPageFormat = "»"
+                    })
+
+                <div class="page-info-text">
+                    Trang @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) / @Model.PageCount
+                </div>
+            </div>
+        }
+    </div>
+
+</div>

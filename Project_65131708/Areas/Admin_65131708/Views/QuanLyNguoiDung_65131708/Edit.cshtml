@@ -1,0 +1,428 @@
+﻿@model Project_65131708.Models.User
+
+@{
+    ViewBag.Title = "Chỉnh sửa hồ sơ";
+    Layout = null;
+    
+    // Robust ID Comparison Logic
+    string sessionID = Session["UserID"] != null ? Session["UserID"].ToString() : "";
+    string modelID = Model.UserID.ToString();
+    bool isSelf = (sessionID == modelID);
+}
+
+<style>
+    /* PREMIUM GLASSMORPHISM EDIT MODAL */
+    .premium-edit-wrapper {
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --glass-border: rgba(255, 255, 255, 0.5);
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --text-main: #2d3748;
+        --text-sub: #718096;
+        --input-bg: #f7fafc;
+        display: flex;
+        flex-wrap: wrap;
+        margin: -1px; /* Hack to cover modal internal padding if any */
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .premium-sidebar {
+        flex: 0 0 35%;
+        background: var(--primary-gradient);
+        padding: 2.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        color: white;
+        position: relative;
+    }
+
+    .premium-sidebar::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: url('https://www.transparenttextures.com/patterns/cubes.png');
+        opacity: 0.1;
+        pointer-events: none;
+    }
+
+    .premium-avatar-box {
+        position: relative;
+        width: 130px;
+        height: 130px;
+        margin-bottom: 1.5rem;
+        z-index: 2;
+    }
+
+    .premium-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255,255,255,0.3);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        background: white;
+    }
+
+    .premium-upload-btn {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: white;
+        color: #764ba2;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        transition: transform 0.2s;
+    }
+
+    .premium-upload-btn:hover { transform: scale(1.1) rotate(10deg); }
+
+    .premium-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; z-index: 2; line-height:1.2; }
+    .premium-role { 
+        background: rgba(255,255,255,0.2); 
+        padding: 4px 12px; 
+        border-radius: 20px; 
+        font-size: 0.8rem; 
+        font-weight: 500;
+        backdrop-filter: blur(5px);
+        z-index: 2;
+    }
+
+    /* Right Content */
+    .premium-content {
+        flex: 0 0 65%;
+        padding: 2rem;
+        background: white;
+    }
+
+    .premium-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .premium-title { font-size: 1.5rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+
+    /* Floating Labels Styling */
+    .form-floating > .form-control {
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: var(--input-bg);
+    }
+    .form-floating > .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+    }
+    
+    .form-floating > label { color: #a0aec0; }
+    
+    /* Readonly styling enhancement */
+    .form-control[readonly] {
+        background-color: #edf2f7; /* Darker gray for clear readonly indication */
+        color: #718096;
+        cursor: not-allowed;
+        border-style: dashed;
+    }
+
+    .btn-premium-save {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-premium-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(118, 75, 162, 0.4);
+    }
+    
+    .btn-premium-cancel {
+        background: white;
+        color: #718096;
+        border: 1px solid #cbd5e0;
+        padding: 10px 25px;
+        border-radius: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.25s ease;
+    }
+
+    .btn-premium-cancel:hover {
+        background: #fff;
+        color: #e53e3e; /* Red text */
+        border-color: #e53e3e;
+        box-shadow: 0 4px 12px rgba(229, 62, 62, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .premium-edit-wrapper { flex-direction: column; }
+        .premium-sidebar, .premium-content { flex: 0 0 100%; width: 100%; }
+        .premium-sidebar { padding: 2rem; }
+    }
+</style>
+
+@using (Html.BeginForm("Edit", "QuanLyNguoiDung_65131708", FormMethod.Post, new { enctype = "multipart/form-data", id = "editUserForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.UserID)
+    @Html.HiddenFor(model => model.NgayTao)
+    @Html.HiddenFor(model => model.IsActive)
+    
+    <!-- Hidden Debug Info: Only visible in Source -->
+    <span class="d-none" id="debug-info-hidden" data-session="@sessionID" data-model="@modelID" data-isSelf="@isSelf"></span>
+
+    <div class="premium-edit-wrapper">
+        <!-- Sidebar -->
+        <div class="premium-sidebar">
+            <div class="premium-avatar-box">
+                 @{
+                    var defaultImg = "employee.png";
+                    var currentImg = string.IsNullOrEmpty(Model.HinhAnh) ? defaultImg : Model.HinhAnh;
+                    var imagePath = (currentImg == defaultImg) ? Url.Content("~/Images/" + currentImg) : Url.Content("~/Images/Avatars/" + currentImg);
+                }
+                <img id="imagePreviewEdit" src="@imagePath" class="premium-avatar" />
+                
+                @if (isSelf)
+                {
+                    <label for="AvatarFileEdit" class="premium-upload-btn" title="Đổi ảnh">
+                       <i class="fa fa-pencil"></i>
+                    </label>
+                    <input type="file" name="AvatarFile" id="AvatarFileEdit" class="d-none" accept="image/*" onchange="previewFileEdit()" />
+                }
+            </div>
+            
+            <div class="premium-name">@Model.HoTen</div>
+            <div class="premium-role">@(Model.Role != null ? Model.Role.RoleName : "No Role")</div>
+            
+            <div class="mt-4 text-white-50 small">
+                <i class="fa fa-clock-o me-1"></i> Tham gia: @(Model.NgayTao.HasValue ? Model.NgayTao.Value.ToString("dd/MM/yyyy") : "N/A")
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="premium-content">
+            <div class="premium-header">
+                <div class="premium-title" title="@(isSelf ? "Editing Self" : "Editing Other")">Chỉnh Sửa</div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            @{
+                Func<string, string, IDictionary<string, object>> GetInputAttrs = (placeholder, id) => {
+                     var dict = new Dictionary<string, object>();
+                     dict.Add("class", "form-control");
+                     dict.Add("placeholder", placeholder);
+                     if (!string.IsNullOrEmpty(id)) dict.Add("id", id);
+                     if (!isSelf) dict.Add("readonly", "readonly");
+                     return dict;
+                };
+            }
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.Username, new { @class = "form-control", @readonly = "readonly", placeholder="Username" })
+                        <label>Tên đăng nhập</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                     <div class="form-floating">
+                        @if (ViewBag.RoleID != null && !isSelf)
+                        {
+                            @Html.DropDownList("RoleID", null, htmlAttributes: new { @class = "form-select", id="floatingRole", placeholder="Vai trò" })
+                            <label for="floatingRole">Vai trò hệ thống</label>
+                            <div class="form-text text-primary small"><i class="fa fa-info-circle"></i> Đây là mục duy nhất bạn được sửa.</div>
+                        }
+                        else
+                        {
+                            <input type="text" class="form-control" value="@(Model.Role != null ? Model.Role.RoleName : "User")" readonly />
+                            <label>Vai trò</label>
+                            if(isSelf) {
+                                <div class="form-text text-muted small"><i class="fa fa-lock"></i> Bạn không thể tự thay đổi quyền của chính mình.</div>
+                            }
+                        }
+                     </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.HoTen, GetInputAttrs("Họ và Tên", "nameInputEdit"))
+                        <label>Họ và Tên</label>
+                        @Html.ValidationMessageFor(model => model.HoTen, "", new { @class = "text-danger small ms-1" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.Email, GetInputAttrs("name@example.com", "emailInputEdit"))
+                        <label>Email</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        @Html.TextBoxFor(model => model.SDT, GetInputAttrs("Phone", "phoneInputEdit"))
+                        <label>Số điện thoại</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                     <div class="form-floating">
+                        @Html.TextBoxFor(model => model.DiaChi, GetInputAttrs("Address", "addressInputEdit"))
+                        <label>Địa chỉ liên hệ</label>
+                    </div>
+                </div>
+
+                @if (isSelf)
+                {
+                    <div class="col-12">
+                        <div class="form-floating position-relative">
+                             @Html.PasswordFor(model => model.Password, new { @class = "form-control", id = "passwordInputEdit", placeholder = "New Password" })
+                             <label>Mật khẩu mới (Để trống nếu không đổi)</label>
+                             <span onclick="togglePasswordEdit()" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; z-index: 10; color: #6c757d;">
+                                 <i class="fa fa-eye" id="togglePasswordIcon"></i>
+                             </span>
+                        </div>
+                    </div>
+                }
+                else 
+                {
+                     <div class="col-12 text-center py-2 bg-light rounded border border-dashed text-muted small">
+                         <i class="fa fa-lock"></i> Các thông tin cá nhân chỉ có chính chủ mới được sửa.
+                     </div>
+                }
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn-premium-save" id="btnSaveEdit">
+                        <i class="fa fa-check-circle me-2"></i> Lưu Cập Nhật
+                    </button>
+                    <div class="text-center mt-3">
+                         <a href="#" class="btn-premium-cancel" data-bs-dismiss="modal">
+                            <i class="fa fa-times me-2"></i> Hủy bỏ thay đổi
+                         </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    function previewFileEdit() {
+        var preview = document.getElementById('imagePreviewEdit');
+        var file = document.getElementById('AvatarFileEdit').files[0];
+        
+        if (file && preview) {
+            var reader = new FileReader();
+            reader.onloadend = function () { preview.src = reader.result; }
+            reader.readAsDataURL(file); 
+        }
+    }
+
+    function togglePasswordEdit() {
+        var passwordInput = document.getElementById('passwordInputEdit');
+        var icon = document.getElementById('togglePasswordIcon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+
+<script>
+    // Validation Logic for Edit Modal
+    (function() {
+        // Elements
+        const inputs = {
+            phone: document.getElementById('phoneInputEdit'),
+            name: document.getElementById('nameInputEdit'),
+            email: document.getElementById('emailInputEdit'),
+            address: document.getElementById('addressInputEdit')
+        };
+
+        // 1. Phone Validation
+        if (inputs.phone) {
+            inputs.phone.addEventListener('input', function() {
+                // Allow only numbers
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            inputs.phone.addEventListener('blur', function() {
+                const val = this.value;
+                if(val.length > 0) {
+                     // Check regex prefix
+                     const regex = /^(03|05|07|08|09)[0-9]{8}$/;
+                     if(!regex.test(val)) {
+                         alert("Số điện thoại không hợp lệ! Phải bắt đầu bằng 03,05,07,08,09 và có 10 chữ số.");
+                         // Optional: reset or focus back
+                         // this.focus();
+                     }
+                }
+            });
+        }
+
+        // 2. Name Validation (Filter on Blur for IME)
+        if (inputs.name) {
+             inputs.name.addEventListener('blur', function() {
+                const vietnameseRegex = /[^a-zA-Z\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/g;
+                if (vietnameseRegex.test(this.value)) {
+                    this.value = this.value.replace(vietnameseRegex, '');
+                }
+            });
+        }
+
+        // 3. Address Validation (Strict Filter)
+        if (inputs.address) {
+             // Real-time: Remove strictly invalid characters
+            inputs.address.addEventListener('input', function() {
+                // Remove: at-sign # $ % ^ & * ( ) + = { } [ ] | \ < > ? " ' ~ ` !
+                const strictInvalidMatches = /[@@#$%^&*()+={\}[\]|\\<>?"'~`!]/g;
+                if (strictInvalidMatches.test(this.value)) {
+                    this.value = this.value.replace(strictInvalidMatches, '');
+                }
+            });
+
+            // Final cleanup on BLUR
+            inputs.address.addEventListener('blur', function() {
+                // Regex allow: Vietnamese letters, numbers, spaces, and /,.-_
+                const validRegex = /[^a-zA-Z0-9\sàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ/,\.\-_]/g;
+                if (validRegex.test(this.value)) {
+                    this.value = this.value.replace(validRegex, '');
+                }
+            });
+        }
+
+        // 4. Email Validation
+        if (inputs.email) {
+            inputs.email.addEventListener('input', function() {
+                 // Strip invalid characters IMMEDIATELY (allow only: letters, numbers, at-sign, ., -, _)
+                 this.value = this.value.replace(/[^a-zA-Z0-9@@._-]/g, '');
+            });
+        }
+    })();
+</script>
